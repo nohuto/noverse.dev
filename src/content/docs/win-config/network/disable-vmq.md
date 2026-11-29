@@ -4,7 +4,7 @@ title: 'VMQ'
 description: 'Network option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 22
+  order: 24
 ---
 
 > *VMQ is a scaling networking technology for the Hyper-V switch. Without VMQ the networking performance of the Hyper-V switch bound to this network adapter may be reduced.*

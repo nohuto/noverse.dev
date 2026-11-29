@@ -4,7 +4,7 @@ title: 'Scheduled Tasks'
 description: 'NVIDIA option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 6
+  order: 7
 ---
 
 Disables NVIDIA telemetry tasks recursively, note that the old NVIDIA telemetry container created them, means that these don't exist on newer drivers.

@@ -4,7 +4,7 @@ title: 'Interrupt Moderation'
 description: 'Network option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 16
+  order: 18
 ---
 
 > "*To control interrupt moderation, some network adapters expose different interrupt moderation levels, different buffer coalescing parameters (sometimes separately for send and receive buffers), or both.*

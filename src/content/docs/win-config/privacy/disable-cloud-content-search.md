@@ -4,7 +4,7 @@ title: 'Cloud Content Search'
 description: 'Privacy option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 31
+  order: 33
 ---
 
 > "*If you turn on the Microsoft account setting for Cloud content search, Windows Search will show results from items in your personal OneDrive, Outlook, and other Microsoft services. If you search the web or get web search suggestions with Windows Search, Bing will personalize your results.*

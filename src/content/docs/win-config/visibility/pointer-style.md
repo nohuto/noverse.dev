@@ -4,7 +4,7 @@ title: 'Pointer Style'
 description: 'Visibility option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 3
+  order: 4
 ---
 
 Windows has four main pointer styles in `Settings > Accessibility > Mouse pointer and touch`: `White`, `Black`, `Inverted` and `Custom color`. Settings stores the style in `CursorType` (`0` White, `1` Black, `2` Inverted, `6` Custom color) and copies the matching system scheme (`Windows Aero`, `Windows Black`, `Windows Inverted` in `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Control Panel\Cursors\Schemes`) to `HKCU\Control Panel\Cursors`, then reloads the cursors with `SPI_SETCURSORS`. 

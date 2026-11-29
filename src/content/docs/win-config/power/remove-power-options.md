@@ -4,7 +4,7 @@ title: 'Remove Power Options'
 description: 'Power option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 8
+  order: 9
 ---
 
 Removes the `Hibernate`, `Lock`, `Sleep` power options.

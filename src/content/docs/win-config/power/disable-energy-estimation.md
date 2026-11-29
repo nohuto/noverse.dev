@@ -4,7 +4,7 @@ title: 'Energy Estimation'
 description: 'Power option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 9
+  order: 10
 ---
 
 Energy estimation accounts for estimated power usage, components report modeled energy costs, which are tracked per process and used for battery and standby telemetry.

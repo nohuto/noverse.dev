@@ -4,7 +4,7 @@ title: 'Hibernation'
 description: 'Power option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 7
+  order: 8
 ---
 
 Hibernation is Windows S4 power state, it writes the resume state to `Hiberfil.sys` on the system volume, transitions the platform to ACPI S4, and later resumes through Boot Manager and the Windows Resume application (`Winresume.efi`).

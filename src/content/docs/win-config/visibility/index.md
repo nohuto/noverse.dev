@@ -10,6 +10,7 @@ sidebar:
 
 - [Explorer Options](/docs/win-config/visibility/explorer-options/)
 - [Desktop Wallpaper](/docs/win-config/visibility/desktop-wallpaper/)
+- [Corner Radius](/docs/win-config/visibility/corner-radius/)
 - [Pointer Style](/docs/win-config/visibility/pointer-style/)
 - [Night Light](/docs/win-config/visibility/night-light/)
 - [Minimal Visual Effects](/docs/win-config/visibility/minimal-visual-effects/)
@@ -18,6 +19,7 @@ sidebar:
 - [Transparency](/docs/win-config/visibility/disable-transparency/)
 - [Animations](/docs/win-config/visibility/disable-animations/)
 - [Taskbar Settings](/docs/win-config/visibility/taskbar-settings/)
+- [StartAllBack Config](/docs/win-config/visibility/startallback-config/)
 - [Accent Color](/docs/win-config/visibility/accent-color/)
 - [Account Picture](/docs/win-config/visibility/account-picture/)
 - [System Fonts](/docs/win-config/visibility/system-fonts/)
@@ -32,5 +34,3 @@ sidebar:
 - [Classic Control Panel](/docs/win-config/visibility/classic-control-panel/)
 - [OEM Information](/docs/win-config/visibility/oem-information/)
 - [Settings Page Visibility](/docs/win-config/visibility/settings-page-visibility/)
-- [Corner Radius](/docs/win-config/visibility/corner-radius/)
-- [StartAllBack Config](/docs/win-config/visibility/startallback-config/)

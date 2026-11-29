@@ -4,7 +4,7 @@ title: 'Classic Context Menu'
 description: 'Visibility option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 15
+  order: 17
 ---
 
 Use it on W11, unless you like the new menu. This works via causing COM to not load the DLL for the `{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}` CLSID by making [InprocServer32](https://learn.microsoft.com/en-us/windows/win32/com/inprocserver32) empty.

@@ -4,7 +4,7 @@ title: 'Desktop Icon Spacing'
 description: 'Visibility option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 18
+  order: 17
 ---
 
 Location:

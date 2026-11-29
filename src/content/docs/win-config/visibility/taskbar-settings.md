@@ -4,7 +4,7 @@ title: 'Taskbar Settings'
 description: 'Visibility option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 11
+  order: 10
 ---
 
 Hides the search box, the *Task View* button and widgets, aligns the taskbar to the left, turns off badges, flashing, "Share any window from my taskbar" and the far corner show desktop, locks the taskbar, adds '*End Task*' to the taskbar menu, and hides the bluetooth icon, the pen menu and the language bar. See details about the `Add 'End Task' to Taskbar Context Menu` option [here](https://www.youtube.com/watch?v=5HWyyNep6t0).

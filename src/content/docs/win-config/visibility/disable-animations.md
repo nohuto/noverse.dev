@@ -4,7 +4,7 @@ title: 'Animations'
 description: 'Visibility option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 10
+  order: 9
 ---
 
 Disables window animations (also disables Aero Peek), minimize/maximize animation, taskbar animations and the first sign-in animation of new accounts.

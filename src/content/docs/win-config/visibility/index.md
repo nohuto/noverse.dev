@@ -11,7 +11,6 @@ sidebar:
 - [Explorer Options](/docs/win-config/visibility/explorer-options/)
 - [Desktop Wallpaper](/docs/win-config/visibility/desktop-wallpaper/)
 - [Pointer Style](/docs/win-config/visibility/pointer-style/)
-- [Rounded Corners](/docs/win-config/visibility/disable-rounded-corners/)
 - [Night Light](/docs/win-config/visibility/night-light/)
 - [Minimal Visual Effects](/docs/win-config/visibility/minimal-visual-effects/)
 - [Mouse Hover Time](/docs/win-config/visibility/mouse-hover-time/)
@@ -33,4 +32,5 @@ sidebar:
 - [Classic Control Panel](/docs/win-config/visibility/classic-control-panel/)
 - [OEM Information](/docs/win-config/visibility/oem-information/)
 - [Settings Page Visibility](/docs/win-config/visibility/settings-page-visibility/)
+- [Corner Radius](/docs/win-config/visibility/corner-radius/)
 - [StartAllBack Config](/docs/win-config/visibility/startallback-config/)

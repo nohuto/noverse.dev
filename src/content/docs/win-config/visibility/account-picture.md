@@ -4,7 +4,7 @@ title: 'Account Picture'
 description: 'Visibility option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 13
+  order: 12
 ---
 
 Copies the chosen PNG/BMP to `C:\ProgramData\Microsoft\User Account Pictures\*` and `user.bmp` (backup in `%ProgramData%\Noverse\AccountPictures`, which can be applied (reverted) via the suboption).

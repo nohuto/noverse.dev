@@ -4,7 +4,7 @@ title: 'Hide Lock Screen'
 description: 'Visibility option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 21
+  order: 20
 ---
 
 Disables the lock screen, causing locking/starting to go straight to the sign-in screen:

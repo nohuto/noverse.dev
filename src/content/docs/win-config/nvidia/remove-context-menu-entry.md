@@ -4,7 +4,7 @@ title: 'Remove Context Menu Entry'
 description: 'NVIDIA option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 10
+  order: 9
 ---
 
 Disables `Add Desktop Context Menu` in the NVIDIA control panel.

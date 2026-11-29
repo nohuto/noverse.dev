@@ -7,13 +7,11 @@ export const WIN_CONFIG_CATEGORIES = [
   'network',
   'security',
   'nvidia',
-  'misc',
   'affinities',
 ];
 
 export const CATEGORY_LABELS = {
   affinities: 'Affinities',
-  misc: 'Misc',
   network: 'Network',
   nvidia: 'NVIDIA',
   peripheral: 'Peripheral',

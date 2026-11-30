@@ -4,7 +4,7 @@ title: 'Time Zone'
 description: 'System option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 25
+  order: 24
 ---
 
 | ID                              | Display Name                                                  | ID                              | Display Name                                              |

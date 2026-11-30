@@ -4,7 +4,7 @@ title: 'Display Scaling'
 description: 'System option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 26
+  order: 25
 ---
 
 Changes the size of text, apps, and other items. Note that on laptops the default display scaling might not be `100%`. You can set a custom scaling size via `System > Display > Custom scaling`:
@@ -13,7 +13,9 @@ Changes the size of text, apps, and other items. Note that on laptops the defaul
 
 ### SystemSettings Captures
 
-This seems to be dependend on what the default scaling, means for some `0` might be `150%`.
+`DpiValue` counts scale steps from the scaling Windows recommends for the monitor (`0` = recommended, `-1` one step below, `1` one step above, `-11` to `11`, dxgkrnl [`AdjustDesktopScaleFactorForOverride`](https://github.com/nohuto/decompiled-pseudocode/blob/main/11-25H2/dxgkrnl/-AdjustDesktopScaleFactorForOverride@DpiInternal@@YAKKUtagSIZE@@PEBU_DPI_SCALE_FACTOR_COLLECTION.c)). 
+
+Means the percentages below are only true for monitors whose recommended scaling is 100%.
 
 ```c
 // 100%

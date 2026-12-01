@@ -99,6 +99,8 @@ if ( v18 && strstr(v18, "DISABLEDYNAMICTICK") )
 ```
 
 ```c
+// disabledynamictick yes
+
 lkd> db nt!KiDynamicTickDisableReason L1
 fffff806`6d71d300  01                                               .
 ```
@@ -143,6 +145,8 @@ If per CPU clock tick scheduling are disabled, `KiUpdateRunTime` doesn't program
 You can see whether per CPU scheduling is used via ([Timer Expiration, EnablePerCpuClockTickScheduling](https://noverse.dev/docs/win-config/system/timer-expiration/#enablepercpuclocktickscheduling) for more details):
 
 ```c
+// disabledynamictick yes
+
 lkd> db nt!KiDynamicTickDisableReason L1
 fffff806`6d71d300  01                                               .
 lkd> db nt!KiClockTimerPerCpu L1
@@ -247,7 +251,7 @@ As everything below will reference to that function at some point, I'll quickly 
 
 ### Applying Changes
 
-`csrss` (`winsrvext.dll`) watches the `PriorityControl` key and passes the value to `NtSetSystemInformation` (means updates without restarting):
+`csrss` (`winsrvext.dll`) watches the `PriorityControl` key and passes the value to `NtSetSystemInformation` (means updates quantum tables without restarting):
 
 ```c
 // RegReadApcProcedure

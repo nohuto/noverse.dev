@@ -35,13 +35,17 @@ Windows search provides content indexing, property caching, and search results f
 | [Prevent Querying Index Remotely](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-search#preventremotequeries) | If enabled, clients will be unable to query this computer's index remotely. Thus, when they're browsing network shares that are stored on this computer, they won't search them using the index. If disabled, client search requests will use this computer's index. |
 | [Disable Web Results in Search](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-search#donotusewebresults) | This policy setting allows you to control whether or not Search can perform queries on the web, and if the web results are displayed in Search. |
 | Disable Search Highlights | If enabled: "See content suggestions in the search boxi and in search home". |
-| Disable Web Search | If disabled: "removes the option of searching the Web from Windows Desktop Search". |
+| Disable Web Search | If disabled: "removes the option of searching the Web from Windows Desktop Search". Read by the 24H2+ search client (`OSClient.API.dll`), Windows 10 and 23H2 don't read it. |
 | [Disallow Search to Use Location](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-search#allowsearchtouselocation) | Search can't use the device location. |
 | Hide Most Used Apps | <img src="https://raw.githubusercontent.com/nohuto/win-config/main/system/images/mostused.jpg" alt="" width="500" height="547" loading="lazy" decoding="async"> |
 | Hide Recently Added Apps | |
 | Hide Frequently Used Apps | |
 | Hide New App Notifications | |
 | Start Layout | <img src="https://raw.githubusercontent.com/nohuto/win-config/main/system/images/start-layout.png" alt="" width="1046" height="322" loading="lazy" decoding="async"> |
+
+### Disable Start Menu & Search Hosts
+
+Renames `StartMenuExperienceHost.exe`, `SearchHost.exe`, `RuntimeBroker.exe`, while theese are renamed, the *Start menu* and *taskbar search* don't open (Win & Win+S do nothing), use a replacement such as [SAB](https://www.startallback.com/).
 
 ## Miscellaneous Notes
 

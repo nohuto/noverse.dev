@@ -4,7 +4,7 @@ title: 'OEM Information'
 description: 'Visibility option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 23
+  order: 25
 ---
 
 Set your own support information, it shows in `Settings > System > About` under 'Support' (`Control Panel > System and Security > System` opens the same on W11). All values are saved in:

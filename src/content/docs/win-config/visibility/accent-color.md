@@ -4,7 +4,7 @@ title: 'Accent Color'
 description: 'Visibility option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 11
+  order: 13
 ---
 
 Something I noticed while creating the option is that procmon doesn't show the actual used binary data (shows first 16 bytes only):

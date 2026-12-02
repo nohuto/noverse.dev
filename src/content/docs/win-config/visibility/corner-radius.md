@@ -4,18 +4,26 @@ title: 'Corner Radius'
 description: 'Visibility option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 25
+  order: 3
 ---
 
 Uses [dwm-radius](https://github.com/nohuto/dwm-radius), inspired by [Win11DisableRoundedCorners](https://github.com/valinet/Win11DisableRoundedCorners). 
 
-### Rounded Corners
+### 2px
 
-<img src="https://raw.githubusercontent.com/nohuto/win-config/main/visibility/images/rounded.png" alt="" width="1006" height="523" decoding="async">
+<img src="https://raw.githubusercontent.com/nohuto/dwm-radius/main/assets/2px.png" alt="" width="733" height="423" decoding="async">
 
-### Angular Corners
+### 8px (default)
 
-<img src="https://raw.githubusercontent.com/nohuto/win-config/main/visibility/images/angular.png" alt="" width="1007" height="522" loading="lazy" decoding="async">
+<img src="https://raw.githubusercontent.com/nohuto/dwm-radius/main/assets/8px-default.png" alt="" width="734" height="420" loading="lazy" decoding="async">
+
+### 16px
+
+<img src="https://raw.githubusercontent.com/nohuto/dwm-radius/main/assets/16px.png" alt="" width="737" height="421" loading="lazy" decoding="async">
+
+### 32px
+
+<img src="https://raw.githubusercontent.com/nohuto/dwm-radius/main/assets/32px.png" alt="" width="741" height="427" loading="lazy" decoding="async">
 
 ## [GetEffectiveCornerStyle](https://github.com/nohuto/decompiled-pseudocode/blob/main/11-25H2/uDWM/-GetEffectiveCornerStyle@CTopLevelWindow@@AEAA-AW4CORNER_STYLE@@XZ.c)
 

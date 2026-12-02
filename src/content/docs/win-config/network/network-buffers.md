@@ -4,7 +4,7 @@ title: 'Network Buffers'
 description: 'Network option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 15
+  order: 17
 ---
 
 Each driver has its own range (see `Ndi\Params\*ReceiveBuffers` & `*TransmitBuffers` of your adapter).

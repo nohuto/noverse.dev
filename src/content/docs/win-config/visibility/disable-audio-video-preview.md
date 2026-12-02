@@ -4,7 +4,7 @@ title: 'Audio / Video Preview'
 description: 'Visibility option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 14
+  order: 16
 ---
 
 Disables thumbnails for these extensions (explorer shows the file type icon instead):

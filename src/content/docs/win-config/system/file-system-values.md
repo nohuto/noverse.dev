@@ -16,7 +16,6 @@ This list isn't complete yet, see [FileSystem](https://github.com/nohuto/regkit/
 | Value | Description |
 | ----- | ------------ |
 | `DisableDeleteNotification` | 0 = TRIM/UNMAP enabled, 1 = disabled. Controls whether delete operations send trim/unmap notifications to the underlying storage. |
-| `DontVerifyRandomDrivers` | 0 = Driver Verifier may pick random drivers, 1 = random selection suppressed, so only explicitly chosen drivers are verified. |
 | [`LongPathsEnabled`](https://learn.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation?tabs=registry) | 0 = legacy `MAX_PATH` limit, 1 = Win32 long paths enabled (paths up to ~32k characters for apps and policies that opt in). |
 | `NtfsAllowExtendedCharacter8dot3Rename` | 0 = 8.3 short names restricted to basic ASCII, 1 = extended characters (including diacritics). |
 | `NtfsBugcheckOnCorrupt` | 0 = NTFS attempts self healing without forcing a bugcheck, 1 = triggers a bugcheck when corruption is detected on an NTFS volume, avoiding "silent" data loss with self healing NTFS. |
@@ -33,7 +32,7 @@ This list isn't complete yet, see [FileSystem](https://github.com/nohuto/regkit/
 | `SymlinkXToXEvaluation` | 0 = x->x symlinks not followed, 1 = resolved (X = Local/Remote). Symlinksare shortcuts or references that point to a file or folder in another location, like a portal. They're not duplicates, just pointers. File at: `C:\Projects\Game\assets\logo.png`, Symlink: `C:\Users\YourName\Desktop\logo.png`. |
 | `Win31FileSystem` | 0 = standard modern FAT behavior (long filenames, richer timestamps), 1 = legacy Windows 3.1 - compatible mode with stricter 8.3 naming and older timestamp semantics. |
 
-- [system/assets/pseudocode | filesystem-NtfsUpdateDynamicRegistrySettings.c](https://github.com/nohuto/win-config/blob/main/system/assets/pseudocode/filesystem-NtfsUpdateDynamicRegistrySettings.c)
+- [decompiled-pseudocode | NtfsUpdateDynamicRegistrySettings](https://github.com/nohuto/decompiled-pseudocode/blob/main/11-25H2/ntfs/NtfsUpdateDynamicRegistrySettings.c)
 
 ## [Windows Policies](https://noverse.dev/policies)
 

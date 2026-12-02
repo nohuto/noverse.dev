@@ -4,7 +4,7 @@ title: 'Detailed Status Messages'
 description: 'System option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 28
+  order: 27
 ---
 
 Enables detailed messages at restart, shut down, sign out, and sign in, e.g.: "*RPCSS is starting...*" or "*Waiting for machine group policies to finish...*".
@@ -25,7 +25,7 @@ If this option is disabled you'll still see normal messages like "*Applying your
 
 ### Detailed BSoD
 
-As the value name already says (`DisplayParameters`) it will just show additional paramters on the top left.
+As the value name already says (`DisplayParameters`) it will just show additional parameters on the top left.
 
 #### Enabled
 
@@ -37,9 +37,9 @@ As the value name already says (`DisplayParameters`) it will just show additiona
 
 Enabling the options includes setting [`AutoReboot`](https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/configure-system-failure-and-recovery-options) to `0`, to prevent auto restarting.
 
-### BsOD Smiley
+### BSoD Smiley
 
-Hides the smiley which is shown on the BsOD screen:
+Hides the smiley which is shown on the BSoD screen:
 
 <img src="https://raw.githubusercontent.com/nohuto/win-config/main/system/images/BSOD-smiley.png" alt="" width="500" height="375" loading="lazy" decoding="async">
 

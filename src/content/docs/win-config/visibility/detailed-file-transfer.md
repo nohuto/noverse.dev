@@ -4,7 +4,7 @@ title: 'Detailed File Transfer'
 description: 'Visibility option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 18
+  order: 20
 ---
 
 When you copy, move, or delete a file or folder, a progress dialog appears. You can switch between `More details`/`Fewer details`, by default, the dialog opens in the same view you last used.

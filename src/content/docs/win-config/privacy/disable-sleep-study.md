@@ -4,7 +4,7 @@ title: 'Sleep Study'
 description: 'Privacy option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 29
+  order: 31
 ---
 
 Sleep Study tracks modern sleep states to analyze energy usage and pinpoint battery drain, it disables its accounting in the kernel (`SleepStudyDisabled`, `SleepStudyDeviceAccountingLevel`), in WDF (`WdfGlobalSleepStudyDisabled`, `SleepstudyState`) and in the Sleep Study helper library (`SleepstudyAccountingEnabled`), currently disables the three diagnostic channels below and the `\Microsoft\Windows\Power Efficiency Diagnostics\AnalyzeSystem` task.

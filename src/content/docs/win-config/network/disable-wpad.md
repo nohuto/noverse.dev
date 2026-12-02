@@ -4,7 +4,7 @@ title: 'WPAD'
 description: 'Network option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 26
+  order: 13
 ---
 
 Only use this option if you don't need a proxy that gets discovered automatically, a manually set proxy/PAC URL keeps working.
@@ -17,6 +17,8 @@ Only use this option if you don't need a proxy that gets discovered automaticall
 >
 > — Microsoft, [How to disable HTTP proxy features](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/disable-http-proxy-auth-features#how-to-disable-wpad)
 
+
+`WinHttpAutoProxySvc` isn't disabled on purpose here, `iphlpsvc` (IP Helper) depends on it (on 25H2 also `Wcmsvc` (Windows Connection Manager), which `WlanSvc` (Wi-Fi) & `icssvc` (Mobile Hotspot) depend on), with `DisableWpad` set the service keeps running but makes no WPAD lookups.
 
 ## Registry Values
 

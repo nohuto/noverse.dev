@@ -4,7 +4,7 @@ title: 'Microsoft Accounts'
 description: 'Privacy option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 32
+  order: 34
 ---
 
 Local Security Policy option "Accounts: Block Microsoft accounts" (Security Settings > Local Policies > Security Options, [Accounts: Block Microsoft accounts](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/accounts-block-microsoft-accounts)):

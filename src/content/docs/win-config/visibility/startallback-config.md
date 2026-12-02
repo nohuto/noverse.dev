@@ -4,7 +4,7 @@ title: 'StartAllBack Config'
 description: 'Visibility option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 26
+  order: 12
 ---
 
 Installation:

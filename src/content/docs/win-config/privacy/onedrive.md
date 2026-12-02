@@ -4,7 +4,7 @@ title: 'OneDrive'
 description: 'Privacy option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 40
+  order: 27
 ---
 
 - `Disable` = sets both policies below & hides OneDrive in the explorer navigation pane

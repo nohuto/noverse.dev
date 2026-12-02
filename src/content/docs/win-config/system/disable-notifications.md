@@ -24,7 +24,7 @@ The '*System Template*' won't disable all notifications, so e.g. critical Defend
 | Disable Security & Maintenance Notifications | Disables it via `SystemSettings > System > Notifications: Security and Maintenance` |
 | Disable Sync Provider Notifications | Disables it via `Explorer > View > Options > View: Show sync provider notifications` |
 | Disable account-related notifications | Disables it via `SystemSettings > Personalization > Start: Show account related notifications occasionally in Start` |
-| Disable Clock Change notifications | Disables it via `Control Panel > Clock and Region > Date and Time: Notify me when the clock chanes` |
+| Disable Clock Change notifications | Disables it via `Control Panel > Clock and Region > Date and Time: Notify me when the clock changes` |
 | Hide Notification Center | Works via `NoAutoTrayNotify`/`DisableNotificationCenter` policies and `SystemSettings > System > Notifications: Show notification bell icon` |
 | Disable Notification Sound | Disables it via `SystemSettings > System > Notifications > Allow notifications to play sound` |
 | Disable Lockscreen Notifications | Works via `DisableLockScreenAppNotifications` policy and `SystemSettings > System > Notifications: Show notifications on the lock screen + Show reminders and incoming VoIP calls on the lock screen` |
@@ -91,7 +91,7 @@ Since `BackupReminderToastCount` isn't a well known value, I've done quick resea
 "TwoMinutes" = 0x47868C00; // Seconds: 120, 2 minutes, LastTimeBackupReminderNotify
 ```
 
-See [system/assets/pseudocode | noti-CLowDiskSpaceUI_CanShowStorageSenseToast.c](https://github.com/nohuto/win-config/blob/main/system/assets/pseudocode/noti-CLowDiskSpaceUI_CanShowStorageSenseToast.c) for used pseudocode. Note that I added my chosen values to the `Disable Low Disk Space Checks` suboption for safety reasons.
+See [`CLowDiskSpaceUI::_CanShowStorageSenseToast`](https://github.com/nohuto/decompiled-pseudocode/blob/main/11-25H2/shell32/-_CanShowStorageSenseToast@CLowDiskSpaceUI@@AEAAHW4LOWDISK_STATE@@@Z.c) and [`LowDiskNotificationActivationCallback::Activate`](https://github.com/nohuto/decompiled-pseudocode/blob/main/11-25H2/shell32/-Activate@LowDiskNotificationActivationCallback@@UEAAJPEBG0PEBUNOTIFICATION_USER_INPUT_DATA@@K@Z.c) for used pseudocode. Note that I added my chosen values to the `Disable Low Disk Space Checks` suboption for safety reasons.
 
 ```c
 "HKCU\\Control Panel\\Accessibility";

@@ -4,7 +4,7 @@ title: 'Synchronization'
 description: 'Privacy option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 25
+  order: 26
 ---
 
 When settings synchronization is turned on, a user's settings are synced across all Windows devices when they sign in with the same account.

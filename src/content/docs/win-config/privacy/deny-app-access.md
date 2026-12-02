@@ -4,7 +4,7 @@ title: 'Deny App Access'
 description: 'Privacy option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 21
+  order: 22
 ---
 
 Denies the access for everything, only leaving the microphone enabled. Note `Deny 'User Info Access'` = prevents users from managing the ability to allow apps (not desktop apps) to access the user name, account picture, and domain information.

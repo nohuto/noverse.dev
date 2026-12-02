@@ -4,7 +4,7 @@ title: 'Hide Shortcut Icon'
 description: 'Visibility option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 16
+  order: 18
 ---
 
 Removes the `- Shortcut` text, hides the shortcut & compression arrows by pointing both icons to a [blank image](https://github.com/nohuto/Files/releases/download/miscellaneous/Blank.ico). Compressed files explorer has shown before keep their blue arrows, until the icon cache is rebuilt.

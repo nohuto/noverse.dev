@@ -4,7 +4,7 @@ title: 'Telemetry'
 description: 'NVIDIA option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 7
+  order: 8
 ---
 
 Installing a [debloated driver](https://noverse.dev/docs/win-config/nvidia/debloated-driver/) is the first step, the option sets the control panels telemetry preference to opted out.

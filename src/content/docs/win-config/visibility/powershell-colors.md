@@ -4,7 +4,7 @@ title: 'PowerShell Colors'
 description: 'Visibility option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 21
+  order: 23
 ---
 
 The option only is shown when `Windows Console Host` is the default terminal.

@@ -11,6 +11,9 @@ sidebar:
 
 By default, raw mouse throttling is enabled with `RawMouseThrottleDuration = 8`, which means `~125Hz` for throttled background raw mouse listeners. It's not forced by default (`RawMouseThrottleForced = 0`), so mouse raw input listeners that register with `usUsagePage = 1`, `usUsage = 2` ([0x02, Mouse, HID_USAGE_GENERIC_MOUSE](https://learn.microsoft.com/en-us/windows-hardware/drivers/hid/hid-usages#usage-id)), and include `dwFlags = 0x8000` with `256` or `0x1000` can bypass background throttling.
 
+> [!NOTE]
+> That throttle is part of win32ks raw input (`WM_INPUT`), means it applies to every mouse, but only to background raw input listeners. E.g. the freground windows raw input, or apps that read the HID device themselves aren't throttled.
+
 ### Defaults / Ranges
 
 All four values (exist since W11 22H2) are stored as small records on [`CMouseSensor`](https://github.com/nohuto/decompiled-pseudocode/blob/main/11-23H2/win32kbase/--0CMouseSensor@@IEAA@XZ.c) (name, current value, minimum, maximum).
@@ -188,9 +191,9 @@ Duration = 20ms ~= 50Hz
 
 ### riflags
 
-[`riflags`](https://github.com/nohuto/utils/releases/download/0.1.0/riflags.zip) checks current raw input registrations, it injects `riprobe.dll` into each running process, calls `GetRegisteredRawInputDevices` there, then unloads the probe again.
+[`riflags`](https://github.com/nohuto/utils/releases/download/V0.1.1/riflags.zip) checks current raw input registrations, it injects `riprobe.dll` into each running process, calls `GetRegisteredRawInputDevices` there, then unloads the probe again.
 
-Download and extract [riflags.zip](https://github.com/nohuto/utils/releases/download/0.1.0/riflags.zip), keeping `riflags.exe` & `riprobe.dll` in the same folder, or build it yourself from [source](https://github.com/nohuto/utils/tree/main/riflags) via:
+Download and extract [riflags.zip](https://github.com/nohuto/utils/releases/download/V0.1.1/riflags.zip), keeping `riflags.exe` & `riprobe.dll` in the same folder, or build it yourself from [source](https://github.com/nohuto/utils/tree/main/riflags) via:
 
 ```powershell
 cmake -S . -B build
@@ -214,7 +217,7 @@ I built two small raw mouse listeners for comparing the two registration modes:
 - `ri_0100.exe` registers with `0x0100` ([`RIDEV_INPUTSINK`](https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-rawinputdevice)), that's the normal background raw mouse listener
 - `ri_8100.exe` registers with `0x8100`, that uses the `0x800` raw input flag, so `RawMouseThrottleForced = 0` should let this case bypass throttling
 
-Again, you can either use the prebuild binary ([ri_0100.exe](https://github.com/nohuto/utils/releases/download/0.1.0/ri_0100.exe), [ri_8100.exe](https://github.com/nohuto/utils/releases/download/0.1.0/ri_8100.exe)) or build it yourself from [source](https://github.com/nohuto/utils/tree/main/ri_flagtest) via:
+Again, you can either use the prebuild binary ([ri_0100.exe](https://github.com/nohuto/utils/releases/download/V0.1.1/ri_0100.exe), [ri_8100.exe](https://github.com/nohuto/utils/releases/download/V0.1.1/ri_8100.exe)) or build it yourself from [source](https://github.com/nohuto/utils/tree/main/ri_flagtest) via:
 
 ```powershell
 cmake -S . -B build
@@ -242,7 +245,7 @@ It's recommended to change the pointer speed via `Bluetooth & devices > Mouse`, 
     "MouseHoverHeight" = "4"; // REG_SZ, pixels
     "MouseHoverTime" = "400"; // https://noverse.dev/docs/win-config/visibility/mouse-hover-time/
     "MouseHoverWidth" = "4"; // REG_SZ, pixels
-    "MouseSensitivity" = "10"; // REG_SZ, 1-20, pointer speed
+    "MouseSensitivity" = "10"; // REG_SZ, range 1-20, pointer speed
     "MouseSpeed" = "1"; // REG_SZ, 0 = Enhance pointer precision off, other = on
     "MouseThreshold1" = "6"; // REG_SZ
     "MouseThreshold2" = "10"; // REG_SZ
@@ -255,12 +258,14 @@ It's recommended to change the pointer speed via `Bluetooth & devices > Mouse`, 
 
 "HKCU\\Control Panel\\Desktop";
     "MouseWheelRouting" = 2; // REG_DWORD, 0 = window with focus, 1 = focus for desktop apps and pointer for Store apps, 2 = window under the pointer
-    "WheelScrollLines" = "3"; // REG_SZ, 1-100 lines, -1 = one screen
+    "WheelScrollLines" = "3"; // REG_SZ, range 1-100 lines, -1 = one screen
     "WheelScrollChars" = "3"; // REG_SZ
 
 "HKCU\\Control Panel\\Cursors";
     "CursorDeadzoneJumpingSetting" = 1; // REG_DWORD, 1 = pointer jumps over the seam of misaligned displays, 0 = stops at the edge (W11)
 ```
+
+`MouseSensitivity`, `MouseSpeed`, `MouseThreshold1`/`MouseThreshold2` and the `SmoothMouse*Curve` values are win32k's pointer ballistics ([`ApplyAccelerationToDelta`](https://github.com/nohuto/decompiled-pseudocode/blob/main/11-25H2/win32kbase/-ApplyAccelerationToDelta@CMouseProcessor@@AEAAXJJUtagPOINT@@_NPEAU_SUBPIXELS@@PEAJ3@Z.c)). They change the cursor and `WM_MOUSEMOVE` for every relative mouse, raw input keeps the device's counts: "*WM_INPUT has no ballistics applied to its data*" (Microsoft, [Taking Advantage of High-Definition Mouse Movement](https://learn.microsoft.com/en-us/windows/win32/dxtecharts/taking-advantage-of-high-dpi-mouse-movement)). Games that read raw input ignore them.
 
 `ActiveWindowTracking`, `Beep`, `ExtendedSounds` also are in `HKCU\Control Panel\Mouse` but nothing reads them.
 

@@ -31,17 +31,15 @@ All three are Analytic channels which come without `enabled` (`type="Analytic"` 
 | --- | --- |
 | `Pop` | Power Manager |
 
-See '[Power Values](https://noverse.dev/docs/win-config/power/power-values/#registry-values)' for types and readers.
-
 ```c
 "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power";
-    "SleepstudyAccountingEnabled" = 1;
-    "SleepstudyGlobalBlockerLimit" = 3000;
-    "SleepstudyLibraryBlockerLimit" = 200;
+    "SleepstudyAccountingEnabled" = 1; // REG_DWORD, SleepstudyHelperAccountingEnabled
+    "SleepstudyGlobalBlockerLimit" = 3000; // REG_DWORD, SleepstudyHelperBlockerGlobalLimit, 25H2
+    "SleepstudyLibraryBlockerLimit" = 200; // REG_DWORD, SleepstudyHelperBlockerLibraryLimit, 25H2
 
 "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power";
-    "SleepStudyDeviceAccountingLevel" = 4;
-    "SleepStudyDisabled" = 0;
+    "SleepStudyDeviceAccountingLevel" = 4; // REG_DWORD, PopSleepStudyDeviceAccountingLevel
+    "SleepStudyDisabled" = 0; // REG_DWORD, PopSleepStudyDisabled
 ```
 
 `SleepStudyDisabled = 1` causes [`PoFxInitPowerManagement`](https://github.com/nohuto/decompiled-pseudocode/blob/main/11-25H2/ntoskrnl/PoFxInitPowerManagement.c) to skip the *Sleep Study* device accounting group selection, `SleepStudyDeviceAccountingLevel` only seems to matter while Sleep Study is on:

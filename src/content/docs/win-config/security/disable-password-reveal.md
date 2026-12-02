@@ -11,7 +11,7 @@ sidebar:
 >
 > — Microsoft, [Do not display the password reveal button](https://noverse.dev/policies?p=CredUI*DisablePasswordReveal)
 
-## Suboption
+## Suboptions
 
 ### Picture Password Sign-In
 

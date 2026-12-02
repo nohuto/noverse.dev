@@ -11,38 +11,6 @@ The main option leaves window snapping enabled, while disabling the snap bar/sna
 
 <img src="https://raw.githubusercontent.com/nohuto/win-config/main/visibility/images/window-snapping.png" alt="" width="2560" height="1400" decoding="async">
 
-## Suboptions
-
-### Snap Flyout
-
-Hides the snap assist flyout that would appear after hovering over the maximize/restore down icon:
-
-<img src="https://raw.githubusercontent.com/nohuto/win-config/main/visibility/images/snapflyout.png" alt="" width="1204" height="599" loading="lazy" decoding="async">
-
-### Window Shake
-
-Prevents windows from being minimized or restored when the active window is shaken back and forth with the mouse.
-
-<img src="https://www.techjunkie.com/wp-content/uploads/2018/10/windows-aero-shake-example.gif" alt="" width="640" height="359" loading="lazy" decoding="async">
-
-#### SystemSettings Captures
-
-```c
-// System > Multitasking: Title bar window shake
-
-// Enabled
-HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\DisallowShaking	Type: REG_DWORD, Length: 4, Data: 0
-
-// Disabled
-HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\DisallowShaking	Type: REG_DWORD, Length: 4, Data: 1
-```
-
-#### [Windows Policies](https://noverse.dev/policies)
-
-| Policy | Key Path | Value Name |
-| --- | --- | --- |
-| [Turn off Aero Shake window minimizing mouse gesture](https://noverse.dev/policies?p=Desktop*NoWindowMinimizingShortcuts) | `HKCU\Software\Policies\Microsoft\Windows\Explorer` | `NoWindowMinimizingShortcuts` |
-
 ## SystemSettings Captures
 
 ```c
@@ -82,3 +50,35 @@ HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\DITest	Type: RE
 // Enabled
 HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\DITest	Type: REG_DWORD, Length: 4, Data: 1
 ```
+
+## Suboptions
+
+### Snap Flyout
+
+Hides the snap assist flyout that would appear after hovering over the maximize/restore down icon:
+
+<img src="https://raw.githubusercontent.com/nohuto/win-config/main/visibility/images/snapflyout.png" alt="" width="1204" height="599" loading="lazy" decoding="async">
+
+### Window Shake
+
+Prevents windows from being minimized or restored when the active window is shaken back and forth with the mouse.
+
+<img src="https://www.techjunkie.com/wp-content/uploads/2018/10/windows-aero-shake-example.gif" alt="" width="640" height="359" loading="lazy" decoding="async">
+
+#### SystemSettings Captures
+
+```c
+// System > Multitasking: Title bar window shake
+
+// Enabled
+HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\DisallowShaking	Type: REG_DWORD, Length: 4, Data: 0
+
+// Disabled
+HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\DisallowShaking	Type: REG_DWORD, Length: 4, Data: 1
+```
+
+#### [Windows Policies](https://noverse.dev/policies)
+
+| Policy | Key Path | Value Name |
+| --- | --- | --- |
+| [Turn off Aero Shake window minimizing mouse gesture](https://noverse.dev/policies?p=Desktop*NoWindowMinimizingShortcuts) | `HKCU\Software\Policies\Microsoft\Windows\Explorer` | `NoWindowMinimizingShortcuts` |

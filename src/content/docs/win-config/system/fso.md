@@ -4,7 +4,7 @@ title: 'FSO'
 description: 'System option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 30
+  order: 24
 ---
 
 FSO (fullscreen optimizations) let a game that asks for exclusive fullscreen run in a borderless flip model window instead, runtimes call it "maximized windowed" mode.
@@ -17,10 +17,10 @@ Note that these values can't turn FSO off for every DXGI game, e.g. a game whose
 
 ```c
 "HKCU\\System\\GameConfigStore";
-    "GameDVR_FSEBehavior" = 0; // REG_DWORD, 0-3, 2 = disables DX9 FSO with next two values
-    "GameDVR_FSEBehaviorMode" = 2; // REG_DWORD, 0-2, 0 = FSEBehaviorMode_Disabled, 1 = FSEBehaviorMode_AllowAlwaysEmulate
-    "GameDVR_HonorUserFSEBehaviorMode" = 0; // REG_DWORD, 0-1, 1 = DX9 follows GameDVR_FSEBehavior
-    "GameDVR_DXGIHonorFSEWindowsCompatible" = 0; // REG_DWORD, 0-1, 1 = DXGI uses entrys flag 0x2 instead of 0x200
+    "GameDVR_FSEBehavior" = 0; // REG_DWORD, range 0-3, 2 = disables DX9 FSO with next two values
+    "GameDVR_FSEBehaviorMode" = 2; // REG_DWORD, range 0-2, 0 = FSEBehaviorMode_Disabled, 1 = FSEBehaviorMode_AllowAlwaysEmulate
+    "GameDVR_HonorUserFSEBehaviorMode" = 0; // REG_DWORD, range 0-1, 1 = DX9 follows GameDVR_FSEBehavior
+    "GameDVR_DXGIHonorFSEWindowsCompatible" = 0; // REG_DWORD, range 0-1, 1 = DXGI uses entrys flag 0x2 instead of 0x200
     "GameDVR_EFSEFeatureFlags" = 0; // REG_DWORD, unused 
 ```
 

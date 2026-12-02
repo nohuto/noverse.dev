@@ -4,7 +4,7 @@ title: 'Autoruns'
 description: 'System option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 28
+  order: 29
 ---
 
 The `Open` buttons downloads & executes [`Autoruns`](https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns). It's recommended to disable all kind of autoruns in the `Logon` section that you don't need, examples:
@@ -30,7 +30,7 @@ HKCU\Software\Microsoft\Windows\CurrentVersion\Run
 HKLM\Software\Microsoft\Windows\CurrentVersion\Run
 ```
 
-## Suboption
+## Suboptions
 
 ### App Archive
 

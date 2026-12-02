@@ -9,13 +9,11 @@ sidebar:
 
 Energy estimation accounts for estimated power usage, components report modeled energy costs, which are tracked per process and used for battery and standby telemetry.
 
-See '[Power Values](https://noverse.dev/docs/win-config/power/power-values/#registry-values)' for types and readers.
-
 ```c
 "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power";
-    "UserBatteryDischargeEstimator" = 0;
-    "UserBatteryChargeEstimator" = 0;
-    "EnergyEstimationEnabled" = 1;
+    "UserBatteryDischargeEstimator" = 0; // REG_DWORD, PopDisableBatteryDischargeEstimator, 0 = kernel publishes WNF_PO_DISCHARGE_ESTIMATE (battery time left)
+    "UserBatteryChargeEstimator" = 0; // REG_DWORD, PopUserBatteryChargingEstimator, 0 = kernel publishes WNF_PO_CHARGE_ESTIMATE (time until full)
+    "EnergyEstimationEnabled" = 1; // REG_DWORD, PopEnergyEstimationEnabled
 ```
 
 `EnergyEstimationDisabled` was the name before W10 1709 (`PopEnergyEstimationDisabled` in 1507 & 1607), current builds only read `EnergyEstimationEnabled`.
@@ -52,7 +50,38 @@ else
     "TelemetryMaxTagPerApplication" = 50; // REG_DWORD, missing/above 100 = 100, 0 stops provider
 ```
 
-## Suboption
+## IdleStatesNumber
+
+These values are located in `partmgr.sys` and can be misunderstood. `IdleStatesNumber` just tells `partmgr` how many `IdleState\x` estimation "profiles" to load, example:
+
+- `IdleStatesNumber = 1` -> read only `IdleState\1`
+- `IdleStatesNumber = 3` -> read `IdleState\1`, `IdleState\2`, `IdleState\3`
+
+So these values seem to change the estimated energy *math* part.
+
+Miscellaneous values in that key:
+
+```c
+"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\EnergyEstimation\\Storage\\<SD|SSD|HDD|NVME>"; // subkey by DISK_DEVICEPOWER_TYPE
+    "SmallRandomReadPowerMw" = ?;
+    "SmallRandomWritePowerMw" = ?;
+    "SmallSequentialReadPowerMw" = ?;
+    "SmallSequentialWritePowerMw" = ?;
+    "LargeRandomReadPowerMw" = ?;
+    "LargeRandomWritePowerMw" = ?;
+    "LargeSequentialReadPowerMw" = ?;
+    "LargeSequentialWritePowerMw" = ?;
+    "FlushPowerMw" = ?;
+    "IdleStatesNumber" = ?;
+
+"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\EnergyEstimation\\Storage\\<SD|SSD|HDD|NVME>\\IdleState\\<n>";
+    "IdleExitLatencyMs" = ?;
+    "IdleExitEnergyMicroJoules" = ?;
+    "IdleTimeLengthMs" = ?;
+    "IdlePowerMw" = ?;
+```
+
+## Suboptions
 
 ### Battery Capacity Section
 
@@ -83,35 +112,4 @@ else
 LABEL_8:
     v3 = 1; // section shown
 }
-```
-
-## IdleStatesNumber
-
-These values are located in `partmgr.sys` and can be misunderstood. `IdleStatesNumber` just tells `partmgr` how many `IdleState\x` estimation "profiles" to load, example:
-
-- `IdleStatesNumber = 1` -> read only `IdleState\1`
-- `IdleStatesNumber = 3` -> read `IdleState\1`, `IdleState\2`, `IdleState\3`
-
-So these values seem to change the estimated energy *math* part.
-
-Miscellaneous values in that key:
-
-```c
-"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\EnergyEstimation\\Storage\\<SD|SSD|HDD|NVME>"; // subkey by DISK_DEVICEPOWER_TYPE
-    "SmallRandomReadPowerMw" = ?;
-    "SmallRandomWritePowerMw" = ?;
-    "SmallSequentialReadPowerMw" = ?;
-    "SmallSequentialWritePowerMw" = ?;
-    "LargeRandomReadPowerMw" = ?;
-    "LargeRandomWritePowerMw" = ?;
-    "LargeSequentialReadPowerMw" = ?;
-    "LargeSequentialWritePowerMw" = ?;
-    "FlushPowerMw" = ?;
-    "IdleStatesNumber" = ?;
-
-"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\EnergyEstimation\\Storage\\<SD|SSD|HDD|NVME>\\IdleState\\<n>";
-    "IdleExitLatencyMs" = ?;
-    "IdleExitEnergyMicroJoules" = ?;
-    "IdleTimeLengthMs" = ?;
-    "IdlePowerMw" = ?;
 ```

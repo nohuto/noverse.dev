@@ -25,7 +25,7 @@ Uses [dwm-radius](https://github.com/nohuto/dwm-radius), inspired by [Win11Disab
 
 <img src="https://raw.githubusercontent.com/nohuto/dwm-radius/main/assets/32px.png" alt="" width="741" height="427" loading="lazy" decoding="async">
 
-## [GetEffectiveCornerStyle](https://github.com/nohuto/decompiled-pseudocode/blob/main/11-25H2/uDWM/-GetEffectiveCornerStyle@CTopLevelWindow@@AEAA-AW4CORNER_STYLE@@XZ.c)
+## [`GetEffectiveCornerStyle`](https://github.com/nohuto/decompiled-pseudocode/blob/main/11-25H2/uDWM/-GetEffectiveCornerStyle@CTopLevelWindow@@AEAA-AW4CORNER_STYLE@@XZ.c)
 
 ```c
 // CTopLevelWindow::GetEffectiveCornerStyle (uDWM, 25H2)
@@ -52,7 +52,7 @@ Uses [dwm-radius](https://github.com/nohuto/dwm-radius), inspired by [Win11Disab
   return result;
 ```
 
-### [GetRadiusFromCornerStyle](https://github.com/nohuto/decompiled-pseudocode/blob/main/11-25H2/uDWM/-GetRadiusFromCornerStyle@CTopLevelWindow@@AEAAMXZ.c)
+### [`GetRadiusFromCornerStyle`](https://github.com/nohuto/decompiled-pseudocode/blob/main/11-25H2/uDWM/-GetRadiusFromCornerStyle@CTopLevelWindow@@AEAAMXZ.c)
 
 Its callers are [`GetRadiusFromCornerStyle`](https://github.com/nohuto/decompiled-pseudocode/blob/main/11-25H2/uDWM/-GetRadiusFromCornerStyle@CTopLevelWindow@@AEAAMXZ.c) & [`GetShadowStyle`](https://github.com/nohuto/decompiled-pseudocode/blob/main/11-25H2/uDWM/-GetShadowStyle@CTopLevelWindow@@AEAA-AW4ShadowStyle@CWindowBorder@@XZ.c):
 

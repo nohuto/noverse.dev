@@ -11,7 +11,7 @@ sidebar:
 
 Note that Recall only exists on Copilot+ PCs with 24H2+, on every other PC the option changes nothing.
 
-## Suboption
+## Suboptions
 
 ### Disable ClickToDo
 
@@ -24,3 +24,11 @@ Note that Recall only exists on Copilot+ PCs with 24H2+, on every other PC the o
 | [Turn off saving snapshots for use with Recall](https://noverse.dev/policies?p=WindowsCopilot*DisableAIDataAnalysis) | `HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI`<br>`HKCU\SOFTWARE\Policies\Microsoft\Windows\WindowsAI` | `DisableAIDataAnalysis` |
 | [Allow Recall to be enabled](https://noverse.dev/policies?p=WindowsCopilot*AllowRecallEnablement) | `HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI` | `AllowRecallEnablement` |
 | [Disable Click to Do](https://noverse.dev/policies?p=WindowsCopilot*DisableClickToDo) | `HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI`<br>`HKCU\SOFTWARE\Policies\Microsoft\Windows\WindowsAI` | `DisableClickToDo` |
+
+### DisableRecallDataProviders
+
+WindowsAI policy without an ADMX entry yet, Enterprise/Education only (Insider builds):
+
+> "*This policy setting allows you to control whether Recall displays additional activity details delivered by available providers for App Actions on Windows. Providers for App Actions on Windows are displayed under Settings > Apps > Actions. For example, providers may show meeting attendees for meeting Recall snapshots. By default, additional activity details from available providers are displayed in Recall.*"
+>
+> — Microsoft, [Policy CSP - WindowsAI](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai#disablerecalldataproviders)

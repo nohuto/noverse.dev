@@ -30,22 +30,20 @@ Hibernation is Windows S4 power state, it writes the resume state to `Hiberfil.s
 
 ## Registry Values
 
-See '[Power Values](https://noverse.dev/docs/win-config/power/power-values/#registry-values)' for types and readers.
-
 ```c
 "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power";
-    "AllowHibernate" = 4294967295;
-    "EnableMinimalHiberFile" = 0;
-    "ForceMinimalHiberFile" = 0;
-    "HibernateChecksummingEnabled" = 1;
-    "HibernateEnabled" = 4294967295;
-    "HibernateEnabledDefault" = 1;
-    "PromoteHibernateToShutdown" = 0;
-    "SkipHibernateMemoryMapValidation" = 4294967295;
+    "AllowHibernate" = 4294967295; // REG_DWORD, PopAllowHibernateReg (https://noverse.dev/docs/win-config/power/disable-hibernation/#registry-values), only 0 = hibernation not allowed
+    "EnableMinimalHiberFile" = 0; // REG_DWORD, PopEnableMinimalHiberFile
+    "ForceMinimalHiberFile" = 0; // REG_DWORD, PopForceMinimalHiberFile
+    "HibernateChecksummingEnabled" = 1; // REG_DWORD, PopHiberChecksummingEnabledReg
+    "HibernateEnabled" = 4294967295; // REG_DWORD, PopHiberEnabledReg, missing = HibernateEnabledDefault decides, https://noverse.dev/docs/win-config/power/disable-hibernation/#registry-values
+    "HibernateEnabledDefault" = 1; // REG_DWORD, PopHiberEnabledDefaultReg, only used while HibernateEnabled is missing, ^
+    "PromoteHibernateToShutdown" = 0; // REG_DWORD, PopPromoteHibernateToShutdown
+    "SkipHibernateMemoryMapValidation" = 4294967295; // REG_DWORD, PopEnableHibernateMemoryMapValidationOverride
 
 "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\ForceHibernateDisabled";
-    "GuardedHost" = 0;
-    "Policy" = 0;
+    "GuardedHost" = 0; // REG_DWORD, PopHiberForceDisabledReg+0x4, nonzero = hibernation disabled (PopHibernateEvaluation)
+    "Policy" = 0; // REG_DWORD, PopHiberForceDisabledReg, same
 ```
 
 `PopQueryHiberPersistedRegValue` reads these values from one table, each entry is value name, global & default (high dword of the third qword):
@@ -109,9 +107,9 @@ Fast Startup (also called *hiberboot*/*hybrid shutdown*) is a shutdown mechamism
 
 Boot Manager uses the `resume`, `resumeobject`, `hiberboot`, `filepath`, `filedevice` BCD elements ([bcd-edits/#valuedata-list](https://noverse.dev/docs/win-config/system/bcd-edits/#valuedata-list)) to locate the Windows Resume application and hibernation file on the next boot.
 
-> *Fast startup is a type of shutdown that uses a hibernation file to speed up the subsequent boot. During this type of shutdown, the user is logged off before the hibernation file is created. Fast startup allows for a smaller hibernation file, more appropriate for systems with less storage capabilities.*
+> "*Fast startup is a type of shutdown that uses a hibernation file to speed up the subsequent boot. During this type of shutdown, the user is logged off before the hibernation file is created. Fast startup allows for a smaller hibernation file, more appropriate for systems with less storage capabilities.*
 > *When using fast startup, the system appears to the user as though a full shutdown (S5) has occurred, even though the system has actually gone through S4. This includes how the system responds to device wake alarms.*
-> *Fast startup logs off user sessions, but the contents of kernel (session 0) are written to hard disk. This enables faster boot.*
+> *Fast startup logs off user sessions, but the contents of kernel (session 0) are written to hard disk. This enables faster boot.*"
 >
 > — Microsoft, [System power states, Fast startup: reduced hibernation file](https://learn.microsoft.com/en-us/windows/win32/power/system-power-states#fast-startup-reduced-hibernation-file)
 
@@ -119,19 +117,19 @@ Boot Manager uses the `resume`, `resumeobject`, `hiberboot`, `filepath`, `filede
 
 All three values exist as shown below. [`PopReadHiberbootPolicy`](https://github.com/nohuto/decompiled-pseudocode/blob/main/11-23H2/ntoskrnl/PopReadHiberbootPolicy.c) checks [`PopReadHiberbootGroupPolicy`](https://github.com/nohuto/decompiled-pseudocode/blob/main/11-23H2/ntoskrnl/PopReadHiberbootGroupPolicy.c) (`\\Registry\\Machine\\Software\\Policies\\Microsoft\\Windows\\System`) before the setting under `Control\\Session Manager\\Power`, but only a nonzero policy value would be preferred.
 
-See '[Power Values](https://noverse.dev/docs/win-config/power/power-values/#registry-values)' and '[Kernel Values](https://noverse.dev/docs/win-config/system/kernel-values/#registry-values)' for types and readers.
-
 ```c
 "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power";
-    "DisableIdleStatesAtBoot" = 0;
-    "HibernateBootOptimizationEnabled" = 0;
+    "DisableIdleStatesAtBoot" = 0; // REG_DWORD, PpmIdleDisableStatesAtBoot
+    "HibernateBootOptimizationEnabled" = 0; // REG_DWORD, PopHiberBootOptimizationEnabledReg
 
 "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power";
-    "HiberbootEnabled" = 1;
+    // PopOpenPowerKey
+    "HiberbootEnabled" = 1; // REG_DWORD (bool)
 
-    "HybridBootAnimationTime" = 1601;
-    "HiberIoCpuTime" = 0;
-    "ResumeCompleteTimestamp" = 0;
+    // HybridBootAnimationTime records the boot animation duration during fast boot, HiberIoCpuTime is CPU time spent on hibernation I/O during resume, ResumeCompleteTimestamp is the system timestamp when resume from hibernation completed. So all of them are just counters and changing their data won't affect the boot.
+    "HybridBootAnimationTime" = 1601; // REG_DWORD (ms), range 0-0xFFFFFFFF
+    "HiberIoCpuTime" = 0; // REG_DWORD (ms), range 0-0xFFFFFFFF
+    "ResumeCompleteTimestamp" = 0; // REG_QWORD, range 0-0xFFFFFFFFFFFFFFFF, system timestamp when resume from hibernation completed
 ```
 
 ```c
@@ -182,29 +180,27 @@ Hibernation files are used for hybrid sleep, fast startup, and [standard hiberna
 
 ### Registry Values
 
-See '[Power Values](https://noverse.dev/docs/win-config/power/power-values/#registry-values)' for types and readers.
-
 ```c
 "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power";
-    "HiberFileSizePercent" = 0;
-    "HiberFileType" = 4294967295;
-    "HiberFileTypeDefault" = 4294967295;
+    "HiberFileSizePercent" = 0; // REG_DWORD, PopHiberFileSizePercent, 100 when missing, 0-39 keeps the type logic, 40-100 uses the percent directly and PopSetHiberFileSize forces a full file, https://noverse.dev/docs/win-config/power/disable-hibernation/#reduced-hiberfile
+    "HiberFileType" = 4294967295; // REG_DWORD, PopHiberFileTypeReg, 1 = Reduced, 2 = Full, only used while HiberFileSizePercent < 40, ^
+    "HiberFileTypeDefault" = 4294967295; // REG_DWORD, PopHiberFileTypeDefaultReg, fallback when HiberFileType is unset, ^
 
 "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\HiberFileBucket";
-    "Percent16GBFull" = 40;
-    "Percent16GBReduced" = 20;
-    "Percent1GBFull" = 40;
-    "Percent1GBReduced" = 20;
-    "Percent2GBFull" = 40;
-    "Percent2GBReduced" = 20;
-    "Percent32GBFull" = 40;
-    "Percent32GBReduced" = 20;
-    "Percent4GBFull" = 40;
-    "Percent4GBReduced" = 20;
-    "Percent8GBFull" = 40;
-    "Percent8GBReduced" = 20;
-    "PercentUnlimitedFull" = 40;
-    "PercentUnlimitedReduced" = 20;
+    "Percent16GBFull" = 40; // REG_DWORD, PopHiberFileBucket+0x70
+    "Percent16GBReduced" = 20; // REG_DWORD, PopHiberFileBucket+0x6c
+    "Percent1GBFull" = 40; // REG_DWORD, PopHiberFileBucket+0x10
+    "Percent1GBReduced" = 20; // REG_DWORD, PopHiberFileBucket+0xc
+    "Percent2GBFull" = 40; // REG_DWORD, PopHiberFileBucket+0x28
+    "Percent2GBReduced" = 20; // REG_DWORD, PopHiberFileBucket+0x24
+    "Percent32GBFull" = 40; // REG_DWORD, PopHiberFileBucket+0x88
+    "Percent32GBReduced" = 20; // REG_DWORD, PopHiberFileBucket+0x84
+    "Percent4GBFull" = 40; // REG_DWORD, PopHiberFileBucket+0x40
+    "Percent4GBReduced" = 20; // REG_DWORD, PopHiberFileBucket+0x3c
+    "Percent8GBFull" = 40; // REG_DWORD, PopHiberFileBucket+0x58
+    "Percent8GBReduced" = 20; // REG_DWORD, PopHiberFileBucket+0x54
+    "PercentUnlimitedFull" = 40; // REG_DWORD, PopHiberFileBucket+0xa0
+    "PercentUnlimitedReduced" = 20; // REG_DWORD, PopHiberFileBucket+0x9c
 ```
 
 ### PowerCFG Captures

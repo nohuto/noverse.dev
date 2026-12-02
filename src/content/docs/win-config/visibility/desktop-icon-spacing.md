@@ -42,5 +42,5 @@ Desktop icon size:
 
 ```c
 "HKCU\\Software\\Microsoft\\Windows\\Shell\\Bags\\1\\Desktop";
-  "IconSize" = 32 // 32 = Small, 48 = Medium, 96 = Large
+  "IconSize" = 32; // 32 = Small, 48 = Medium, 96 = Large
 ```

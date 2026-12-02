@@ -4,7 +4,7 @@ title: 'Detailed Status Messages'
 description: 'System option documentation from win-config.'
 editUrl: false
 sidebar:
-  order: 27
+  order: 28
 ---
 
 Enables detailed messages at restart, shut down, sign out, and sign in, e.g.: "*RPCSS is starting...*" or "*Waiting for machine group policies to finish...*".
@@ -17,7 +17,7 @@ Enables detailed messages at restart, shut down, sign out, and sign in, e.g.: "*
 >
 > *If you disable or do not configure this policy setting, only the default status messages are displayed to the user during these processes.*
 >
-> *Note: This policy setting is ignored if the ""Remove Boot/Shutdown/Logon/Logoff status messages"" policy setting is enabled.*
+> *Note: This policy setting is ignored if the ""Remove Boot/Shutdown/Logon/Logoff status messages"" policy setting is enabled.*"
 
 If this option is disabled you'll still see normal messages like "*Applying your personal settings...*" or "*Applying computer settings...*".
 

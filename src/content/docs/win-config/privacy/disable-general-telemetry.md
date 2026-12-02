@@ -91,6 +91,68 @@ See [23H2.txt](https://raw.githubusercontent.com/nohuto/regkit/refs/heads/main/a
 \Registry\User\<CURRENT_USER_SID>\SOFTWARE\Policies\Microsoft\Windows\DataCollection : AllowTelemetry_PolicyManager
 ```
 
+### CPSS Store
+
+Windows keeps a copy of some privacy values in `CPSS\Store\<name>\Value`, on e.g. 25H2 the `DiagTrack` service writes the copy within ms when the original value changes, and writes a deleted `Policies\DataCollection\AllowTelemetry` back from its copy.
+
+Since 22H2 `TelpReadLocalSetting` reads the local `AllowTelemetry` from `CPSS\Store\AllowTelemetry\Value`, `CurrentVersion\Policies\DataCollection\AllowTelemetry` (list above) only if that fails and state separation is enabled (21H2 read `CurrentVersion\Policies\DataCollection\AllowTelemetry` directly).
+
+```c
+// TelpReadLocalSetting (25H2)
+
+result = CPSSPeekDwordSetting(0LL, 0LL, L"AllowTelemetry", a2);
+RegistryDword = result;
+if ( (int)result < 0 )
+{
+  ModuleHandleW = GetModuleHandleW(L"ntdll.dll");
+  if ( ModuleHandleW )
+  {
+    ProcAddress = (unsigned __int8 (*)(void))GetProcAddress(ModuleHandleW, "RtlIsStateSeparationEnabled");
+    if ( ProcAddress )
+    {
+      if ( ProcAddress() )
+        RegistryDword = TelpReadRegistryDword(
+                          a2,
+                          HKEY_LOCAL_MACHINE,
+                          L"Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection",
+                          L"AllowTelemetry");
+```
+
+```c
+"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CPSS\\Store\\AdvertisingInfo";
+    "Value" = 0; // REG_DWORD, copy of AdvertisingInfo\Enabled
+
+"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CPSS\\Store\\TailoredExperiencesWithDiagnosticDataEnabled";
+    "Value" = 2; // REG_DWORD, copy of HKCU Privacy\TailoredExperiencesWithDiagnosticDataEnabled
+
+"HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\CPSS\\Store\\TailoredExperiencesWithDiagnosticDataEnabled";
+    "Value" = 0; // REG_DWORD, copy of HKLM Privacy\TailoredExperiencesWithDiagnosticDataEnabled
+
+"HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\CPSS\\Store\\AllowTelemetry";
+    "Value" = ?; // REG_DWORD, copy of Policies\DataCollection\AllowTelemetry
+```
+
+#### ProcMon Capture
+
+```
+11:06:23.1053665 PM powershell.EXE:8516 RegSetValue HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection\AllowTelemetry SUCCESS Type: REG_DWORD, Length: 4, Data: 0
+11:06:23.1211276 PM svchost.exe:2968 RegSetValue HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CPSS\Store\AllowTelemetry\Value SUCCESS Type: REG_DWORD, Length: 4, Data: 0
+11:06:26.8416572 PM powershell.EXE:8516 RegDeleteValue HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection\AllowTelemetry SUCCESS
+11:06:26.8439241 PM svchost.exe:2968 RegSetValue HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection\AllowTelemetry SUCCESS Type: REG_DWORD, Length: 4, Data: 0
+11:06:49.2271374 PM powershell.EXE:8516 RegSetValue HKCU\Software\Microsoft\Windows\CurrentVersion\Privacy\TailoredExperiencesWithDiagnosticDataEnabled SUCCESS Type: REG_DWORD, Length: 4, Data: 0
+11:06:49.2293638 PM svchost.exe:2968 RegSetValue HKCU\Software\Microsoft\Windows\CurrentVersion\CPSS\Store\TailoredExperiencesWithDiagnosticDataEnabled\Value SUCCESS Type: REG_DWORD, Length: 4, Data: 0
+```
+
+## Useless Values
+
+Some additional notes on values that don't seem to be read anywhere on W10/11:
+
+- `DiagTrack\TestHooks`: `BlackBoxErrorEventsCapacity`, `BlackBoxTraceEventsCapacity`, `BlackBoxTriggerEventsCapacity`, `DisableAsimovUpload`, `EscalationsDisabled` (even field only `LifetimeManager_EscalationsDisabled`), `PercentageOfAlwaysOnTraceRunning`, `SkipSoftLandingScenarios`
+- `DiagTrack\TriggerListener`: `UseMsFlushTimer`
+- `SQMClient`: `UploadDisableFlag`
+- `AppCompat`: `AITEnable` (W7), `HandwritingErrorReports`: `PreventHandwritingErrorReports`
+- `SQM`: `DisableCustomerImprovementProgram`
+
 ## Suboptions
 
 ### Website Access to Language List
@@ -131,7 +193,7 @@ Set-WinAcceptLanguageFromLanguageListOptOut -OptOut $True
 | [Configure the Commercial ID](https://noverse.dev/policies?p=DataCollection*CommercialIdPolicy) | `HKLM\Software\Policies\Microsoft\Windows\DataCollection` | `CommercialId` |
 | [Turn off the advertising ID](https://noverse.dev/policies?p=UserProfiles*DisableAdvertisingId) | `HKLM\Software\Policies\Microsoft\Windows\AdvertisingInfo` | `DisabledByGroupPolicy` |
 | [Improve inking and typing recognition](https://noverse.dev/policies?p=TextInput*AllowLinguisticDataCollection) | `HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\TextInput` | `AllowLinguisticDataCollection` |
-| [Restrict Internet communication](https://noverse.dev/policies?p=ICM*InternetManagement_RestrictCommunication_2) | `HKLM\Software\Policies\Microsoft\Windows\TabletPC` | `PreventHandwritingDataSharing` |
+| [Turn off handwriting personalization data sharing](https://noverse.dev/policies?p=shapecollector*PreventHandwritingDataSharing) | `HKLM\Software\Policies\Microsoft\Windows\TabletPC`<br>`HKCU\Software\Policies\Microsoft\Windows\TabletPC` | `PreventHandwritingDataSharing` |
 | [Allow Windows Ink Workspace](https://noverse.dev/policies?p=WindowsInkWorkspace*AllowWindowsInkWorkspace) | `HKLM\Software\Policies\Microsoft\WindowsInkWorkspace` | `AllowWindowsInkWorkspace` |
 | [Allow suggested apps in Windows Ink Workspace](https://noverse.dev/policies?p=WindowsInkWorkspace*AllowSuggestedAppsInWindowsInkWorkspace) | `HKLM\Software\Policies\Microsoft\WindowsInkWorkspace` | `AllowSuggestedAppsInWindowsInkWorkspace` |
 | [Allow users to enable online speech recognition services](https://noverse.dev/policies?p=Globalization*AllowInputPersonalization) | `HKLM\Software\Policies\Microsoft\InputPersonalization` | `AllowInputPersonalization` |
@@ -141,13 +203,5 @@ Set-WinAcceptLanguageFromLanguageListOptOut -OptOut $True
 | [Turn off Windows Customer Experience Improvement Program](https://noverse.dev/policies?p=ICM*CEIPEnable) | `HKLM\Software\Policies\Microsoft\SQMClient\Windows` | `CEIPEnable` |
 | [Turn off Resultant Set of Policy logging](https://noverse.dev/policies?p=GroupPolicy*RSoPLogging) | `HKLM\Software\Policies\Microsoft\Windows\System` | `RSoPLogging` |
 | [Turn off KMS Client Online AVS Validation](https://noverse.dev/policies?p=AVSValidationGP*NoAcquireGT) | `HKLM\Software\Policies\Microsoft\Windows NT\CurrentVersion\Software Protection Platform` | `NoGenTicket` |
-
-## Useless Values
-
-Some additional notes on values that don't seem to be read anywhere on W10/11:
-
-- `DiagTrack\TestHooks`: `BlackBoxErrorEventsCapacity`, `BlackBoxTraceEventsCapacity`, `BlackBoxTriggerEventsCapacity`, `DisableAsimovUpload`, `EscalationsDisabled` (even field only `LifetimeManager_EscalationsDisabled`), `PercentageOfAlwaysOnTraceRunning`, `SkipSoftLandingScenarios`
-- `DiagTrack\TriggerListener`: `UseMsFlushTimer`
-- `SQMClient`: `UploadDisableFlag`
-- `AppCompat`: `AITEnable` (W7), `HandwritingErrorReports`: `PreventHandwritingErrorReports`
-- `SQM`: `DisableCustomerImprovementProgram`
+| [Turn on cloud candidate](https://noverse.dev/policies?p=EAIME*L_TurnOnCloudCandidate) | `HKCU\Software\Policies\Microsoft\InputMethod\Settings\Shared` | `Enable Cloud Candidate` |
+| [Microsoft Customer Experience Improvement Program (CEIP)](https://noverse.dev/policies?p=appv*CEIP_Enable) | `HKLM\SOFTWARE\Policies\Microsoft\AppV\CEIP` | `CEIPEnable` |

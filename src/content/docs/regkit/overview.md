@@ -268,7 +268,7 @@ There are three trace files which are quite similar, `23H2`/`24H2`/`25H2`. I've 
 
 The trace key menu shows the kernel paths as they appear in the trace (for example `REGISTRY\\MACHINE\\...`), but trace data is also shown under the root keys. Registry symbolic links (the `SymbolicLinkValue` targets) are also resolved so trace values show up under linked keys (including `CurrentControlSet` and other link keys). It can also [simulate missing keys](https://noverse.dev/docs/regkit/overview/#simulated-key-icon-) for trace only data (optional "Simulated Keys" view toggle), you can either use traces for informational purposes or modify them.
 
-It's recommended that you create your own trace, as the templates are based on my system and IDs such as those for the disk won't be correct for your system. Follow the [Boot Registry Activity](/docs/regkit/guides/wpr-wpa/) guide to create a trace which regkit can use.
+It's recommended that you create your own trace, as the templates are based on my system and IDs such as those for the disk won't be correct for your system. Follow the [Boot Registry Activity](https://noverse.dev/docs/regkit/guides/wpr-wpa/) guide to create a trace which regkit can use.
 
 Loading traces affects startup time and memory consumption, therefore, it's recommended to either load only one trace or none at all if you don't use them frequently (loading a trace takes only a few seconds, so it's better to load it when needed than to keep it active all the time).
 
@@ -429,6 +429,7 @@ Using `reg` here is optional, means both `regkit reg query` & `regkit query` wor
 | `compare <key1> <key2> [/v name \| /ve] [/oa \| /od \| /os \| /on] [/s]` | `/oa` all lines, `/od` differences (default), `/os` matches, `/on` none, exit code `0` = identical, `2` = different |
 | `flags <HKLM\Software\key> [QUERY \| SET [DONT_VIRTUALIZE] [DONT_SILENT_FAIL] [RECURSE_FLAG]] [/s]` | UAC virtualization flags, `SET` clears every flag it doesn't name, `/s` applies to subkeys |
 | `/reg:32` `/reg:64` | Selects the 32/64 bit registry view |
+| `--system` `--ti` `--backup-restore` | Runs it as SYSTEM, as TrustedInstaller or with the backup & restore privileges (like `Use Backup/Restore Privileges`), can be combined, needs an elevated terminal |
 | `\\machine\HKLM\...` | Remote registry (HKLM & HKU), `compare <key> \\machine` compares the same path on that machine, `save`/`restore`/`load`/`unload`/`flags` are local only (like reg.exe) |
 
 ### regkit (additions)

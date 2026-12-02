@@ -2,7 +2,6 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import {
   CATEGORY_LABELS,
@@ -11,13 +10,9 @@ import {
   toTitleCase,
 } from '../src/data/docs-constants.mjs';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const SITE_DIR = path.resolve(__dirname, '..');
+const SITE_DIR = path.resolve(import.meta.dirname, '..');
 const CONTENT_DIR = path.join(SITE_DIR, 'src', 'content', 'docs');
 const PDF_DIR = path.join(SITE_DIR, 'public', 'main', 'docs');
-
-const INCLUDED_WIN_CONFIG_CATEGORIES = new Set(WIN_CONFIG_CATEGORIES);
 
 const WIN_CONFIG_DOC_ORDER = {
   system: [
@@ -44,7 +39,7 @@ const WIN_CONFIG_DOC_ORDER = {
     'disable-storage-sense.md',
     'disable-accessibility-features.md',
     'disable-windows-search.md',
-    'enable-fso.md',
+    'fso.md',
     'time-zone.md',
     'display-scaling.md',
     'disable-hung-screen.md',
@@ -310,6 +305,11 @@ const REPOSITORIES = [
 
 const DOC_REPO_ORDER = REPOSITORIES.map((repo) => repo.name);
 const MARKDOWN_IMAGE_RE = /!\[([^\]\r\n]*)\]\((https?:\/\/[^\s)\r\n]+)\)/gi;
+const VALUE_KEY_RE = /^"((?:HKLM|HKCU|HKCR|HKU)\\\\[^"]*)";?\s*(?:\/\/.*)?$/;
+const VALUE_LINE_RE = /^(\s+)"([^"]+)"\s*=\s*([^;]*);\s*(\/\/.*)?$/;
+const VALUE_DIRECTIVE_RE = /^(\s+)@values (\S+\/\S+) (.+)$/;
+const COMMENT_LINE_RE = /^\s+\/\//;
+const valueHomeCache = new Map();
 const IMAGE_METADATA_CONCURRENCY = 12;
 const IMAGE_FETCH_TIMEOUT_MS = 15_000;
 const GIT_TIMEOUT_MS = 120_000;
@@ -327,54 +327,8 @@ const KNOWN_REMOTE_IMAGE_DIMENSIONS = new Map([
     { width: 24, height: 24 },
   ],
   [
-    'https://github.com/nohuto/gpu-oc-uv/blob/main/images/hwinfo-powerlimit.png?raw=true',
-    { width: 664, height: 134 },
-  ],
-  [
-    'https://github.com/nohuto/gpu-oc-uv/blob/main/images/fancurve.png?raw=true',
-    { width: 1141, height: 753 },
-  ],
-  [
-    'https://github.com/nohuto/gpu-oc-uv/blob/main/images/MSIAfterburner-limits.png?raw=true',
-    { width: 784, height: 540 },
-  ],
-  [
-    'https://github.com/nohuto/gpu-oc-uv/blob/main/images/occt.png?raw=true',
-    { width: 1521, height: 750 },
-  ],
-  [
-    'https://github.com/nohuto/gpu-oc-uv/blob/main/images/oc.png?raw=true',
-    { width: 1543, height: 543 },
-  ],
-  [
-    'https://github.com/nohuto/gpu-oc-uv/blob/main/images/uv-curve.png?raw=true',
-    { width: 766, height: 529 },
-  ],
-  [
     'https://www.techjunkie.com/wp-content/uploads/2018/10/windows-aero-shake-example.gif',
     { width: 640, height: 359 },
-  ],
-]);
-const MOVED_IMAGE_URLS = new Map([
-  [
-    'https://github.com/nohuto/regkit/blob/main/images/guide/images.png',
-    'https://github.com/nohuto/regkit/blob/main/docs/images/pmsave.png?raw=true',
-  ],
-  [
-    'https://github.com/nohuto/regkit/blob/main/guide/images/WPRUI.png?raw=true',
-    'https://github.com/nohuto/regkit/blob/main/docs/images/WPRUI.png?raw=true',
-  ],
-  [
-    'https://github.com/nohuto/regkit/blob/main/guide/images/WPA.png?raw=true',
-    'https://github.com/nohuto/regkit/blob/main/docs/images/WPA.png?raw=true',
-  ],
-  [
-    'https://github.com/nohuto/win-config/blob/main/system/images/cameraosd.png?raw=true',
-    'https://github.com/nohuto/win-config/blob/main/security/images/cameraosd.png?raw=true',
-  ],
-  [
-    'https://github.com/nohuto/windbg-notes/blob/main/assets/irql-levels.png?raw=true',
-    'https://github.com/nohuto/windbg-notes/blob/main/images/irql-levels.png?raw=true',
   ],
 ]);
 
@@ -384,11 +338,10 @@ await main();
 
 async function main() {
   const repoDirs = new Map(
-    REPOSITORIES.map((repo) => {
-      const repoDir = resolveRepoDirectory(repo.name, repo.url);
-      assertDirectory(repoDir, repo.name);
-      return [repo.name, repoDir];
-    }),
+    REPOSITORIES.map((repo) => [
+      repo.name,
+      resolveRepoDirectory(repo.name, repo.url),
+    ]),
   );
 
   generateRootOverview();
@@ -405,7 +358,7 @@ async function main() {
   });
   const sectionIndexPages = generateSectionIndexes();
 
-  const imageStats = await normalizeGeneratedEntries(repoDirs);
+  const imageStats = await addImageDimensions(repoDirs);
   writeEntries();
 
   console.log(
@@ -416,47 +369,35 @@ async function main() {
 }
 
 function generateRootOverview() {
-  const repoNames = [...DOC_REPO_ORDER];
-
   addEntry({
     relativePath: 'index.md',
     route: '/docs/',
     title: 'Overview',
-    description: `Documentation generated from ${repoNames.join(', ')}.`,
+    description: `Documentation generated from ${DOC_REPO_ORDER.join(', ')}.`,
     sidebarHidden: true,
-    body: repoNames
+    body: DOC_REPO_ORDER
       .map((repoName) => `- [${repoName}](/docs/${repoName}/)`)
       .join('\n'),
   });
 }
 
-function trimRepoUrl(url) {
-  return url.replace(/\/+$/, '');
-}
-
 function repoUrl(envName, fallback) {
-  return trimRepoUrl(process.env[envName] || fallback);
-}
-
-function assertDirectory(dirPath, label) {
-  if (!fs.existsSync(dirPath) || !fs.statSync(dirPath).isDirectory()) {
-    throw new Error(`Missing repository path for ${label}: ${dirPath}`);
-  }
+  return (process.env[envName] || fallback).replace(/\/+$/, '');
 }
 
 function generateWinConfig(winConfigDir) {
-  const docGroups = findWinConfigDocs(winConfigDir);
-  const sorted = sortCategories(docGroups);
-
   let optionPages = 0;
 
-  for (const { category, files } of sorted) {
-    if (!INCLUDED_WIN_CONFIG_CATEGORIES.has(category)) continue;
-
+  for (const { category, files } of findWinConfigDocs(winConfigDir)) {
     const categoryLabel = CATEGORY_LABELS[category] || toTitleCase(category);
 
     const sections = files.map((filePath) => {
-      const sections = splitByHeadingLevel(readText(filePath), 1).filter(
+      const markdown = expandValueIncludes(
+        readText(filePath),
+        winConfigDir,
+        path.relative(winConfigDir, filePath),
+      );
+      const sections = splitByHeadingLevel(markdown, 1).filter(
         (section) => section.heading,
       );
       if (sections.length !== 1) {
@@ -464,10 +405,6 @@ function generateWinConfig(winConfigDir) {
       }
       return sections[0];
     });
-
-    if (sections.length === 0) {
-      continue;
-    }
 
     const sectionSlugSet = new Set();
     for (let index = 0; index < sections.length; index += 1) {
@@ -495,46 +432,109 @@ function generateWinConfig(winConfigDir) {
 
   return { optionPages };
 }
-function resolveRepoDirectory(repoName, repoUrl) {
-  const candidatePaths = [
-    path.resolve(SITE_DIR, 'sources', repoName),
-    path.resolve(SITE_DIR, repoName),
-    path.resolve(SITE_DIR, '..', repoName),
-    path.resolve(SITE_DIR, '..', '..', repoName),
-    path.resolve(SITE_DIR, '..', '..', 'tools', repoName),
-    path.resolve(SITE_DIR, '_tmp_repos', repoName),
-    path.resolve(SITE_DIR, '..', '_tmp_repos', repoName),
-    path.resolve(SITE_DIR, '..', '..', '_tmp_repos', repoName),
-  ];
 
-  for (const candidate of candidatePaths) {
-    if (fs.existsSync(candidate) && fs.statSync(candidate).isDirectory())
-      return candidate;
+function valueHomeIndex(winConfigDir, doc, source) {
+  if (valueHomeCache.has(doc)) return valueHomeCache.get(doc);
+  const [section, name] = doc.split('/');
+  const filePath = path.join(winConfigDir, section, 'docs', `${name}.md`);
+  if (!fs.existsSync(filePath)) throw new Error(`${source}: unknown doc ${doc}`);
+  const index = new Map();
+  let key = null;
+  let last = null;
+  let group = null;
+  let inside = false;
+  for (const line of readText(filePath).split('\n')) {
+    if (line.startsWith('```')) {
+      inside = inside ? false : line.trim() === '```c';
+      key = last = group = null;
+      continue;
+    }
+    if (!inside) continue;
+    const keyMatch = line.match(VALUE_KEY_RE);
+    if (keyMatch) {
+      key = keyMatch[1];
+      last = group = null;
+      continue;
+    }
+    const value = line.match(VALUE_LINE_RE);
+    if (value && key) {
+      const id = `${key}\n${value[2]}`;
+      if (!index.has(id)) index.set(id, { group, lines: [line] });
+      last = index.get(id).lines;
+      continue;
+    }
+    if (last && COMMENT_LINE_RE.test(line)) {
+      last.push(line);
+      continue;
+    }
+    last = null;
+    if (COMMENT_LINE_RE.test(line)) group = line;
+    else if (!line.trim()) group = null;
   }
+  valueHomeCache.set(doc, index);
+  return index;
+}
+
+function expandValueIncludes(markdown, winConfigDir, source) {
+  const out = [];
+  let key = null;
+  let inside = false;
+  let shown = null;
+  markdown.split('\n').forEach((line, index) => {
+    if (line.startsWith('```')) {
+      inside = inside ? false : line.trim() === '```c';
+      key = shown = null;
+    } else if (inside) {
+      const keyMatch = line.match(VALUE_KEY_RE);
+      if (keyMatch) key = keyMatch[1];
+      const directive = line.match(VALUE_DIRECTIVE_RE);
+      if (directive) {
+        const where = `${source}:${index + 1}`;
+        if (!key) throw new Error(`${where}: @values without a key line above it`);
+        const home = valueHomeIndex(winConfigDir, directive[2], where);
+        for (const name of directive[3].split(/\s+/).filter(Boolean)) {
+          const entry = home.get(`${key}\n${name}`);
+          if (!entry)
+            throw new Error(`${where}: ${directive[2]} has no ${name} under ${key}`);
+          if (entry.group !== null && entry.group !== shown && out.at(-1) !== entry.group)
+            out.push(entry.group);
+          shown = entry.group;
+          out.push(...entry.lines);
+        }
+        return;
+      }
+      shown = null;
+    }
+    out.push(line);
+  });
+  return out.join('\n');
+}
+
+function isDirectory(dirPath) {
+  return fs.existsSync(dirPath) && fs.statSync(dirPath).isDirectory();
+}
+
+function resolveRepoDirectory(repoName, repoUrl) {
+  const localDir = [
+    path.resolve(SITE_DIR, 'sources', repoName),
+    path.resolve(SITE_DIR, '..', '..', repoName),
+  ].find(isDirectory);
+  if (localDir) return localDir;
 
   const cacheDir = path.join(SITE_DIR, '.cache', 'repos', repoName);
-  if (fs.existsSync(cacheDir) && fs.statSync(cacheDir).isDirectory()) {
+  if (isDirectory(cacheDir)) {
     refreshRepoCache(cacheDir);
     return cacheDir;
   }
 
-  try {
-    const normalizedRepoUrl = (repoUrl || '').replace(/\/+$/, '');
-    if (!normalizedRepoUrl) return '';
-
-    fs.mkdirSync(path.dirname(cacheDir), { recursive: true });
-    const cloneUrl = normalizedRepoUrl.endsWith('.git')
-      ? normalizedRepoUrl
-      : `${normalizedRepoUrl}.git`;
-    execFileSync('git', ['clone', '--depth', '1', cloneUrl, cacheDir], {
-      stdio: 'pipe',
-      cwd: SITE_DIR,
-      timeout: GIT_TIMEOUT_MS,
-    });
-    return cacheDir;
-  } catch {
-    return '';
-  }
+  fs.mkdirSync(path.dirname(cacheDir), { recursive: true });
+  const cloneUrl = repoUrl.endsWith('.git') ? repoUrl : `${repoUrl}.git`;
+  execFileSync('git', ['clone', '--depth', '1', cloneUrl, cacheDir], {
+    stdio: 'pipe',
+    cwd: SITE_DIR,
+    timeout: GIT_TIMEOUT_MS,
+  });
+  return cacheDir;
 }
 
 function refreshRepoCache(cacheDir) {
@@ -560,10 +560,7 @@ function generateReadmeOverview(repo, repoDir) {
   if (!fs.existsSync(readmePath)) return 0;
 
   const raw = readText(readmePath);
-  const titleMatch = raw.match(/^#\s+(.+)$/m);
-  const readmeTitle = titleMatch
-    ? titleMatch[1].trim()
-    : toTitleCase(repo.name);
+  const readmeTitle = markdownTitle(raw, repo.name);
   const body = rewriteRelativeMarkdownLinks(
     stripFirstH1(raw).trim(),
     repo,
@@ -586,6 +583,13 @@ function generateReadmeOverview(repo, repoDir) {
   return 1;
 }
 
+function markdownTitle(markdown, fallback) {
+  const heading = markdown.match(/^#\s+(.+)$/m)?.[1];
+  return heading
+    ? heading.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').trim()
+    : toTitleCase(fallback);
+}
+
 function generateMarkdownFiles(repo, repoDir) {
   const titleOverrides = repo.titleOverrides || {};
   const sidebarOrderStart = repo.sidebarOrderStart || 1;
@@ -600,12 +604,9 @@ function generateMarkdownFiles(repo, repoDir) {
     }
 
     const raw = readText(filePath);
-    const titleMatch = raw.match(/^#\s+(.+)$/m);
     const title =
       titleOverrides[sourcePath.toLowerCase()] ||
-      (titleMatch
-        ? titleMatch[1].replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').trim()
-        : toTitleCase(path.posix.basename(sourcePath, '.md')));
+      markdownTitle(raw, path.posix.basename(sourcePath, '.md'));
     const body = replacePdfEmbeds(
       rewriteRelativeMarkdownLinks(stripFirstH1(raw).trim(), repo, sourcePath),
       repoDir,
@@ -738,7 +739,9 @@ function generateSectionIndexes() {
     const route = `/docs/${directory}/`;
     const title = 'Overview';
     const directoryLabel = getDirectoryLabel(directory);
-    const body = buildDirectoryListingMarkdown(children);
+    const body = children
+      .map((child) => `- [${child.label}](${child.href})`)
+      .join('\n');
 
     addEntry({
       relativePath: indexPath,
@@ -755,24 +758,6 @@ function generateSectionIndexes() {
   }
 
   return generated;
-}
-
-async function normalizeGeneratedEntries(repoDirs) {
-  for (const entry of entries) {
-    entry.body = rewriteMovedImageUrls(
-      rewriteRepoMentions(normalizeGeneratedMarkdown(entry.body)),
-    );
-  }
-
-  return addImageDimensions(repoDirs);
-}
-
-function rewriteMovedImageUrls(markdown) {
-  for (const [oldUrl, currentUrl] of MOVED_IMAGE_URLS) {
-    markdown = markdown.replaceAll(oldUrl, currentUrl);
-  }
-
-  return markdown;
 }
 
 async function addImageDimensions(repoDirs) {
@@ -841,18 +826,16 @@ function mapGithubRepositories(repoDirs) {
   const sourceRepos = new Map();
 
   for (const repo of REPOSITORIES) {
-    try {
-      const repoUrl = new URL(repo.url);
-      if (repoUrl.hostname.toLowerCase() !== 'github.com') continue;
+    const url = URL.parse(repo.url);
+    if (url?.hostname.toLowerCase() !== 'github.com') continue;
 
-      const [owner, name] = repoUrl.pathname.split('/').filter(Boolean);
-      if (!owner || !name) continue;
+    const [owner, name] = url.pathname.split('/').filter(Boolean);
+    if (!owner || !name) continue;
 
-      sourceRepos.set(
-        `${owner}/${name.replace(/\.git$/i, '')}`.toLowerCase(),
-        repoDirs.get(repo.name),
-      );
-    } catch {}
+    sourceRepos.set(
+      `${owner}/${name.replace(/\.git$/i, '')}`.toLowerCase(),
+      repoDirs.get(repo.name),
+    );
   }
 
   return sourceRepos;
@@ -896,61 +879,51 @@ async function fetchImage(url, retries = 1) {
   }
 }
 
+function parseGithubFileUrl(value) {
+  const url = URL.parse(value);
+  if (!url) return null;
+
+  const hostname = url.hostname.toLowerCase();
+  const parts = url.pathname.split('/').filter(Boolean);
+  if (hostname === 'github.com' && parts[2] === 'blob' && parts.length >= 5) {
+    const [owner, repo, , ref, ...file] = parts;
+    return { owner, repo, ref, file, blob: true };
+  }
+  if (hostname === 'raw.githubusercontent.com' && parts.length >= 4) {
+    const [owner, repo, ref, ...file] = parts;
+    return { owner, repo, ref, file, blob: false };
+  }
+
+  return null;
+}
+
 function resolveLocalGithubImage(imageUrl, sourceRepos) {
+  const github = parseGithubFileUrl(imageUrl);
+  const repoDir =
+    github && sourceRepos.get(`${github.owner}/${github.repo}`.toLowerCase());
+  if (!repoDir) return null;
+
+  let imagePath;
   try {
-    const url = new URL(imageUrl);
-    const hostname = url.hostname.toLowerCase();
-    const parts = url.pathname
-      .split('/')
-      .filter(Boolean)
-      .map(decodeURIComponent);
-    let owner;
-    let repo;
-    let imageParts;
-
-    if (hostname === 'github.com' && parts[2] === 'blob' && parts.length >= 5) {
-      [owner, repo] = parts;
-      imageParts = parts.slice(4);
-    } else if (hostname === 'raw.githubusercontent.com' && parts.length >= 4) {
-      [owner, repo] = parts;
-      imageParts = parts.slice(3);
-    } else {
-      return null;
-    }
-
-    const repoDir = sourceRepos.get(`${owner}/${repo}`.toLowerCase());
-    if (!repoDir) return null;
-
-    const imagePath = path.resolve(repoDir, ...imageParts);
-    const relativePath = path.relative(repoDir, imagePath);
-    if (relativePath.startsWith('..') || path.isAbsolute(relativePath))
-      return null;
-    if (!fs.existsSync(imagePath) || !fs.statSync(imagePath).isFile())
-      return null;
-
-    return imagePath;
+    imagePath = path.resolve(repoDir, ...github.file.map(decodeURIComponent));
   } catch {
     return null;
   }
+
+  const relativePath = path.relative(repoDir, imagePath);
+  if (relativePath.startsWith('..') || path.isAbsolute(relativePath))
+    return null;
+
+  return fs.existsSync(imagePath) && fs.statSync(imagePath).isFile()
+    ? imagePath
+    : null;
 }
 
 function toRawImageUrl(imageUrl) {
-  try {
-    const url = new URL(imageUrl);
-    const parts = url.pathname.split('/').filter(Boolean);
-    if (
-      url.hostname.toLowerCase() !== 'github.com' ||
-      parts[2] !== 'blob' ||
-      parts.length < 5
-    ) {
-      return imageUrl;
-    }
+  const github = parseGithubFileUrl(imageUrl);
+  if (!github?.blob) return imageUrl;
 
-    const [owner, repo, , ref, ...imageParts] = parts;
-    return `https://raw.githubusercontent.com/${owner}/${repo}/${ref}/${imageParts.join('/')}`;
-  } catch {
-    return imageUrl;
-  }
+  return `https://raw.githubusercontent.com/${github.owner}/${github.repo}/${github.ref}/${github.file.join('/')}`;
 }
 
 function normalizeImageDimensions(metadata) {
@@ -985,25 +958,6 @@ function escapeHtmlAttribute(value) {
     .replace(/"/g, '&quot;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
-}
-
-function rewriteRepoMentions(markdown) {
-  return markdown.replace(
-    /See\s+[a-z]+(?:-[a-z]+)+ repo(?=\s+for a list of)/gi,
-    'See regkit repo',
-  );
-}
-
-function normalizeGeneratedMarkdown(markdown) {
-  return markdown
-    .replace(
-      /https?:\/\/(?:www\.)?noverse\.dev\/docs\/regkit\/(?:guides\/)?procmon\/?/g,
-      '/docs/regkit/guides/procmon/',
-    )
-    .replace(
-      /https?:\/\/(?:www\.)?noverse\.dev\/docs\/regkit\/(?:guides\/)?wpr-wpa\/?/g,
-      '/docs/regkit/guides/wpr-wpa/',
-    );
 }
 
 function collectGeneratedDirectories(allEntries) {
@@ -1047,39 +1001,29 @@ function getDirectoryChildren(directory, allDirectories) {
 
   const directDirectories = [...childDirectoryNames].map((child) => ({
     type: 'directory',
-    segment: child,
     label: getDirectoryLabel(`${directory}/${child}`),
     href: `/docs/${directory}/${child}/`,
     order: getDirectorySidebarOrder(`${directory}/${child}`),
   }));
 
   const merged = [...directDirectories, ...directPages];
-  merged.sort((a, b) => sortDirectoryChild(directory, a, b));
+  merged.sort(sortDirectoryChild);
   return merged;
 }
 
-function sortDirectoryChild(parentDirectory, a, b) {
-  if (a.order !== b.order) return a.order - b.order;
-  if (a.type !== b.type) return a.type === 'directory' ? -1 : 1;
-
-  if (a.type === 'directory' && b.type === 'directory') {
-    if (parentDirectory === 'win-config') {
-      const aRank = categorySortRank(a.segment);
-      const bRank = categorySortRank(b.segment);
-      if (aRank !== bRank) return aRank - bRank;
-    }
-
-    return a.label.localeCompare(b.label);
-  }
-
-  return a.label.localeCompare(b.label);
+function sortDirectoryChild(a, b) {
+  const typeRank = (child) => (child.type === 'directory' ? 0 : 1);
+  return (
+    a.order - b.order ||
+    typeRank(a) - typeRank(b) ||
+    a.label.localeCompare(b.label)
+  );
 }
 
 function getDirectorySidebarOrder(directory) {
-  const explicitOrder = getExplicitDirectorySidebarOrder(directory);
-  if (Number.isInteger(explicitOrder)) {
-    return explicitOrder;
-  }
+  const category = directory.match(/^win-config\/([^/]+)$/)?.[1];
+  const categoryRank = WIN_CONFIG_CATEGORIES.indexOf(category);
+  if (categoryRank !== -1) return categoryRank + 1;
 
   const prefix = `${directory}/`;
   let minOrder = Number.MAX_SAFE_INTEGER;
@@ -1093,33 +1037,6 @@ function getDirectorySidebarOrder(directory) {
   }
 
   return minOrder === Number.MAX_SAFE_INTEGER ? 0 : minOrder;
-}
-
-function getExplicitDirectorySidebarOrder(directory) {
-  const winConfigCategoryMatch = directory.match(/^win-config\/([^/]+)$/);
-  if (winConfigCategoryMatch) {
-    const rank = categorySortRank(winConfigCategoryMatch[1]);
-    if (rank !== Number.MAX_SAFE_INTEGER) {
-      return rank + 1;
-    }
-  }
-
-  return null;
-}
-
-function categorySortRank(segment) {
-  const rank = WIN_CONFIG_CATEGORIES.indexOf(segment);
-  return rank === -1 ? Number.MAX_SAFE_INTEGER : rank;
-}
-
-function buildDirectoryListingMarkdown(children) {
-  const lines = [];
-
-  for (const child of children) {
-    lines.push(`- [${child.label}](${child.href})`);
-  }
-
-  return lines.join('\n');
 }
 
 function addEntry({
@@ -1267,24 +1184,6 @@ function findWinConfigDocs(rootDir) {
   return out;
 }
 
-function sortCategories(items) {
-  const order = new Map(
-    WIN_CONFIG_CATEGORIES.map((name, index) => [name, index]),
-  );
-
-  return [...items].sort((a, b) => {
-    const aRank = order.has(a.category)
-      ? order.get(a.category)
-      : Number.MAX_SAFE_INTEGER;
-    const bRank = order.has(b.category)
-      ? order.get(b.category)
-      : Number.MAX_SAFE_INTEGER;
-
-    if (aRank !== bRank) return aRank - bRank;
-    return a.category.localeCompare(b.category);
-  });
-}
-
 function splitByHeadingLevel(markdown, level) {
   const lines = markdown.replace(/\r\n/g, '\n').split('\n');
   const sections = [];
@@ -1328,7 +1227,7 @@ function slugify(input) {
 }
 
 function uniqueSlug(baseSlug, set) {
-  let slug = baseSlug || 'section';
+  let slug = baseSlug;
   let counter = 2;
 
   while (set.has(slug)) {

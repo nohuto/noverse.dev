@@ -1,40 +1,44 @@
-import html, json, os, re, shutil, time, urllib.error, urllib.request
+import html, json, os, re, shutil, sys, time, urllib.error, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECTS = ROOT / 'src' / 'data' / 'projects.json'
-MS = ROOT / 'src' / 'data' / 'media-sources.json'
-MC = ROOT / 'src' / 'data' / 'media-cache.json'
-H = {'User-Agent': 'Mozilla/5.0'}
+MEDIA_SOURCES = ROOT / 'src' / 'data' / 'media-sources.json'
+MEDIA_CACHE = ROOT / 'src' / 'data' / 'media-cache.json'
+HEADERS = {'User-Agent': 'Mozilla/5.0'}
 
-def jload(p, d):
-    try:
-        return json.loads(p.read_text(encoding='utf-8'))
-    except Exception:
-        return d
+def warn(message):
+    print(f'[update-repo-descs] {message}', file=sys.stderr)
 
-def jsave(p, d):
-    p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(d, indent=2, ensure_ascii=True), encoding='utf-8')
+def load_json(path, default):
+    return json.loads(path.read_text(encoding='utf-8')) if path.is_file() else default
+
+def save_json(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=True), encoding='utf-8')
 
 def save_projects(projects):
     rows = (f'  {json.dumps(project, ensure_ascii=True)}' for project in projects)
     PROJECTS.write_text('[\n' + ',\n'.join(rows) + '\n]\n', encoding='utf-8')
 
-def ndesc(v, r):
-    if not v:
-        return ''
-    t = html.unescape(str(v).strip())
-    t = t.split(' Contribute to ', 1)[0].strip()
-    s = f' - {r}'
-    if t.endswith(s):
-        t = t[:-len(s)].rstrip()
-    return t
+def get(url, headers=HEADERS, timeout=20):
+    request = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return response.read().decode('utf-8', 'ignore')
 
-def md_desc(v):
-    text = re.sub(r'<!--.*?-->', '', v, flags=re.S)
-    blocks = re.split(r'\n\s*\n', text)
-    for block in blocks:
+def clean_description(value, repo):
+    if not value:
+        return ''
+    text = html.unescape(str(value).strip())
+    text = text.split(' Contribute to ', 1)[0].strip()
+    suffix = f' - {repo}'
+    if text.endswith(suffix):
+        text = text[:-len(suffix)].rstrip()
+    return text
+
+def readme_description(markdown):
+    text = re.sub(r'<!--.*?-->', '', markdown, flags=re.S)
+    for block in re.split(r'\n\s*\n', text):
         lines = [line.strip() for line in block.splitlines()]
         lines = [line for line in lines if line and not line.startswith('#') and not line.startswith('![')]
         if not lines:
@@ -46,46 +50,36 @@ def md_desc(v):
         return html.unescape(text).strip()
     return ''
 
-def fetch_readme(r):
+def fetch_readme(repo):
     for branch in ('main', 'master'):
         try:
-            q = urllib.request.Request(f'https://raw.githubusercontent.com/{r}/{branch}/README.md', headers=H)
-            with urllib.request.urlopen(q, timeout=20) as x:
-                text = x.read().decode('utf-8', 'ignore')
-            desc = md_desc(text)
-            if desc:
-                return desc
+            description = readme_description(get(f'https://raw.githubusercontent.com/{repo}/{branch}/README.md'))
         except Exception:
-            pass
+            continue
+        if description:
+            return description
     return ''
 
-def fetch(r):
-    hh = dict(H)
-    hh['Accept'] = 'application/vnd.github+json'
-    tok = os.getenv('GITHUB_TOKEN')
-    if tok:
-        hh['Authorization'] = f'Bearer {tok}'
+def fetch_description(repo):
+    headers = dict(HEADERS, Accept='application/vnd.github+json')
+    if os.getenv('GITHUB_TOKEN'):
+        headers['Authorization'] = f'Bearer {os.getenv("GITHUB_TOKEN")}'
     try:
-        q = urllib.request.Request(f'https://api.github.com/repos/{r}', headers=hh)
-        with urllib.request.urlopen(q, timeout=20) as x:
-            p = json.loads(x.read().decode('utf-8', 'ignore'))
-        if isinstance(p, dict):
-            description = ndesc(p.get('description'), r)
-            if description:
-                return description
-    except Exception:
-        pass
+        data = json.loads(get(f'https://api.github.com/repos/{repo}', headers))
+        description = clean_description(data.get('description'), repo) if isinstance(data, dict) else ''
+        if description:
+            return description
+    except Exception as error:
+        warn(f'{repo}: GitHub API failed ({error}), trying the repo page')
     try:
-        q = urllib.request.Request(f'https://github.com/{r}', headers=H)
-        with urllib.request.urlopen(q, timeout=20) as x:
-            t = x.read().decode('utf-8', 'ignore')
-        m = re.search(r'<meta name="description" content="([^"]+)"', t)
-        desc = ndesc(m.group(1), r) if m else ''
-        return desc or fetch_readme(r)
-    except Exception:
-        return fetch_readme(r)
+        match = re.search(r'<meta name="description" content="([^"]+)"', get(f'https://github.com/{repo}'))
+        description = clean_description(match.group(1), repo) if match else ''
+    except Exception as error:
+        warn(f'{repo}: repo page failed ({error}), trying the README')
+        description = ''
+    return description or fetch_readme(repo)
 
-def upd_repos():
+def update_descriptions():
     projects = json.loads(PROJECTS.read_text(encoding='utf-8'))
     if not isinstance(projects, list):
         raise RuntimeError(f'{PROJECTS} must have a JSON array')
@@ -95,7 +89,7 @@ def upd_repos():
         if not isinstance(project, dict) or not project.get('repo'):
             continue
         repo = project['repo']
-        description = fetch(repo)
+        description = fetch_description(repo)
         if description:
             descriptions[repo] = description
         else:
@@ -106,55 +100,49 @@ def upd_repos():
         raise RuntimeError(f'couldnt get descriptions for - {", ".join(missing)}')
 
     for project in projects:
-        if not isinstance(project, dict):
-            continue
-        description = descriptions.get(project.get('repo'), '')
-        if not description:
-            continue
-        project['description'] = description
+        if isinstance(project, dict) and descriptions.get(project.get('repo')):
+            project['description'] = descriptions[project['repo']]
 
     save_projects(projects)
 
-def pull(url, dst, cache):
-    hh = dict(H)
-    p = ROOT / dst
-    e = cache.get(url, {})
-    if p.is_file() and e.get('etag'):
-        hh['If-None-Match'] = e['etag']
-    if p.is_file() and e.get('last_modified'):
-        hh['If-Modified-Since'] = e['last_modified']
+def download(url, target, cache):
+    headers = dict(HEADERS)
+    path = ROOT / target
+    entry = cache.get(url, {})
+    if path.is_file() and entry.get('etag'):
+        headers['If-None-Match'] = entry['etag']
+    if path.is_file() and entry.get('last_modified'):
+        headers['If-Modified-Since'] = entry['last_modified']
     try:
-        req = urllib.request.Request(url, headers=hh)
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            p.parent.mkdir(parents=True, exist_ok=True)
-            t = p.with_suffix(p.suffix + '.tmp')
-            with open(t, 'wb') as f:
-                shutil.copyfileobj(resp, f)
-            t.replace(p)
-            ce = cache.setdefault(url, {})
-            if resp.headers.get('ETag'):
-                ce['etag'] = resp.headers['ETag']
-            if resp.headers.get('Last-Modified'):
-                ce['last_modified'] = resp.headers['Last-Modified']
-    except urllib.error.HTTPError as e:
-        if e.code != 304:
-            return
-    except Exception:
-        return
+        request = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(request, timeout=60) as response:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            partial = path.with_suffix(path.suffix + '.tmp')
+            with open(partial, 'wb') as file:
+                shutil.copyfileobj(response, file)
+            partial.replace(path)
+            cached = cache.setdefault(url, {})
+            if response.headers.get('ETag'):
+                cached['etag'] = response.headers['ETag']
+            if response.headers.get('Last-Modified'):
+                cached['last_modified'] = response.headers['Last-Modified']
+    except urllib.error.HTTPError as error:
+        if error.code != 304:
+            warn(f'{url}: {error}, keeping {target}')
+    except Exception as error:
+        warn(f'{url}: {error}, keeping {target}')
 
-def upd_media():
-    src = jload(MS, [])
-    if not src:
+def update_media():
+    sources = load_json(MEDIA_SOURCES, [])
+    if not sources:
         return
-    cache = jload(MC, {})
-    for it in src:
-        u = it.get('url')
-        p = it.get('path')
-        if u and p:
-            pull(u, p, cache)
+    cache = load_json(MEDIA_CACHE, {})
+    for source in sources:
+        if source.get('url') and source.get('path'):
+            download(source['url'], source['path'], cache)
             time.sleep(0.2)
-    jsave(MC, cache)
+    save_json(MEDIA_CACHE, cache)
 
 if __name__ == '__main__':
-    upd_repos()
-    upd_media()
+    update_descriptions()
+    update_media()

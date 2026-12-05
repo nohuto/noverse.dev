@@ -9,7 +9,7 @@ sidebar:
 
 May be extended sometime.
 
-## Calculate
+## Custom Size
 
 Sets `AutomaticManagedPagefile` (`Win32_ComputerSystem`) to false and gives the first paging file (`Win32_PageFileUsage`) its own initial & maximum size (`Win32_PageFileSetting`).
 

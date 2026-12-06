@@ -153,8 +153,8 @@ document
       if (menuMetaText)
         menuMetaText.textContent = !filtered.length
           ? 'No matches'
-          : filtered.length > shown.length
-            ? `Showing ${shown.length} / ${filtered.length}`
+          : Number.isFinite(limit)
+            ? `${shown.length} / ${filtered.length}`
             : `${filtered.length} option${filtered.length === 1 ? '' : 's'}`;
       optionsDirty = false;
     };

@@ -22,6 +22,10 @@
   margin-top: 24px;
 }
 
+.project-grid:not([hidden]) + .project-subgroup {
+  margin-top: 24px;
+}
+
 .project-card {
   position: relative;
   display: flex;

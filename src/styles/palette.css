@@ -9,9 +9,10 @@
   --border-strong: #464646;
   --text: #e2e2e2;
   --muted: #a9a9a9;
-  --accent: #85b08d;
-  --accent-2: #cef3d5;
+  --accent: #86a2da;
+  --accent-2: #cedcf6;
   --accent-contrast: #0f0f0f;
+  --checkbox-tick-color: #000000;
   --success: #44d388;
   --warning: #e4c07a;
   --danger: #ff6b6b;
@@ -28,9 +29,10 @@
   --border-strong: #ababa8;
   --text: #242424;
   --muted: #555553;
-  --accent: #246637;
-  --accent-2: #85b08d;
+  --accent: #41598c;
+  --accent-2: #4f689c;
   --accent-contrast: #ffffff;
+  --checkbox-tick-color: #ffffff;
   --success: #2f7d5a;
   --warning: #b77a2a;
   --danger: #b44a4a;

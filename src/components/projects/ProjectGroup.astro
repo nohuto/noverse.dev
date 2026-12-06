@@ -1,0 +1,30 @@
+---
+import ProjectCard from './ProjectCard.astro';
+import { projects } from '../../data/projects';
+
+interface Props {
+  section: string;
+  id: string;
+  text: string;
+  level?: 'h2' | 'h3';
+}
+
+const { section, id, text, level: Heading = 'h2' } = Astro.props;
+---
+
+<section
+  class:list={['project-group', { 'project-subgroup': Heading === 'h3' }]}
+  aria-labelledby={id}
+>
+  <div class="section-heading">
+    <Heading id={id}>{text}</Heading>
+  </div>
+  <div class="project-grid">
+    {projects
+      .filter((project) => (project.section || 'active') === section)
+      .map((project) => (
+        <ProjectCard project={project} level={Heading === 'h3' ? 'h4' : 'h3'} />
+      ))}
+  </div>
+  <slot />
+</section>

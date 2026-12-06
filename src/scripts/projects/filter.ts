@@ -4,7 +4,9 @@ const SEARCH_QUERY_PARAM = 'q';
 
 const searchInput = document.querySelector<HTMLInputElement>('#project-search');
 const cards = [...document.querySelectorAll<HTMLElement>('.project-card')];
-const groups = [...document.querySelectorAll<HTMLElement>('.project-group')];
+const containers = [
+  ...document.querySelectorAll<HTMLElement>('.project-group, .project-grid'),
+];
 const emptyState = document.querySelector<HTMLElement>('#project-empty');
 
 if (searchInput && cards.length) initProjectFilter(searchInput);
@@ -26,8 +28,10 @@ function initProjectFilter(input: HTMLInputElement) {
       card.hidden = !!search && !fields.some((field) => field.includes(search));
       if (!card.hidden) visible++;
     }
-    for (const group of groups) {
-      group.hidden = !group.querySelector('.project-card:not([hidden])');
+    for (const container of containers) {
+      container.hidden = !container.querySelector(
+        '.project-card:not([hidden])',
+      );
     }
     if (emptyState) emptyState.hidden = visible > 0;
   };

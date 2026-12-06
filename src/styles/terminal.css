@@ -92,7 +92,7 @@ body:has(.main-terminal) {
   background: var(--panel-alt);
   border-bottom: 1px solid var(--border);
   text-transform: uppercase;
-  font-size: 0.6875rem;
+  font-size: var(--font-size-window-title);
   letter-spacing: 0.18em;
   cursor: move;
   -webkit-user-select: none;
@@ -104,7 +104,7 @@ body:has(.main-terminal) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.6875rem;
+  font-size: var(--font-size-window-title);
 }
 
 .console-window-icon {
@@ -192,7 +192,7 @@ body:has(.main-terminal) {
 .calc-header h2 {
   margin: 0;
   color: var(--muted);
-  font-size: 0.6875rem;
+  font-size: var(--font-size-window-title);
   font-weight: 400;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -329,7 +329,7 @@ body:has(.main-terminal) {
 
 .bitmask-actions button {
   height: 24px;
-  min-width: 92px;
+  min-width: 72px;
   padding: 0 8px;
   cursor: pointer;
 }
@@ -344,7 +344,6 @@ body:has(.main-terminal) {
   padding: 8px;
   overflow: auto;
   overscroll-behavior: contain;
-  display: flex;
   flex: 1;
 }
 
@@ -438,7 +437,7 @@ body:has(.main-terminal) {
 .calc-keypads {
   --calc-key-gap: 4px;
   --calc-group-gap: 14px;
-  --calc-key-size: 52px;
+  --calc-key-size: 44px;
   --calc-key-height: 30px;
   --calc-key-font-size: var(--sl-text-xs);
   min-width: 0;
@@ -520,38 +519,21 @@ body:has(.main-terminal) {
 
 .calc-actions button.calc-enter {
   grid-column: 1 / -1;
-  width: calc((2 * var(--calc-key-size)) + var(--calc-key-gap));
+  width: 92px;
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-contrast);
 }
 
-@container calc (max-width: 520px) {
+@container calc (max-width: 447px) {
   .calc-keypads {
-    --calc-key-gap: clamp(2px, 1.1cqw, 4px);
-    --calc-group-gap: clamp(6px, 2.4cqw, 14px);
-    --calc-key-size: clamp(
-      38px,
-      calc((100cqw - (4 * var(--calc-key-gap)) - var(--calc-group-gap)) / 6),
-      52px
-    );
-    --calc-key-height: clamp(26px, calc(var(--calc-key-size) * 0.58), 30px);
     grid-template-columns: repeat(2, max-content);
   }
 
   .calc-tools {
     grid-column: 1 / -1;
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: var(--calc-key-size);
-    contain: inline-size;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .calc-actions [data-calc-value='!'],
-  .calc-actions [data-calc-value='%'] {
-    display: none;
+    grid-template-columns: repeat(6, var(--calc-key-size));
+    justify-content: center;
   }
 }
 
@@ -562,18 +544,11 @@ body:has(.main-terminal) {
   }
 
   .calc-body {
-    padding: 8px 6px;
+    padding: 8px 4px;
   }
 
   .calc-keypads {
-    --calc-key-gap: clamp(1px, 0.8cqw, 3px);
-    --calc-group-gap: clamp(4px, 1.6cqw, 8px);
-    --calc-key-size: clamp(
-      32px,
-      calc((100cqw - (4 * var(--calc-key-gap)) - var(--calc-group-gap)) / 6),
-      52px
-    );
-    --calc-key-height: clamp(22px, calc(var(--calc-key-size) * 0.58), 30px);
+    --calc-group-gap: 6px;
   }
 }
 
@@ -829,5 +804,11 @@ body:has(.main-terminal) {
 
   .calc-window {
     height: min(286px, calc(100svh - 24px));
+  }
+}
+
+@media (max-width: 481px) {
+  .calc-window {
+    height: min(358px, calc(100svh - 24px));
   }
 }

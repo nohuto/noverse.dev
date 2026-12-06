@@ -4,8 +4,9 @@ import Icon from '../ui/Icon.astro';
 import type { Project } from '../../data/projects';
 interface Props {
   project: Project;
+  level?: 'h3' | 'h4';
 }
-const { project } = Astro.props;
+const { project, level: Heading = 'h3' } = Astro.props;
 const href = project.href || `https://github.com/${project.repo}`;
 const external = /^https?:\/\//.test(href);
 const onGitHub = href.startsWith('https://github.com/');
@@ -13,7 +14,7 @@ const onGitHub = href.startsWith('https://github.com/');
 
 <article class="project-card" data-repo={project.repo}>
   <div class="project-body">
-    <h3 class="project-title">
+    <Heading class="project-title">
       <a
         href={href}
         target={external ? '_blank' : undefined}
@@ -22,7 +23,7 @@ const onGitHub = href.startsWith('https://github.com/');
       >
         {project.title}
       </a>
-    </h3>
+    </Heading>
     <p class="project-desc">{project.description}</p>
   </div>
   {(project.image || project.video) && (

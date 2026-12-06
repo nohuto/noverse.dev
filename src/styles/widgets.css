@@ -153,12 +153,12 @@
 }
 
 :where(.site-content) input[type='checkbox']:checked {
-  border-color: var(--accent);
+  background: var(--accent);
 }
 
 :where(.site-content) input[type='checkbox']:checked::after {
-  border-right-color: var(--accent);
-  border-bottom-color: var(--accent);
+  border-right-color: var(--checkbox-tick-color);
+  border-bottom-color: var(--checkbox-tick-color);
   opacity: 1;
 }
 

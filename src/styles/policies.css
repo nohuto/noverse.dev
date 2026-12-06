@@ -79,7 +79,7 @@
 .policy-column-dropdown {
   position: relative;
   align-self: end;
-  width: 76px;
+  width: 72px;
 }
 
 #policy-view-trigger,
@@ -1000,11 +1000,6 @@ body.policy-column-resizing * {
   .policy-toolbar {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 6px;
-  }
-
-  .policy-view-dropdown,
-  .policy-column-dropdown {
-    width: 72px;
   }
 
   #policy-view-trigger,

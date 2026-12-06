@@ -20,6 +20,13 @@
     opacity var(--motion);
 }
 
+input[type='checkbox'],
+input[type='checkbox']::before,
+input[type='checkbox']::after {
+  transition: none;
+  animation: none;
+}
+
 :is(
     #starlight__sidebar,
     starlight-toc,

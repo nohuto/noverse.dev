@@ -24,8 +24,8 @@
     "path": "public/main/media/projects/b64rev.mp4"
   },
   {
-    "url": "https://raw.githubusercontent.com/nohuto/nvfetch/main/images/output.png",
-    "path": "src/image-sources/main/images/projects/nvfetch-output.png"
+    "url": "https://raw.githubusercontent.com/nohuto/dwm-radius/main/assets/32px.png",
+    "path": "src/image-sources/main/images/projects/dwm-radius-32px.png"
   },
   {
     "url": "https://raw.githubusercontent.com/nohuto/ps12bat/main/images/ps12batpre.png",

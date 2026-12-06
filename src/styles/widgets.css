@@ -133,6 +133,7 @@
   margin: 0;
   padding: 0;
   border: 1px solid var(--border);
+  border-radius: var(--ui-radius-small);
   background: var(--panel-alt);
   appearance: none;
   cursor: pointer;
@@ -152,7 +153,6 @@
 }
 
 :where(.site-content) input[type='checkbox']:checked {
-  background: var(--row-selected);
   border-color: var(--accent);
 }
 

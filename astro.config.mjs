@@ -76,7 +76,7 @@ export default defineConfig({
             frameBoxShadowCssValue: 'unset',
           },
           textMarkers: {
-            inlineMarkerBorderRadius: 'var(--ui-radius)',
+            inlineMarkerBorderRadius: 'var(--ui-radius-small)',
             backgroundOpacity: '40%',
             markBackground: 'var(--sl-rapide-ec-marker-bg-color)',
             markBorderColor: 'var(--sl-rapide-ec-marker-border-color)',

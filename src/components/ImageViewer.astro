@@ -100,6 +100,7 @@ import Icon from './ui/Icon.astro';
     height: 36px;
     padding: 0;
     border: 0;
+    border-radius: var(--ui-radius-small);
     background: transparent;
     color: var(--muted);
     cursor: pointer;
@@ -121,7 +122,7 @@ import Icon from './ui/Icon.astro';
     height: 28px;
     background: color-mix(in srgb, var(--panel) 90%, transparent);
     color: var(--text);
-    border-radius: var(--ui-radius);
+    border-radius: var(--ui-radius-small);
   }
 
   .image-expand:is(:hover, :focus-visible) {

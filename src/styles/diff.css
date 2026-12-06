@@ -384,6 +384,7 @@
   min-width: 24px;
   height: 24px;
   border: 0;
+  border-radius: var(--ui-radius-small);
   background: transparent;
   color: var(--text);
   text-transform: none;
@@ -418,6 +419,7 @@
   min-width: 24px;
   padding: 0;
   border: 0;
+  border-radius: var(--ui-radius-small);
   background: transparent;
   color: var(--text);
   cursor: pointer;
@@ -696,6 +698,23 @@
 
 .bindiff-output .d2h-tag {
   display: none;
+}
+
+.bindiff-output .d2h-file-wrapper,
+.bindiff-output .d2h-file-collapse {
+  border-radius: var(--ui-radius);
+}
+
+.bindiff-output :is(.d2h-code-line, .d2h-code-side-line) :is(del, ins) {
+  border-radius: var(--ui-radius-small);
+}
+
+.bindiff-output .d2h-lines-added {
+  border-radius: var(--ui-radius-small) 0 0 var(--ui-radius-small);
+}
+
+.bindiff-output .d2h-lines-deleted {
+  border-radius: 0 var(--ui-radius-small) var(--ui-radius-small) 0;
 }
 
 .bindiff-output .d2h-diff-table {

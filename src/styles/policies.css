@@ -61,6 +61,7 @@
   width: 24px;
   height: 24px;
   border: 0;
+  border-radius: var(--ui-radius-small);
   background: transparent;
   color: var(--text);
   cursor: pointer;
@@ -150,16 +151,6 @@
 .policy-view-option:hover,
 .policy-column-choice:hover {
   background: var(--row-hover);
-}
-
-.policy-view-option:has(:checked),
-.policy-column-choice:has(:checked) {
-  background: var(--row-selected);
-}
-
-.policy-view-option:has(:checked):hover,
-.policy-column-choice:has(:checked):hover {
-  background: var(--row-selected-hover);
 }
 
 .policy-muted {
@@ -534,6 +525,7 @@ body.policy-column-resizing * {
   height: 16px;
   translate: 0 -50%;
   border: 0;
+  border-radius: var(--ui-radius-small);
   padding: 0;
   background: transparent;
   cursor: pointer;
@@ -812,6 +804,7 @@ body.policy-column-resizing * {
   min-height: 16px;
   padding: 0;
   border: 0;
+  border-radius: var(--ui-radius-small);
   background: transparent;
   cursor: copy;
   display: grid;

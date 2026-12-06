@@ -207,6 +207,7 @@ body:has(.main-terminal) {
   min-width: 20px;
   padding: 0;
   border: 0;
+  border-radius: var(--ui-radius-small);
   background: transparent;
   display: grid;
   place-items: center;
@@ -264,7 +265,7 @@ body:has(.main-terminal) {
   display: grid;
   place-items: center;
   cursor: pointer;
-  border-radius: var(--ui-radius);
+  border-radius: var(--ui-radius-small);
 }
 
 .bitmask-bit:focus-visible {

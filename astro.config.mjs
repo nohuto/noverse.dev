@@ -11,6 +11,7 @@ export default defineConfig({
   trailingSlash: 'always',
   build: { inlineStylesheets: 'never' },
   compressHTML: true,
+  scopedStyleStrategy: 'where',
   integrations: [
     sitemap(),
     starlight({

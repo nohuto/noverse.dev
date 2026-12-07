@@ -32,7 +32,7 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.4",
-    "@astrojs/starlight": "0.42.8",
+    "@astrojs/starlight": "0.43.2",
     "starlight-links-validator": "0.27.0"
   }
 }

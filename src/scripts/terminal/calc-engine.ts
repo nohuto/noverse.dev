@@ -160,6 +160,8 @@ const tokenize = (source: string) => {
     (token.type === 'number' || token.type === 'name' || token.value === '(');
   rawTokens.forEach((token) => {
     const previous = tokens[tokens.length - 1];
+    if (previous?.type === 'number' && token.type === 'number')
+      throw new Error('invalid number');
     const isFunctionCall =
       previous?.type === 'name' &&
       functions[previous.value] &&

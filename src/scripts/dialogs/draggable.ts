@@ -29,14 +29,12 @@ export const trackPointer = (
       paint();
     }
     target.removeEventListener('pointermove', onMove);
-    target.removeEventListener('pointerup', stop);
-    target.removeEventListener('pointercancel', stop);
+    target.removeEventListener('lostpointercapture', stop);
     finish?.();
   };
   target.setPointerCapture(startEvent.pointerId);
   target.addEventListener('pointermove', onMove);
-  target.addEventListener('pointerup', stop);
-  target.addEventListener('pointercancel', stop);
+  target.addEventListener('lostpointercapture', stop);
 };
 
 export function makeDraggable({

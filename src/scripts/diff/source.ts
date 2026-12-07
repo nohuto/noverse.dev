@@ -70,18 +70,21 @@ export function createSource({
     return list;
   };
 
-  const readSettings = (): Settings => {
-    let saved: Settings = {};
+  let current: Settings | undefined;
+  const parseSettings = (json: string): Settings => {
+    let saved: Settings | null = null;
     try {
-      saved = JSON.parse(storageGet(settingsKey, '{}'));
+      saved = JSON.parse(json);
     } catch {}
     return Object.fromEntries(
       settings.map(({ key, value }) => [
         key,
-        typeof saved[key] === 'boolean' ? saved[key] : value,
+        typeof saved?.[key] === 'boolean' ? saved[key] : value,
       ]),
     );
   };
+  const readSettings = () =>
+    (current ??= parseSettings(storageGet(settingsKey, '{}')));
 
   const prepareText = (text: string, file: DiffFile, values: Settings) =>
     prepare(text.replace(/\r\n?/g, '\n'), file, values);
@@ -97,8 +100,14 @@ export function createSource({
     blobUrl: (release, module, file) =>
       `https://github.com/${repository}/blob/main/${encodePath([release, module, file.fileName])}`,
     readSettings,
-    writeSettings: (values) => storageSet(settingsKey, JSON.stringify(values)),
-    resetSettings: () => storageSet(settingsKey, '{}'),
+    writeSettings: (values) => {
+      current = values;
+      storageSet(settingsKey, JSON.stringify(values));
+    },
+    resetSettings: () => {
+      current = parseSettings('{}');
+      storageSet(settingsKey, '{}');
+    },
     prepareSingle: (text, file) => prepareText(text, file, readSettings()),
     preparePair: (left, right, file) => {
       const values = readSettings();

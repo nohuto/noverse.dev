@@ -51,7 +51,7 @@ export const createPolicyValueTitle = (
 ) => {
   if (entry.copyValue !== null) {
     return createCopyBox(
-      'policy-copy-box policy-value-name',
+      'policy-copy-box',
       entry.valueName,
       'Copy value name',
       'Copied value',

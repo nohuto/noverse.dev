@@ -2,9 +2,6 @@
   width: 100%;
   max-width: 100%;
   height: clamp(145px, 26vh, 230px);
-  padding: 0;
-  background: transparent;
-  border: 0;
   overflow: hidden;
   isolation: isolate;
 }
@@ -100,7 +97,6 @@ body:has(.main-terminal) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: var(--font-size-meta);
 }
 
 .console-window-icon {
@@ -430,7 +426,7 @@ body:has(.main-terminal) {
 .calc-keypads {
   --calc-key-gap: 4px;
   --calc-group-gap: 14px;
-  --calc-key-size: 44px;
+  --calc-key-track: minmax(44px, max-content);
   --calc-key-height: 30px;
   --calc-key-font-size: var(--font-size-prose);
   min-width: 0;
@@ -451,21 +447,20 @@ body:has(.main-terminal) {
 }
 
 .calc-tools {
-  grid-template-columns: repeat(3, var(--calc-key-size));
+  grid-template-columns: repeat(3, var(--calc-key-track));
 }
 
 .calc-grid {
-  grid-template-columns: repeat(4, var(--calc-key-size));
+  grid-template-columns: repeat(4, var(--calc-key-track));
 }
 
 .calc-actions {
-  grid-template-columns: repeat(2, var(--calc-key-size));
+  grid-template-columns: repeat(2, var(--calc-key-track));
 }
 
 .calc-tools button,
 .calc-grid button,
 .calc-actions button {
-  width: var(--calc-key-size);
   height: var(--calc-key-height);
   min-width: 0;
   min-height: 0;
@@ -525,7 +520,7 @@ body:has(.main-terminal) {
 
   .calc-tools {
     grid-column: 1 / -1;
-    grid-template-columns: repeat(6, var(--calc-key-size));
+    grid-template-columns: repeat(6, var(--calc-key-track));
     justify-content: center;
   }
 }

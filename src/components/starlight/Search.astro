@@ -1,6 +1,6 @@
 ---
 const pagefindTranslations = {
-  placeholder: '',
+  placeholder: Astro.locals.t('search.label'),
   ...Object.fromEntries(
     Object.entries(Astro.locals.t.all())
       .filter(([key]) => key.startsWith('pagefind.'))
@@ -120,7 +120,8 @@ const dataAttributes: DOMStringMap = {
           !e.altKey &&
           e.key.toLowerCase() === 'k'
         ) {
-          dialog.open ? closeModal() : openModal();
+          if (dialog.open) closeModal();
+          else openModal();
           e.preventDefault();
         }
       });
@@ -222,6 +223,7 @@ const dataAttributes: DOMStringMap = {
       white-space: pre-line;
     }
     dialog {
+      --pagefind-ui-scale: calc(0.8 * var(--text-scale));
       --sl-search-max-height: 100dvh;
       padding: 0;
       margin: 0;

@@ -7,47 +7,44 @@ const brands = import.meta.glob<string>('../../icons/si-*.svg', {
   eager: true,
 });
 
-const supported = [
-  'arrow-left',
-  'arrow-right',
-  'arrows-in',
-  'arrows-left-right',
-  'arrows-out',
-  'book-bookmark',
-  'books',
-  'cards-three',
-  'caret-double-up',
-  'caret-down',
-  'caret-left',
-  'caret-right',
-  'code-block',
-  'columns',
-  'copyright',
-  'discord-logo',
-  'envelope-simple',
-  'gear',
-  'github-logo',
-  'key',
-  'list',
-  'magnifying-glass',
-  'magnifying-glass-minus',
-  'magnifying-glass-plus',
-  'moon',
-  'rows',
-  'si-discord',
-  'si-paddle',
-  'si-tuta',
-  'sidebar-simple',
-  'squares-four',
-  'sun',
-  'terminal',
-  'text-aa',
-  'user-list',
-  'windows-logo',
-  'x',
-] as const;
-
-export type IconName = (typeof supported)[number];
+export type IconName =
+  | 'arrow-left'
+  | 'arrow-right'
+  | 'arrows-in'
+  | 'arrows-left-right'
+  | 'arrows-out'
+  | 'book-bookmark'
+  | 'books'
+  | 'cards-three'
+  | 'caret-double-up'
+  | 'caret-down'
+  | 'caret-left'
+  | 'caret-right'
+  | 'code-block'
+  | 'columns'
+  | 'copyright'
+  | 'discord-logo'
+  | 'envelope-simple'
+  | 'gear'
+  | 'github-logo'
+  | 'key'
+  | 'list'
+  | 'magnifying-glass'
+  | 'magnifying-glass-minus'
+  | 'magnifying-glass-plus'
+  | 'moon'
+  | 'rows'
+  | 'si-discord'
+  | 'si-paddle'
+  | 'si-tuta'
+  | 'sidebar-simple'
+  | 'squares-four'
+  | 'sun'
+  | 'terminal'
+  | 'text-aa'
+  | 'user-list'
+  | 'windows-logo'
+  | 'x';
 
 interface Props {
   name: IconName;

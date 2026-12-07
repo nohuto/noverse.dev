@@ -375,9 +375,9 @@ function generateRootOverview() {
     title: 'Overview',
     description: `Documentation generated from ${DOC_REPO_ORDER.join(', ')}.`,
     sidebarHidden: true,
-    body: DOC_REPO_ORDER
-      .map((repoName) => `- [${repoName}](/docs/${repoName}/)`)
-      .join('\n'),
+    body: DOC_REPO_ORDER.map(
+      (repoName) => `- [${repoName}](/docs/${repoName}/)`,
+    ).join('\n'),
   });
 }
 
@@ -437,7 +437,8 @@ function valueHomeIndex(winConfigDir, doc, source) {
   if (valueHomeCache.has(doc)) return valueHomeCache.get(doc);
   const [section, name] = doc.split('/');
   const filePath = path.join(winConfigDir, section, 'docs', `${name}.md`);
-  if (!fs.existsSync(filePath)) throw new Error(`${source}: unknown doc ${doc}`);
+  if (!fs.existsSync(filePath))
+    throw new Error(`${source}: unknown doc ${doc}`);
   const index = new Map();
   let key = null;
   let last = null;
@@ -490,13 +491,20 @@ function expandValueIncludes(markdown, winConfigDir, source) {
       const directive = line.match(VALUE_DIRECTIVE_RE);
       if (directive) {
         const where = `${source}:${index + 1}`;
-        if (!key) throw new Error(`${where}: @values without a key line above it`);
+        if (!key)
+          throw new Error(`${where}: @values without a key line above it`);
         const home = valueHomeIndex(winConfigDir, directive[2], where);
         for (const name of directive[3].split(/\s+/).filter(Boolean)) {
           const entry = home.get(`${key}\n${name}`);
           if (!entry)
-            throw new Error(`${where}: ${directive[2]} has no ${name} under ${key}`);
-          if (entry.group !== null && entry.group !== shown && out.at(-1) !== entry.group)
+            throw new Error(
+              `${where}: ${directive[2]} has no ${name} under ${key}`,
+            );
+          if (
+            entry.group !== null &&
+            entry.group !== shown &&
+            out.at(-1) !== entry.group
+          )
             out.push(entry.group);
           shown = entry.group;
           out.push(...entry.lines);
@@ -640,13 +648,16 @@ function getFencedRanges(markdown) {
   return ranges;
 }
 
+function inRanges(ranges, offset) {
+  return ranges.some(([start, end]) => offset >= start && offset <= end);
+}
+
 function replacePdfEmbeds(markdown, repoDir) {
   const fenced = getFencedRanges(markdown);
   return markdown.replace(
     /<iframe\s+src="https:\/\/cdn\.jsdelivr\.net\/gh\/[^/"]+\/[^@"]+@[^/"]+\/([^"]+\.pdf)"[^>]*>\s*<\/iframe>/gi,
     (match, assetPath, offset) => {
-      if (fenced.some(([start, end]) => offset >= start && offset <= end))
-        return match;
+      if (inRanges(fenced, offset)) return match;
       const bytes = fs.readFileSync(
         path.join(repoDir, ...assetPath.split('/')),
       );
@@ -764,8 +775,9 @@ async function addImageDimensions(repoDirs) {
   const imageUrls = new Set();
 
   for (const entry of entries) {
+    const fenced = getFencedRanges(entry.body);
     for (const match of entry.body.matchAll(MARKDOWN_IMAGE_RE)) {
-      imageUrls.add(match[2]);
+      if (!inRanges(fenced, match.index)) imageUrls.add(match[2]);
     }
   }
 
@@ -791,9 +803,11 @@ async function addImageDimensions(repoDirs) {
 
   for (const entry of entries) {
     let index = 0;
+    const fenced = getFencedRanges(entry.body);
     entry.body = entry.body.replace(
       MARKDOWN_IMAGE_RE,
-      (match, alt, imageUrl) => {
+      (match, alt, imageUrl, offset) => {
+        if (inRanges(fenced, offset)) return match;
         total += 1;
         const dimensions = dimensionsByUrl.get(imageUrl);
         if (!dimensions) return match;
@@ -806,9 +820,11 @@ async function addImageDimensions(repoDirs) {
         );
       },
     );
+    const fencedHtml = getFencedRanges(entry.body);
     entry.body = entry.body.replace(
       /(<img\b[^>]*\bsrc=")([^"]+)/g,
-      (_, prefix, src) => prefix + toRawImageUrl(src),
+      (match, prefix, src, offset) =>
+        inRanges(fencedHtml, offset) ? match : prefix + toRawImageUrl(src),
     );
   }
 

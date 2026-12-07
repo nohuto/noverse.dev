@@ -1,5 +1,5 @@
-export const TYPEFACE_KEY = 'typeface';
-export const CODE_FONT_KEY = 'code-font';
+const TYPEFACE_KEY = 'typeface';
+const CODE_FONT_KEY = 'code-font';
 export const TEXT_SIZE_KEY = 'text-size';
 export const typefaces = [
   ['cascadia', 'Cascadia'],

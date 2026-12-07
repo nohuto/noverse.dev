@@ -5,6 +5,16 @@ import {
   shouldPreviewExpression,
 } from './calc-engine';
 
+const isNegatedGroup = (raw: string) => {
+  if (!raw.startsWith('-(')) return false;
+  let depth = 0;
+  for (let i = 1; i < raw.length; i++) {
+    if (raw[i] === '(') depth++;
+    else if (raw[i] === ')' && --depth === 0) return i === raw.length - 1;
+  }
+  return false;
+};
+
 export const create = () => {
   const layer = document.getElementById('calc-layer') as HTMLDialogElement;
   const dialog = document.getElementById('calc-window')!;
@@ -35,6 +45,7 @@ export const create = () => {
   };
 
   const renderDisplay = (result: string | null = null) => {
+    if (result === null) meta.textContent = '';
     let nextResult = result;
     const raw = input.value.trim();
     if (nextResult === null && raw && shouldPreviewExpression(raw)) {
@@ -90,7 +101,6 @@ export const create = () => {
   const handleAction = (action: string | undefined) => {
     input.removeAttribute('aria-invalid');
     if (action === 'clear') {
-      meta.textContent = '';
       setInput('');
       return;
     }
@@ -116,11 +126,7 @@ export const create = () => {
     }
     if (action === 'negate') {
       const raw = input.value.trim();
-      setInput(
-        raw.startsWith('-(') && raw.endsWith(')')
-          ? raw.slice(2, -1)
-          : `-(${raw || 0})`,
-      );
+      setInput(isNegatedGroup(raw) ? raw.slice(2, -1) : `-(${raw || 0})`);
       return;
     }
     if (action === 'evaluate') {
@@ -163,7 +169,6 @@ export const create = () => {
   });
   input.addEventListener('input', () => {
     input.removeAttribute('aria-invalid');
-    meta.textContent = '';
     renderDisplay();
   });
   output.addEventListener('click', (event) => {

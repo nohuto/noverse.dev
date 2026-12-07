@@ -720,10 +720,6 @@ body.policy-column-resizing * {
   gap: 4px;
 }
 
-.policy-value-name {
-  background: color-mix(in srgb, var(--panel-alt) 78%, var(--panel));
-}
-
 .policy-value-title {
   display: flex;
   align-items: center;

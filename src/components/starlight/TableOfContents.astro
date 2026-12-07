@@ -110,8 +110,8 @@ const entries = items.map((heading, index) => {
     let totalLength = 0;
     let currentIndex = -1;
     let hasApplied = false;
-    let builtWidth = -1;
-    let observedWidth = -1;
+    let builtSize = '';
+    let observedSize = '';
     let frame = 0;
 
     const buildRail = () => {
@@ -161,7 +161,7 @@ const entries = items.map((heading, index) => {
       activePath.setAttribute('d', parts.join(''));
       segments = next;
       totalLength = cumulative;
-      builtWidth = navRect.width;
+      builtSize = `${navRect.width} ${navRect.height}`;
     };
 
     const applyActive = (index: number, instant: boolean) => {
@@ -200,12 +200,14 @@ const entries = items.map((heading, index) => {
 
     new ResizeObserver((entries) => {
       const entry = entries[entries.length - 1]!;
-      observedWidth =
-        entry.borderBoxSize?.[0]?.inlineSize ?? entry.contentRect.width;
-      if (frame || observedWidth === builtWidth) return;
+      const box = entry.borderBoxSize?.[0];
+      observedSize = box
+        ? `${box.inlineSize} ${box.blockSize}`
+        : `${entry.contentRect.width} ${entry.contentRect.height}`;
+      if (frame || observedSize === builtSize) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
-        if (observedWidth === builtWidth) return;
+        if (observedSize === builtSize) return;
         buildRail();
         if (currentIndex >= 0) applyActive(currentIndex, true);
       });

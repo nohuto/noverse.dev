@@ -227,19 +227,6 @@ function markOverviewGroup(entries: SidebarEntry[], pathname: string) {
         matchedItems.add(item);
       });
 
-      if (matchedItems.size === 0) {
-        items.forEach((item) => {
-          const textContent = (item.textContent || '').toLowerCase();
-          if (!searchTerms.some((term) => textContent.includes(term))) return;
-          item.style.display = '';
-          const details =
-            item.querySelector<HTMLDetailsElement>(':scope > details');
-          if (details) showSubtree(details);
-          showParentChain(item);
-          matchedItems.add(item);
-        });
-      }
-
       noResultsMessage.classList.toggle('sl-hidden', matchedItems.size > 0);
     };
 

@@ -26,12 +26,14 @@ const settings = appearanceSettings.map((setting) => ({
 
 const initialValue = (select: HTMLSelectElement) => select.options[0]!.value;
 
+function apply(data: string, values: readonly string[], value: string) {
+  if (values.includes(value)) root.dataset[data] = value;
+  else delete root.dataset[data];
+}
+
 function applyStored() {
-  for (const { key, data, values } of settings) {
-    const value = storageGet(key, '');
-    if (values.includes(value)) root.dataset[data] = value;
-    else delete root.dataset[data];
-  }
+  for (const { key, data, values } of settings)
+    apply(data, values, storageGet(key, ''));
 }
 
 function show(select: HTMLSelectElement, value: string) {
@@ -52,10 +54,10 @@ document
     });
   });
 
-for (const { key, select } of settings)
+for (const { key, data, values, select } of settings)
   select.addEventListener('change', () => {
     storageSet(key, select.value);
-    applyStored();
+    apply(data, values, select.value);
   });
 theme.addEventListener('change', () => setTheme(theme.value));
 document.addEventListener('theme-change', showTheme);
@@ -63,11 +65,11 @@ document.addEventListener('theme-change', showTheme);
 dialog
   .querySelector('#appearance-settings-reset')!
   .addEventListener('click', () => {
-    for (const { key, select } of settings) {
+    for (const { key, data, select } of settings) {
       storageRemove(key);
       show(select, initialValue(select));
+      delete root.dataset[data];
     }
-    applyStored();
     setTheme(THEME_SYSTEM);
   });
 window.addEventListener('storage', (event) => {

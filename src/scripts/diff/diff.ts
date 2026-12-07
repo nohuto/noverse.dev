@@ -179,6 +179,7 @@ let activeSource: DiffSource = null!;
 let leftFiles = new Map<string, DiffFile>();
 let rightFiles = new Map<string, DiffFile>();
 let token = 0;
+let listToken = 0;
 let currentViewMode = 'side-by-side';
 let currentFontSize = DEFAULT_FONT_SIZE;
 let isMaximized = false;
@@ -201,6 +202,15 @@ const openSettingsDialog = createDraggableDialog({
 
 const setBusy = (busy: boolean) => {
   root.setAttribute('aria-busy', String(busy));
+};
+
+const startListLoad = () => {
+  token += 1;
+  leftFiles = new Map();
+  rightFiles = new Map();
+  setBusy(true);
+  displayButton.disabled = runButton.disabled = true;
+  return ++listToken;
 };
 
 const setMaximized = (maximized: boolean) => {
@@ -476,15 +486,13 @@ const refreshNames = async (preferredName = '', { autoRun = false } = {}) => {
   const right = rightSelect.value;
   const module = moduleSelect.value;
   if (!left || !right || !module) return;
-  const currentToken = ++token;
-  setBusy(true);
-  displayButton.disabled = runButton.disabled = true;
+  const currentToken = startListLoad();
   try {
     const [leftList, rightList] = await Promise.all([
       activeSource.listNames(left, module),
       activeSource.listNames(right, module),
     ]);
-    if (currentToken !== token) return;
+    if (currentToken !== listToken) return;
     leftFiles = new Map(leftList.map((file) => [file.name, file]));
     rightFiles = new Map(rightList.map((file) => [file.name, file]));
     const names = leftList.map((file) => file.name).sort(COLLATOR.compare);
@@ -496,10 +504,10 @@ const refreshNames = async (preferredName = '', { autoRun = false } = {}) => {
     if (!names.length) clearResult();
     else if (autoRun && rightFiles.has(selected)) await runCompare();
   } catch (error) {
-    if (currentToken === token)
+    if (currentToken === listToken)
       showError('Couldn’t load file names. Please try again.', error);
   } finally {
-    if (currentToken === token) setBusy(false);
+    if (currentToken === listToken) setBusy(false);
   }
 };
 
@@ -511,15 +519,13 @@ const refreshModules = async (
   const left = leftSelect.value;
   const right = rightSelect.value;
   if (!left || !right) return;
-  const currentToken = ++token;
-  setBusy(true);
-  displayButton.disabled = runButton.disabled = true;
+  const currentToken = startListLoad();
   try {
     const [leftModules, rightModules] = await Promise.all([
       activeSource.listModules(left),
       activeSource.listModules(right),
     ]);
-    if (currentToken !== token) return;
+    if (currentToken !== listToken) return;
     const modules = leftModules
       .filter((module) => rightModules.includes(module))
       .sort(COLLATOR.compare);
@@ -534,23 +540,24 @@ const refreshModules = async (
         autoRun: autoRun && Boolean(selected),
       });
   } catch (error) {
-    if (currentToken === token)
+    if (currentToken === listToken)
       showError('Couldn’t load modules. Please try again.', error);
   } finally {
-    if (currentToken === token) setBusy(false);
+    if (currentToken === listToken) setBusy(false);
   }
 };
 
 const refreshReleases = async (preferred: Selection) => {
-  const currentToken = ++token;
-  setBusy(true);
+  const currentToken = startListLoad();
   clearResult();
-  displayButton.disabled = runButton.disabled = true;
+  for (const select of [leftSelect, rightSelect, moduleSelect])
+    replaceOptions(select, [], '');
+  replaceOptions(nameSelect, [], '', { virtual: true });
   try {
     const releases = [...(await activeSource.listReleases())].sort(
       compareReleaseNames,
     );
-    if (currentToken !== token || !releases.length) return;
+    if (currentToken !== listToken || !releases.length) return;
     const pick = (...candidates: (string | undefined)[]) =>
       candidates.find((release) => release && releases.includes(release));
     const left = pick(preferred.left, DEFAULT_LEFT_RELEASE) || releases[0]!;
@@ -560,10 +567,10 @@ const refreshReleases = async (preferred: Selection) => {
     replaceOptions(rightSelect, releases, right !== left ? right : other);
     await refreshModules(preferred.module, preferred.name);
   } catch (error) {
-    if (currentToken === token)
+    if (currentToken === listToken)
       showError('Couldn’t load builds. Please try again.', error);
   } finally {
-    if (currentToken === token) setBusy(false);
+    if (currentToken === listToken) setBusy(false);
   }
 };
 
@@ -664,7 +671,10 @@ const renderSettings = () => {
 kindButtons.forEach((button) => {
   button.addEventListener('click', async () => {
     const kind = toKind(button.dataset.kind);
-    if (kind === activeKind) return;
+    if (kind === activeKind) {
+      if (activeSource) kindRequest += 1;
+      return;
+    }
     rememberSelection();
     setBusy(true);
     try {

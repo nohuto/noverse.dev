@@ -1,4 +1,4 @@
-import { createDraggableDialog } from '../dialogs/draggable';
+import { createDraggableDialog, trackPointer } from '../dialogs/draggable';
 import type {
   CategoryNode,
   CategorySegment,
@@ -662,58 +662,19 @@ function initPolicyExplorer() {
     const startX = event.clientX;
     const startWidth = column.width;
     const minWidth = getColumnMinWidth(column);
-    let rafId = 0;
-    let pendingX = startX;
-    let resizing = true;
-    const target = event.currentTarget as HTMLElement;
-
-    const paint = () => {
-      rafId = 0;
-      if (!resizing) return;
-      const delta = pendingX - startX;
-      column.width = Math.max(minWidth, startWidth + delta);
-      applyTableColumnWidths();
-    };
-
-    const onMove = (moveEvent: PointerEvent) => {
-      if (!resizing || (moveEvent.buttons & 1) !== 1) {
-        stop(false);
-        return;
-      }
-      pendingX = moveEvent.clientX;
-      if (!rafId) rafId = requestAnimationFrame(paint);
-    };
-
-    const stop = (commit = true) => {
-      if (!resizing) return;
-      resizing = false;
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = 0;
-        if (commit) {
-          const delta = pendingX - startX;
-          column.width = Math.max(minWidth, startWidth + delta);
-          applyTableColumnWidths();
-        }
-      }
-      document.body.classList.remove('policy-column-resizing');
-      if (target.hasPointerCapture?.(event.pointerId))
-        target.releasePointerCapture(event.pointerId);
-      target.removeEventListener('pointermove', onMove);
-      target.removeEventListener('pointerup', onUp);
-      target.removeEventListener('pointercancel', onCancel);
-      target.removeEventListener('lostpointercapture', onCancel);
-    };
-
-    const onUp = () => stop(true);
-    const onCancel = () => stop(false);
-
     document.body.classList.add('policy-column-resizing');
-    target.setPointerCapture(event.pointerId);
-    target.addEventListener('pointermove', onMove);
-    target.addEventListener('pointerup', onUp);
-    target.addEventListener('pointercancel', onCancel);
-    target.addEventListener('lostpointercapture', onCancel);
+    trackPointer(
+      event.currentTarget as HTMLElement,
+      event,
+      (current) => {
+        column.width = Math.max(
+          minWidth,
+          startWidth + current.clientX - startX,
+        );
+        applyTableColumnWidths();
+      },
+      () => document.body.classList.remove('policy-column-resizing'),
+    );
   };
 
   const renderTableHeader = () => {
@@ -1165,6 +1126,7 @@ function initPolicyExplorer() {
 
   const applyFilters = () => {
     clearPendingSearch();
+    if (!categoryTree) return;
     const terms = splitSearchTerms(searchInput.value).map(compileSearchTerm);
 
     searchFiltered =
@@ -1339,8 +1301,6 @@ function initPolicyExplorer() {
     );
     const property = `--policy-${type}-width`;
     const direction = isTree ? 1 : -1;
-    let rafId = 0;
-    let pendingX = startX;
 
     if (paneState.tree && paneState.table && paneState.detail) {
       const fixedPane = isTree ? 'detail' : 'tree';
@@ -1350,39 +1310,22 @@ function initPolicyExplorer() {
       );
     }
 
-    splitter.setPointerCapture(event.pointerId);
     splitter.classList.add('is-resizing');
-
-    const paint = () => {
-      rafId = 0;
-      const nextWidth = Math.min(
-        Math.max(minWidth, startWidth + (pendingX - startX) * direction),
-        maxWidth,
-      );
-      root.style.setProperty(property, `${nextWidth}px`);
-    };
-
-    const onMove = (moveEvent: PointerEvent) => {
-      pendingX = moveEvent.clientX;
-      if (!rafId) rafId = requestAnimationFrame(paint);
-    };
-
-    const onUp = () => {
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        paint();
-      }
-      splitter.classList.remove('is-resizing');
-      if (splitter.hasPointerCapture(event.pointerId))
-        splitter.releasePointerCapture(event.pointerId);
-      splitter.removeEventListener('pointermove', onMove);
-      splitter.removeEventListener('pointerup', onUp);
-      splitter.removeEventListener('pointercancel', onUp);
-    };
-
-    splitter.addEventListener('pointermove', onMove);
-    splitter.addEventListener('pointerup', onUp);
-    splitter.addEventListener('pointercancel', onUp);
+    trackPointer(
+      splitter,
+      event,
+      (current) => {
+        const nextWidth = Math.min(
+          Math.max(
+            minWidth,
+            startWidth + (current.clientX - startX) * direction,
+          ),
+          maxWidth,
+        );
+        root.style.setProperty(property, `${nextWidth}px`);
+      },
+      () => splitter.classList.remove('is-resizing'),
+    );
   };
 
   searchInput.addEventListener('input', scheduleSearch);
@@ -1627,6 +1570,9 @@ function initPolicyExplorer() {
 
   syncSettingsUi();
   updatePaneLayout();
+  searchInput.value =
+    new URLSearchParams(location.search).get(SEARCH_QUERY_PARAM) ||
+    searchInput.value;
   setBusy(true);
   loadPolicyPayload()
     .then(async ({ data, categories, categoryWarning }) => {
@@ -1643,9 +1589,6 @@ function initPolicyExplorer() {
       });
       const linkedPolicy = getPolicyFromUrl();
       const linkedCategoryKey = getCategoryKeyFromUrl();
-      searchInput.value =
-        new URLSearchParams(location.search).get(SEARCH_QUERY_PARAM) ||
-        searchInput.value;
       if (linkedCategoryKey && !linkedPolicy) {
         selectedCategoryKey = linkedCategoryKey;
         expandTreeForCategory(linkedCategoryKey);

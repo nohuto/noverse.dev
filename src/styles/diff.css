@@ -383,7 +383,7 @@
     var(--bg)
   );
   --d2h-empty-placeholder-border-color: var(--border);
-  --d2h-selected-color: color-mix(in srgb, var(--accent) 18%, transparent);
+  --d2h-selected-color: var(--row-selected);
   --d2h-ins-bg-color: color-mix(in srgb, var(--success) 20%, transparent);
   --d2h-ins-border-color: color-mix(in srgb, var(--success) 50%, var(--border));
   --d2h-ins-highlight-bg-color: color-mix(
@@ -423,7 +423,7 @@
     var(--bg)
   );
   --d2h-dark-empty-placeholder-border-color: var(--border);
-  --d2h-dark-selected-color: color-mix(in srgb, var(--accent) 18%, transparent);
+  --d2h-dark-selected-color: var(--row-selected);
   --d2h-dark-ins-bg-color: color-mix(in srgb, var(--success) 20%, transparent);
   --d2h-dark-ins-border-color: color-mix(
     in srgb,

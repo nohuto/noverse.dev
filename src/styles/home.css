@@ -91,6 +91,14 @@
   margin: 0.75rem 0 0.5rem;
 }
 
+@media (hover: none) {
+  .work-preview a.image-expand:focus-visible {
+    opacity: 1;
+    background: none;
+    color: transparent;
+  }
+}
+
 .work-desc {
   margin: 0.25rem 0 0;
 }
@@ -99,7 +107,7 @@
   display: inline-block;
   margin-top: 1.75rem;
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: calc(0.875rem * var(--text-scale));
   opacity: 0.75;
 }
 

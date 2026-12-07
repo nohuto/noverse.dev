@@ -172,7 +172,7 @@ main {
   align-items: center;
   gap: 0.3em;
   padding: 0 1.75rem 1.5rem;
-  font-size: 0.875rem;
+  font-size: calc(0.875rem * var(--text-scale));
   opacity: 0.5;
 }
 

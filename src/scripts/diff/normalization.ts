@@ -4,9 +4,8 @@ import type { Settings } from './types';
 const XREF_COMMENT_RE = /\bXREFs of\b|\bCallers:|\bCallees:/;
 const ADDRESS_PREFIX_RE =
   /^(qword|dword|word|byte|xmmword|ymmword|zmmword|oword|unk|loc|off|stru|sub|nullsub)_(?:0x)?[0-9A-Fa-f]{6,}$/i;
-const LARGE_HEX_ADDR_RE = /^0[xX][0-9A-Fa-f]{8,}(?:[uUlL]{0,3})$/;
 const AUTO_IDENTIFIER_DECLARATION_RE =
-  /^(?:[_A-Za-z]\w*(?:\s+[_A-Za-z]\w*)*\s+)(?:\*+\s*)?(?:var_\d+|arg_\d+)(?:\s*\[[^\]]+\])?\s*;\s*$/;
+  /^(?!return\b)(?:[_A-Za-z]\w*(?:\s+[_A-Za-z]\w*)*\s+)(?:\*+\s*)?(?:var_\d+|arg_\d+)(?:\s*\[[^\]]+\])?\s*;\s*$/;
 const GENERATED_LABEL_RE = /^LABEL_(\d+)$/;
 const KEYWORDS_BEFORE_PAREN = new Set([
   'if',
@@ -189,15 +188,9 @@ const transformCodeTokens = (source: string, settings: Settings) => {
       }
 
       const numberToken = source.slice(i, j);
-      let transformedNumber = numberToken;
-      if (
-        settings.normalizeRelocationSymbols &&
-        LARGE_HEX_ADDR_RE.test(numberToken)
-      ) {
-        transformedNumber = '0xADDR';
-      } else if (settings.normalizeNumericNotation) {
-        transformedNumber = canonicalizeIntegerLiteral(numberToken);
-      }
+      const transformedNumber = settings.normalizeNumericNotation
+        ? canonicalizeIntegerLiteral(numberToken)
+        : numberToken;
 
       output += transformedNumber;
       previousSignificant = transformedNumber;

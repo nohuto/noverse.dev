@@ -120,9 +120,8 @@ export const webTools = [
 ];
 
 export const docsSidebar = [
-  { label: 'Home', link: '/overview/' },
-  { label: 'Product', link: '/product/' },
   { label: 'Projects', link: '/projects/' },
+  { label: 'Product', link: '/product/' },
   {
     label: 'Web Tools',
     collapsed: true,

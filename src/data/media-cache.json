@@ -40,5 +40,8 @@
   },
   "https://raw.githubusercontent.com/nohuto/game-tools/main/marvel-rivals/media/mrtui.png": {
     "etag": "\"d87da20f27bdb9e41fda1384d190861c6db94b296c2cd7241c46bfd2210f89d7\""
+  },
+  "https://raw.githubusercontent.com/nohuto/dwm-radius/main/assets/32px.png": {
+    "etag": "\"dbf6ea2bff801dc61c886d5632d8522ce6660fa4b542015cae0b97faf4587f94\""
   }
 }

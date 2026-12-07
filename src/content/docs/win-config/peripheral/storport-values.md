@@ -7,7 +7,7 @@ sidebar:
   order: 11
 ---
 
-This currently includes the values [`storport.sys`](https://github.com/nohuto/decompiled-pseudocode/tree/main/11-23H2/storport) reads from these keys.
+This currently includes the values [`storport.sys`](https://github.com/nohuto/pseudocode/tree/main/11-23H2/storport.sys) reads from these keys.
 
 ## Registry Values
 

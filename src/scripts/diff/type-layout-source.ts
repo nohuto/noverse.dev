@@ -85,7 +85,7 @@ export const source = createSource({
   repository: 'nohuto/type-layouts',
   dataset: 'type-layouts',
   settingsKey: 'diff-type-settings-v1',
-  defaultModule: 'ntdll',
+  defaultModule: 'ntdll.dll',
   displayName: (fileName) => fileName.replace(/\.cpp$/i, ''),
   settings: [
     { key: 'showDependencies', label: 'Show dependencies', value: false },

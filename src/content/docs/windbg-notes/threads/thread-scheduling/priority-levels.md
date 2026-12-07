@@ -13,7 +13,7 @@ Every thread has a (numeric) scheduling priority from `0` (lowest) up to `31` (h
 
 <img src="https://raw.githubusercontent.com/nohuto/windbg-notes/main/images/thread-priority-levels.png" alt="" width="277" height="263" decoding="async">
 
-- `0` = reserved for the memory managers zero page thread(s) ([`MiZeroNodePages`](https://github.com/nohuto/decompiled-pseudocode/blob/main/11-23H2/ntoskrnl/MiZeroNodePages.c)), which runs when no other thread needs the processor (thread inside '*System*' process):
+- `0` = reserved for the memory managers zero page thread(s) ([`MiZeroNodePages`](https://github.com/nohuto/pseudocode/blob/main/11-23H2/ntoskrnl.exe/MiZeroNodePages.c)), which runs when no other thread needs the processor (thread inside '*System*' process):
 
 ```c
 lkd> dx -g @$cursession.Processes[4].Threads.Where(t => t.KernelObject.Tcb.Priority == 0)
@@ -79,7 +79,7 @@ As written at the beginning, a process doesn't run and doesn't compete with othe
 | `HIGH_PRIORITY_CLASS` | `3` | `13` |
 | `REALTIME_PRIORITY_CLASS` | `4` | `24` |
 
-Note that `_EPROCESS.PriorityClass` & `_KPROCESS.BasePriority` are separate fields, CSRSS (and Session Manager, SCM, LSASS) for example doesn't get its base `13` from the `PriorityClass`, it directly sets its current `ProcessBasePriority` to `13`, without changing `PriorityClass`. In that case the `ProcessBasePriority` is used by the threads (while normally the class selects its base). This is done before `CsrServerInitialization`, in [`csrss!main`](https://github.com/nohuto/decompiled-pseudocode/blob/main/11-23H2/csrss/main.c):
+Note that `_EPROCESS.PriorityClass` & `_KPROCESS.BasePriority` are separate fields, CSRSS (and Session Manager, SCM, LSASS) for example doesn't get its base `13` from the `PriorityClass`, it directly sets its current `ProcessBasePriority` to `13`, without changing `PriorityClass`. In that case the `ProcessBasePriority` is used by the threads (while normally the class selects its base). This is done before `CsrServerInitialization`, in [`csrss!main`](https://github.com/nohuto/pseudocode/blob/main/11-23H2/csrss.exe/main.c):
 
 ```c
 // main
@@ -104,7 +104,7 @@ lkd> dx @$cursession.Processes[0x2e0].KernelObject.PriorityClass
 >
 > — Microsoft, [Scheduling Priorities](https://learn.microsoft.com/en-us/windows/win32/procthread/scheduling-priorities)
 
-[`PspComputeQuantumAndPriority`](https://github.com/nohuto/decompiled-pseudocode/tree/main/11-23H2/ntoskrnl/PspComputeQuantumAndPriority.c) indexes `PspPriorityTable` with the processs `PriorityClass`, [`PspSetProcessPriorityByClass`](https://github.com/nohuto/decompiled-pseudocode/tree/main/11-23H2/ntoskrnl/PspSetProcessPriorityByClass.c) passes that result to [`KeSetPriorityAndQuantumProcess`](https://github.com/nohuto/decompiled-pseudocode/tree/main/11-23H2/ntoskrnl/KeSetPriorityAndQuantumProcess.c), which applies the change to the process & its threads.
+[`PspComputeQuantumAndPriority`](https://github.com/nohuto/pseudocode/tree/main/11-23H2/ntoskrnl.exe/PspComputeQuantumAndPriority.c) indexes `PspPriorityTable` with the processs `PriorityClass`, [`PspSetProcessPriorityByClass`](https://github.com/nohuto/pseudocode/tree/main/11-23H2/ntoskrnl.exe/PspSetProcessPriorityByClass.c) passes that result to [`KeSetPriorityAndQuantumProcess`](https://github.com/nohuto/pseudocode/tree/main/11-23H2/ntoskrnl.exe/KeSetPriorityAndQuantumProcess.c), which applies the change to the process & its threads.
 
 ```c
 // PspComputeQuantumAndPriority

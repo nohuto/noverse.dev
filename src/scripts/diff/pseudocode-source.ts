@@ -2,10 +2,10 @@ import { normalize } from './normalization';
 import { createSource } from './source';
 
 export const source = createSource({
-  repository: 'nohuto/decompiled-pseudocode',
-  dataset: 'decompiled-pseudocode',
+  repository: 'nohuto/pseudocode',
+  dataset: 'pseudocode',
   settingsKey: 'diff-pseudocode-settings-v2',
-  defaultModule: 'ntoskrnl',
+  defaultModule: 'ntoskrnl.exe',
   settings: [
     {
       key: 'stripCrossReferenceMetadata',

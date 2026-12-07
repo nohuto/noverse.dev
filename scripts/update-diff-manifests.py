@@ -3,7 +3,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'public' / 'main' / 'data' / 'diff'
-SOURCES = {'type-layouts': '.cpp', 'decompiled-pseudocode': '.c', 'globals': '.cpp'}
+SOURCES = {'type-layouts': '.cpp', 'pseudocode': '.c', 'globals': '.cpp'}
 
 def find_dir(name, ext):
     env = os.getenv(name.upper().replace('-', '_') + '_DIR')

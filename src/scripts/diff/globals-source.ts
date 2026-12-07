@@ -4,7 +4,7 @@ export const source = createSource({
   repository: 'nohuto/globals',
   dataset: 'globals',
   settingsKey: 'diff-globals-settings-v1',
-  defaultModule: 'ntoskrnl',
+  defaultModule: 'ntoskrnl.exe',
   displayName: (fileName) => fileName.replace(/\.cpp$/i, ''),
   settings: [
     { key: 'hideDecimalValue', label: 'Hide decimal value', value: false },

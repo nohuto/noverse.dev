@@ -2,8 +2,8 @@
   container: page / inline-size;
   min-width: 0;
   color: var(--text);
-  font-size: var(--font-size-body);
-  font-weight: 350;
+  font-size: var(--font-size-prose);
+  font-weight: var(--font-weight-body);
   line-height: normal;
 }
 
@@ -70,7 +70,7 @@
   padding: 6px 10px;
   border-radius: var(--ui-radius);
   outline: none;
-  font-size: var(--font-size-control);
+  font-size: var(--font-size-ui);
 }
 
 :where(.site-content) select:focus,
@@ -98,31 +98,12 @@
   opacity: 0;
   pointer-events: none;
   z-index: var(--z-toast);
-  font-size: 0.8125rem;
+  font-size: var(--font-size-ui);
   border-radius: var(--ui-radius);
 }
 
 .toast.show {
   opacity: 1;
-}
-
-.modal {
-  position: fixed;
-  inset: 0;
-  width: auto;
-  height: auto;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  overflow: hidden;
-  color: inherit;
-  background: color-mix(in srgb, var(--bg) 74%, transparent);
-}
-
-.modal::backdrop {
-  background: none;
 }
 
 :where(.site-content) input[type='checkbox'] {
@@ -164,8 +145,4 @@
 
 :where(.site-content) input[type='checkbox']:focus-visible {
   border-color: var(--accent);
-}
-
-html:has(body.bindiff-maximized, .modal[open], .image-viewer[open]) {
-  overflow: hidden;
 }

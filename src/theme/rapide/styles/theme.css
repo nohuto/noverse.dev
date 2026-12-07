@@ -14,15 +14,18 @@
   ::backdrop {
     --sl-font: var(--font-family);
     --sl-font-mono: var(--font-family-mono);
-    --sl-text-body: 0.8125rem;
-    --sl-text-code: 0.8125rem;
-    --sl-text-code-sm: 0.8125rem;
-    --sl-text-h1: 1.5625rem;
-    --sl-text-h2: 1.25rem;
-    --sl-text-h3: 1.125rem;
-    --sl-text-h4: 0.9375rem;
-    --sl-text-h5: 0.9375rem;
-    --sl-text-h6: 0.9375rem;
+    --sl-text-2xs: var(--font-size-meta);
+    --sl-text-xs: var(--font-size-prose);
+    --sl-text-sm: var(--font-size-ui);
+    --sl-text-base: var(--font-size-prose);
+    --sl-text-lg: var(--font-size-title);
+    --sl-text-code: var(--font-size-code);
+    --sl-text-code-sm: var(--font-size-code);
+    --sl-text-h1: calc(1.5625rem * var(--text-scale));
+    --sl-text-h2: calc(1.25rem * var(--text-scale));
+    --sl-text-h3: calc(1.125rem * var(--text-scale));
+    --sl-text-h4: var(--font-size-title);
+    --sl-text-h6: var(--font-size-title);
     --icon-size: 18px;
     --sl-menu-button-size: 28px;
     --header-control-height: 26px;

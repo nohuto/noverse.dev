@@ -38,42 +38,6 @@
   --danger: #b44a4a;
 }
 
-:root[data-theme-setting='purple-black'],
-[data-theme-setting='purple-black'] ::backdrop {
-  --bg: #08080d;
-  --bg-alt: #0c0b12;
-  --panel: #111018;
-  --panel-alt: #171421;
-  --border: #272235;
-  --border-strong: #3a304c;
-  --text: #eeeaf4;
-  --muted: #aaa4b7;
-  --accent: #9176b5;
-  --accent-2: #a58bc4;
-  --accent-contrast: #09080d;
-  --success: #79c99b;
-  --warning: #d5b879;
-  --danger: #d6768f;
-}
-
-:root[data-theme-setting='gray-black'],
-[data-theme-setting='gray-black'] ::backdrop {
-  --bg: #080808;
-  --bg-alt: #0d0d0d;
-  --panel: #151515;
-  --panel-alt: #1d1d1d;
-  --border: #303030;
-  --border-strong: #484848;
-  --text: #f3f3f3;
-  --muted: #c3c3c3;
-  --accent: #b8b8b8;
-  --accent-2: #e0e0e0;
-  --accent-contrast: #0d0d0d;
-  --success: #c4c4c4;
-  --warning: #b0b0b0;
-  --danger: #d2d2d2;
-}
-
 :root[data-theme-setting='gruvbox-dark'],
 [data-theme-setting='gruvbox-dark'] ::backdrop {
   --bg: #0f1010;
@@ -290,42 +254,6 @@
   --danger: #dc322f;
 }
 
-:root[data-theme-setting='one-dark'],
-[data-theme-setting='one-dark'] ::backdrop {
-  --bg: #21252b;
-  --bg-alt: #282c34;
-  --panel: #2f343f;
-  --panel-alt: #3b404a;
-  --border: #3e4451;
-  --border-strong: #4b5263;
-  --text: #b2b8c4;
-  --muted: #a7adbb;
-  --accent: #69b3f0;
-  --accent-2: #98c379;
-  --accent-contrast: #282c34;
-  --success: #98c379;
-  --warning: #e5c07b;
-  --danger: #e06c75;
-}
-
-:root[data-theme-setting='one-light'],
-[data-theme-setting='one-light'] ::backdrop {
-  --bg: #fafafa;
-  --bg-alt: #f2f2f2;
-  --panel: #f2f2f2;
-  --panel-alt: #e7e7e7;
-  --border: #d0d0d0;
-  --border-strong: #bcbcbc;
-  --text: #34353d;
-  --muted: #5a5e64;
-  --accent: #3461c4;
-  --accent-2: #50a14f;
-  --accent-contrast: #ffffff;
-  --success: #50a14f;
-  --warning: #c18401;
-  --danger: #e45649;
-}
-
 :root[data-theme-setting='ayu-dark'],
 [data-theme-setting='ayu-dark'] ::backdrop {
   --bg: #0b1014;
@@ -432,24 +360,6 @@
   --success: #9ccfd8;
   --warning: #f6c177;
   --danger: #ea9a97;
-}
-
-:root[data-theme-setting='monokai'],
-[data-theme-setting='monokai'] ::backdrop {
-  --bg: #1f201b;
-  --bg-alt: #272822;
-  --panel: #2d2e27;
-  --panel-alt: #3a3b33;
-  --border: #3e3d32;
-  --border-strong: #504f43;
-  --text: #f9f9f3;
-  --muted: #cecec8;
-  --accent: #a6e22e;
-  --accent-2: #66d9ef;
-  --accent-contrast: #272822;
-  --success: #a6e22e;
-  --warning: #e6db74;
-  --danger: #f92672;
 }
 
 :root[data-theme-setting='horizon'],

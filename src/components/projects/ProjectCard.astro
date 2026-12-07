@@ -1,32 +1,23 @@
 ---
 import ProjectMedia from './ProjectMedia.astro';
+import ProjectLink from './ProjectLink.astro';
 import Icon from '../ui/Icon.astro';
-import type { Project } from '../../data/projects';
+import { hasMedia, type Project } from '../../data/projects';
 interface Props {
   project: Project;
   level?: 'h3' | 'h4';
 }
 const { project, level: Heading = 'h3' } = Astro.props;
-const href = project.href || `https://github.com/${project.repo}`;
-const external = /^https?:\/\//.test(href);
-const onGitHub = href.startsWith('https://github.com/');
 ---
 
 <article class="project-card" data-repo={project.repo}>
   <div class="project-body">
     <Heading class="project-title">
-      <a
-        href={href}
-        target={external ? '_blank' : undefined}
-        rel={external ? 'noopener noreferrer' : undefined}
-        aria-label={`Open ${project.title}${onGitHub ? ' on GitHub' : ''}`}
-      >
-        {project.title}
-      </a>
+      <ProjectLink project={project} />
     </Heading>
     <p class="project-desc">{project.description}</p>
   </div>
-  {(project.image || project.video) && (
+  {hasMedia(project) && (
     <details class="project-preview">
       <summary
         aria-label={`Show ${project.title} preview`}

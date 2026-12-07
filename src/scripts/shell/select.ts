@@ -1,4 +1,5 @@
-import { wildcardPattern } from '../shell/wildcard';
+import { wildcardPattern } from './wildcard';
+import '../../styles/select.css';
 
 const DEFAULT_LIMIT = 300;
 
@@ -9,6 +10,9 @@ const closeSelectUIs = ({ restoreFocus = false } = {}) => {
   if (!openSelectUI) return;
   const trigger = openSelectUI.querySelector<HTMLElement>('.select-trigger');
   openSelectUI.classList.remove('open', 'open-up');
+  openSelectUI
+    .querySelector<HTMLElement>('.select-menu:popover-open')
+    ?.hidePopover();
   openSelectUI
     .querySelector<HTMLElement>('.select-list')
     ?.style.removeProperty('max-height');
@@ -45,6 +49,8 @@ document
     const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.className = 'select-trigger';
+    trigger.autofocus = select.autofocus;
+    select.autofocus = false;
     trigger.setAttribute('aria-haspopup', 'listbox');
     trigger.setAttribute('aria-expanded', 'false');
     const triggerLabel = document.createElement('span');
@@ -54,6 +60,7 @@ document
 
     const menu = document.createElement('div');
     menu.className = 'select-menu';
+    if (select.closest('dialog')) menu.popover = 'manual';
     const isSearchable = select.dataset.searchable === 'true';
     wrapper.classList.toggle('is-searchable', isSearchable);
     let searchValue = '';
@@ -194,13 +201,19 @@ document
       wrapper.classList.remove('open-up');
       list.style.removeProperty('max-height');
       const triggerRect = trigger.getBoundingClientRect();
+      if (menu.popover) {
+        menu.style.left = `${triggerRect.left}px`;
+        menu.style.width = `${triggerRect.width}px`;
+      }
       const below = Math.max(0, innerHeight - triggerRect.bottom - 12);
       const above = Math.max(0, triggerRect.top - 12);
       const menuHeight = menu.offsetHeight;
       const openUp = below < menuHeight && above > below;
       const chromeHeight = menuHeight - list.offsetHeight;
       list.style.maxHeight = `${Math.min(240, Math.max(0, (openUp ? above : below) - chromeHeight))}px`;
-      wrapper.classList.toggle('open-up', openUp);
+      if (menu.popover)
+        menu.style.top = `${openUp ? triggerRect.top - menu.offsetHeight - 4 : triggerRect.bottom + 4}px`;
+      else wrapper.classList.toggle('open-up', openUp);
 
       const menuRect = menu.getBoundingClientRect();
       const overflow = openUp
@@ -247,6 +260,7 @@ document
       wrapper.classList.add('open');
       trigger.setAttribute('aria-expanded', 'true');
       syncMenuOptions();
+      if (menu.popover) menu.showPopover();
       positionMenu();
       requestAnimationFrame(() =>
         searchInput
@@ -315,7 +329,8 @@ document
             : (index - 1 + options.length) % options.length;
       else if (event.key === 'Home') nextIndex = 0;
       else if (event.key === 'End') nextIndex = options.length - 1;
-      else if (event.key === 'Tab') return closeSelectUIs();
+      else if (event.key === 'Tab')
+        return closeSelectUIs({ restoreFocus: true });
       if (nextIndex < 0 || !options.length) return;
       event.preventDefault();
       showOption(options[nextIndex]);
@@ -353,11 +368,29 @@ document
     select.setAttribute('aria-hidden', 'true');
   });
 
-document.addEventListener('click', (event) => {
+document.addEventListener('pointerdown', (event) => {
   if (!(event.target as Element).closest('.select-ui')) closeSelectUIs();
 });
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') closeSelectUIs({ restoreFocus: true });
+  if (event.key !== 'Escape' || !openSelectUI) return;
+  event.preventDefault();
+  closeSelectUIs({ restoreFocus: true });
 });
+document
+  .querySelectorAll<HTMLDialogElement>('dialog:has(select.select-enhanced)')
+  .forEach((dialog) => {
+    dialog.addEventListener('close', () => closeSelectUIs());
+    dialog.addEventListener(
+      'scroll',
+      (event) => {
+        if (
+          event.target instanceof Element &&
+          !event.target.closest('.select-menu')
+        )
+          closeSelectUIs();
+      },
+      { capture: true, passive: true },
+    );
+  });
 window.addEventListener('resize', () => closeSelectUIs());
 window.addEventListener('scroll', () => closeSelectUIs(), { passive: true });

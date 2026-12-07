@@ -4,175 +4,6 @@
   padding-right: 28px;
 }
 
-:where(.site-content) select.select-enhanced:not(.select-native) {
-  visibility: hidden;
-}
-
-:where(.site-content) select.select-native {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-  width: 0;
-  height: 0;
-}
-
-:where(.site-content) .select-ui {
-  position: relative;
-  display: inline-flex;
-  width: 100%;
-  min-width: 0;
-}
-
-:where(.site-content) .select-trigger {
-  position: relative;
-  width: 100%;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  padding: 2px 28px 2px 10px;
-  font-size: var(--font-size-control);
-  text-align: left;
-}
-
-:where(.site-content) .select-trigger-label {
-  display: block;
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  line-height: 1;
-  pointer-events: none;
-}
-
-:where(.site-content) .select-trigger::after {
-  content: '';
-  position: absolute;
-  right: 8px;
-  top: 50%;
-  width: 13px;
-  height: 13px;
-  background: var(--muted);
-  transform: translateY(-50%);
-  mask: var(--icon-chevron-down) center / 100% no-repeat;
-  pointer-events: none;
-  transition: transform var(--motion);
-}
-
-:where(.site-content) .select-ui.open .select-trigger::after {
-  transform: translateY(-50%) rotate(180deg);
-}
-
-:where(.site-content) .select-trigger:hover,
-:where(.site-content) .select-trigger:focus-visible,
-:where(.site-content) .select-ui.open .select-trigger {
-  border-color: var(--accent);
-}
-
-:where(.site-content) .select-menu {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  right: 0;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  display: none;
-  font-size: var(--font-size-control);
-  z-index: var(--z-dropdown);
-  border-radius: var(--ui-radius);
-  overflow: hidden;
-}
-
-:where(.site-content) .select-ui.open-up .select-menu {
-  top: auto;
-  bottom: calc(100% + 4px);
-}
-
-:where(.site-content) .select-ui.open .select-menu {
-  display: block;
-}
-
-:where(.site-content) .select-list {
-  max-height: 240px;
-  overflow-x: hidden;
-  overflow-y: auto;
-}
-
-:where(.site-content) .select-list::-webkit-scrollbar {
-  width: 2px;
-  height: 2px;
-}
-
-:where(.site-content) .select-list::-webkit-scrollbar-track {
-  background: var(--scrollbar-track);
-  border: 0;
-}
-
-:where(.site-content) .select-list::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb);
-  border: 0;
-}
-
-:where(.site-content) .select-option {
-  width: 100%;
-  min-width: 0;
-  text-align: left;
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  padding: 4px 10px;
-  color: var(--text);
-  font: inherit;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-:where(.site-content) .select-option-label {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  line-height: 1.3;
-  pointer-events: none;
-}
-
-:where(.site-content) .select-option:focus {
-  background: var(--row-hover);
-}
-
-:where(.site-content) .select-option.is-active {
-  background: var(--row-selected);
-}
-
-@media (hover: hover) {
-  :where(.site-content) .select-option:hover {
-    background: var(--row-hover);
-  }
-
-  :where(.site-content) .select-option.is-active:hover {
-    background: var(--row-selected-hover);
-  }
-}
-
-:where(.site-content) .select-option:focus-visible {
-  outline: 1px solid var(--accent);
-  outline-offset: -1px;
-}
-
-:where(.site-content) .select-trigger:focus-visible {
-  outline: none;
-}
-
-:where(.site-content) .select-option.is-disabled {
-  color: var(--muted);
-  cursor: not-allowed;
-}
-
 .select-menu-meta {
   padding: 5px 10px;
   border-top: 1px solid var(--border);
@@ -232,9 +63,6 @@
 }
 
 .bindiff-controls {
-  border: 0;
-  background: transparent;
-  padding: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
@@ -243,9 +71,9 @@
 }
 
 .bindiff-grid {
-  --diff-build-width: 7.3125rem;
-  --diff-module-width: 9.75rem;
-  --diff-name-width: 22.75rem;
+  --diff-build-width: calc(7.3125rem * var(--text-scale));
+  --diff-module-width: calc(9.75rem * var(--text-scale));
+  --diff-name-width: calc(22.75rem * var(--text-scale));
   display: flex;
   flex-wrap: wrap;
   align-items: end;
@@ -279,7 +107,7 @@
 
 .bindiff-field > span,
 .bindiff-field > label {
-  font-size: 0.625rem;
+  font-size: var(--font-size-meta);
   text-transform: uppercase;
   letter-spacing: 0.14em;
   color: var(--muted);
@@ -288,19 +116,19 @@
 .bindiff-field input[type='text'],
 .bindiff-field select {
   width: 100%;
-  height: 24px;
+  min-height: round(24px * var(--text-size), 1px);
 }
 
 .bindiff-field .select-trigger {
   width: 100%;
-  height: 24px;
+  min-height: round(24px * var(--text-size), 1px);
 }
 
 .bindiff-field .select-search {
   width: 100%;
   margin: 0;
   padding: 3px 10px;
-  height: 24px;
+  min-height: round(24px * var(--text-size), 1px);
   border: 0;
   border-bottom: 1px solid var(--border);
   border-radius: 0;
@@ -311,7 +139,7 @@
 .diff-name-field .select-limit-label,
 .diff-name-field .select-limit-toggle,
 .diff-name-field .select-limit-input {
-  font-size: 0.625rem;
+  font-size: var(--font-size-meta);
 }
 
 .diff-kind-toggle {
@@ -328,14 +156,14 @@
 }
 
 .diff-kind-toggle button {
-  height: 22px;
+  min-height: round(22px * var(--text-size), 1px);
   padding: 2px 12px;
   border: 0;
   border-right: 1px solid var(--border);
   border-radius: 0;
   background: transparent;
   color: var(--text);
-  font-size: var(--font-size-control);
+  font-size: var(--font-size-ui);
   line-height: 1.2;
   cursor: pointer;
 }
@@ -387,9 +215,7 @@
   border-radius: var(--ui-radius-small);
   background: transparent;
   color: var(--text);
-  text-transform: none;
-  letter-spacing: 0;
-  font-size: var(--font-size-control);
+  font-size: var(--font-size-ui);
   padding: 0;
   white-space: nowrap;
   cursor: pointer;
@@ -449,8 +275,6 @@
 .bindiff-actions button {
   height: 24px;
   min-width: 72px;
-  text-transform: none;
-  letter-spacing: 0;
   padding: 0 8px;
   white-space: nowrap;
   line-height: 1;
@@ -488,7 +312,7 @@
 }
 
 .bindiff-links .link {
-  font-size: 0.6875rem;
+  font-size: var(--font-size-small);
   font-style: italic;
   color: var(--muted);
 }
@@ -500,7 +324,6 @@
 .bindiff-output-frame {
   position: relative;
   width: 100%;
-  max-width: none;
   min-height: 0;
 }
 
@@ -515,11 +338,10 @@
 
 .bindiff-output {
   --font-family: var(--font-family-mono);
-  --bindiff-font-size: var(--font-size-body);
+  --bindiff-font-size: var(--font-size-code);
+  font-weight: var(--font-weight-code);
   width: 100%;
-  max-width: none;
   min-height: 0;
-  padding: 0;
   overflow-x: auto;
 }
 

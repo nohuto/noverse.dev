@@ -30,6 +30,6 @@
   border: 0;
   background: transparent;
   color: var(--text);
-  font-size: var(--font-size-body);
+  font-size: var(--font-size-ui);
   line-height: 22px;
 }

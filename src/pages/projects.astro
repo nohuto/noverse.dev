@@ -1,84 +1,111 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import Icon from '../components/ui/Icon.astro';
-import '../styles/widgets.css';
+import ProjectCard from '../components/projects/ProjectCard.astro';
+import ProjectFeature from '../components/projects/ProjectFeature.astro';
 import ProjectGroup from '../components/projects/ProjectGroup.astro';
+import Icon from '../components/ui/Icon.astro';
+import { hasMedia, projectsIn } from '../data/projects';
+import '../styles/widgets.css';
 import '../styles/projects.css';
 import '../styles/section-heading.css';
 import '../styles/search.css';
 
-interface ProjectSection {
-  section: string;
-  id: string;
-  text: string;
-  children?: ProjectSection[];
-}
-
-const sections: ProjectSection[] = [
-  { section: 'active', id: 'active-projects-title', text: 'Active projects' },
-  {
-    section: 'resources',
-    id: 'resource-projects-title',
-    text: 'Resource repos',
-  },
-  {
-    section: 'websites',
-    id: 'website-projects-title',
-    text: 'Websites',
-    children: [{ section: 'web', id: 'web-projects-title', text: 'Web Tools' }],
-  },
-  {
-    section: 'archive',
-    id: 'archive-projects-title',
-    text: 'Archive',
-    children: [
-      {
-        section: 'powershell',
-        id: 'powershell-projects-title',
-        text: 'PS Obfuscation',
-      },
-    ],
-  },
-];
+const active = projectsIn('active');
 ---
 
 <StarlightPage
   frontmatter={{
     title: 'Open Source Projects',
-    description: 'Open Source Projects',
+    description: 'Open source software, resources, and experiments',
+    tableOfContents: false,
     head: [{ tag: 'title', content: 'Projects - Noverse' }],
   }}
-  headings={sections.flatMap(({ id, text, children = [] }) => [
-    { depth: 2, slug: id, text },
-    ...children.map(({ id, text }) => ({ depth: 3, slug: id, text })),
-  ])}
 >
-  <div class="site-content not-content">
-    <section>
-      <div class="project-filter">
-        <div class="filter-row">
-          <div class="search-box">
-            <Icon name="magnifying-glass" class="search-icon" />
-            <input
-              id="project-search"
-              autocomplete="off"
-              spellcheck="false"
-              aria-label="Search projects"
-            />
-          </div>
-        </div>
+  <div class="site-content not-content projects-main">
+    <div class="search-box">
+      <Icon name="magnifying-glass" class="search-icon" />
+      <input
+        id="project-search"
+        type="search"
+        placeholder="Search projects"
+        aria-label="Search projects"
+        autocomplete="off"
+        spellcheck="false"
+      />
+    </div>
+
+    <section class="project-group" aria-labelledby="active-projects-title">
+      <div class="section-heading">
+        <h2 id="active-projects-title">Active projects</h2>
       </div>
-      {sections.map(({ children = [], ...section }) => (
-        <ProjectGroup {...section}>
-          {children.map((child) => (
-            <ProjectGroup {...child} level="h3" />
-          ))}
-        </ProjectGroup>
-      ))}
-      <p class="project-empty" id="project-empty" hidden>
-        No matching project(s)
-      </p>
+      <div class="project-grid feature-grid">
+        {active.filter(hasMedia).map((project, index) => (
+          <ProjectFeature project={project} priority={index < 2} />
+        ))}
+        <section
+          class="project-group project-list"
+          aria-labelledby="other-active-title"
+        >
+          <h3 id="other-active-title">Other active projects</h3>
+          {active
+            .filter((project) => !hasMedia(project))
+            .map((project) => (
+              <ProjectCard project={project} level="h4" />
+            ))}
+        </section>
+      </div>
     </section>
+
+    <ProjectGroup
+      section="resources"
+      id="resource-projects-title"
+      text="Resource repos"
+    />
+
+    <section class="project-group" aria-labelledby="website-projects-title">
+      <div class="section-heading">
+        <h2 id="website-projects-title">Websites</h2>
+      </div>
+      <div class="project-grid feature-grid website-grid">
+        {projectsIn('websites').map((project) => (
+          <ProjectFeature project={project} />
+        ))}
+      </div>
+      <section class="project-group" aria-labelledby="web-projects-title">
+        <div class="section-heading">
+          <h3 id="web-projects-title">Web Tools</h3>
+        </div>
+        <div class="project-grid feature-grid">
+          {projectsIn('web').map((project) => (
+            <ProjectFeature project={project} level="h4" />
+          ))}
+        </div>
+      </section>
+    </section>
+
+    <details class="project-group project-archive" data-project-archive>
+      <summary class="section-heading">
+        <h2 id="archive-projects-title">Archive</h2>
+        <Icon name="caret-right" />
+      </summary>
+      <div class="project-archive-content">
+        <div class="project-grid">
+          {projectsIn('archive').map((project) => (
+            <ProjectCard project={project} />
+          ))}
+        </div>
+        <ProjectGroup
+          section="powershell"
+          id="powershell-projects-title"
+          text="PS Obfuscation"
+          level="h3"
+        />
+      </div>
+    </details>
+
+    <p class="project-empty" id="project-empty" hidden>
+      No matching projects
+    </p>
   </div>
   <script>
     import '../scripts/projects/filter';

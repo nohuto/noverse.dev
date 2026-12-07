@@ -4,14 +4,12 @@ export const initFloatingTool = ({
   layer,
   dialog,
   handle,
-  closeButton,
   hash,
   focusTarget,
 }: {
   layer: HTMLDialogElement;
   dialog: HTMLElement;
   handle: HTMLElement;
-  closeButton: HTMLElement;
   hash: string;
   focusTarget: () => HTMLElement | undefined;
 }) => {
@@ -37,10 +35,6 @@ export const initFloatingTool = ({
     syncHash(true);
     if (!layer.open) openDialog({ initialFocus: focusTarget() });
   };
-  closeButton.addEventListener('click', () => layer.close());
-  layer.addEventListener('click', (event) => {
-    if (event.target === layer) layer.close();
-  });
   layer.addEventListener('close', () => syncHash(false));
   window.addEventListener('hashchange', () => {
     if (isHashActive()) open();

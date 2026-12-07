@@ -4,6 +4,7 @@ import IconLinks from './IconLinks.astro';
 import KeyboardShortcuts from './KeyboardShortcuts.astro';
 import Search from './Search.astro';
 import ThemeControls from '../shell/ThemeControls.astro';
+import AppearanceToggle from '../shell/AppearanceToggle.astro';
 import SectionLinks from './SectionLinks.astro';
 ---
 
@@ -26,11 +27,15 @@ import SectionLinks from './SectionLinks.astro';
   <span class="header-divider mobile-divider" aria-hidden="true"></span>
   <div class="search-wrapper sl-flex print:hidden">
     <Search />
+    <div class="sl-flex md:sl-hidden">
+      <AppearanceToggle />
+    </div>
   </div>
   <div class="sl-hidden md:sl-flex print:hidden right-group">
     <IconLinks />
     <KeyboardShortcuts />
     <span class="header-divider" aria-hidden="true"></span>
+    <AppearanceToggle />
     <ThemeControls />
   </div>
 </div>
@@ -74,6 +79,10 @@ import SectionLinks from './SectionLinks.astro';
       }
       .header :global(.mobile-section-links) {
         margin-inline-start: auto;
+      }
+      .search-wrapper {
+        align-items: center;
+        gap: 4px;
       }
       .mobile-divider {
         margin-inline: 5px;

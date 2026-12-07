@@ -9,3 +9,9 @@ declare module '@pagefind/default-ui' {
     constructor(options: Record<string, unknown>);
   }
 }
+
+declare namespace astroHTML.JSX {
+  interface VideoHTMLAttributes {
+    loading?: 'eager' | 'lazy' | undefined | null;
+  }
+}

@@ -7,10 +7,12 @@ import { webpWidths } from '../../utils/images';
 interface Props {
   project: Project;
   sizes?: string;
+  priority?: boolean;
 }
 const {
   project,
-  sizes = 'auto, (max-width: 600px) calc(100vw - 32px), (max-width: 960px) calc((100vw - 56px) / 2), 370px',
+  sizes = '(max-width: 600px) calc(100vw - 32px), (max-width: 960px) calc((100vw - 56px) / 2), 370px',
+  priority = false,
 } = Astro.props;
 const poster = project.video
   ? await webpWidths(
@@ -46,6 +48,7 @@ const images =
     height={poster.source.height}
     controls
     preload="none"
+    loading="lazy"
     playsinline
     muted
   >
@@ -65,11 +68,12 @@ const images =
         class="project-media-img"
         src={image.byWidth[640]}
         srcset={image.srcset}
-        sizes={sizes}
+        sizes={priority ? sizes : `auto, ${sizes}`}
         width={image.source.width}
         height={image.source.height}
         alt=""
-        loading="lazy"
+        loading={priority ? undefined : 'lazy'}
+        fetchpriority={priority ? 'high' : undefined}
       />
       <a
         class="image-expand"

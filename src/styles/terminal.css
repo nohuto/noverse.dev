@@ -15,7 +15,7 @@
   margin: 0;
   overflow: hidden;
   background: transparent;
-  font-size: var(--font-size-navigation);
+  font-size: var(--font-size-nav);
   line-height: 1;
 }
 
@@ -33,14 +33,10 @@ body:has(.main-terminal) {
   height: max(480px, calc(100dvh - 220px));
   contain: layout paint style;
   overflow: hidden;
-  padding: 0;
 }
 
 .main-terminal {
   width: 100%;
-  max-width: none;
-  padding: 0;
-  gap: 0;
   min-height: 0;
   overflow: hidden;
 }
@@ -92,7 +88,7 @@ body:has(.main-terminal) {
   background: var(--panel-alt);
   border-bottom: 1px solid var(--border);
   text-transform: uppercase;
-  font-size: var(--font-size-window-title);
+  font-size: var(--font-size-meta);
   letter-spacing: 0.18em;
   cursor: move;
   -webkit-user-select: none;
@@ -104,7 +100,7 @@ body:has(.main-terminal) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: var(--font-size-window-title);
+  font-size: var(--font-size-meta);
 }
 
 .console-window-icon {
@@ -114,7 +110,6 @@ body:has(.main-terminal) {
 .console-window-body {
   flex: 1;
   min-height: 0;
-  padding: 0;
   background: var(--panel);
   display: flex;
 }
@@ -126,7 +121,6 @@ body:has(.main-terminal) {
   max-width: calc(100vw - 24px);
   max-height: calc(100vh - 24px);
   overflow: hidden;
-  resize: none;
   border: 1px solid var(--border-strong);
   background: var(--panel);
   display: flex;
@@ -192,7 +186,7 @@ body:has(.main-terminal) {
 .calc-header h2 {
   margin: 0;
   color: var(--muted);
-  font-size: var(--font-size-window-title);
+  font-size: var(--font-size-meta);
   font-weight: 400;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -252,7 +246,7 @@ body:has(.main-terminal) {
 
 .bitmask-bit-index {
   color: var(--muted);
-  font-size: var(--font-size-control);
+  font-size: var(--font-size-ui);
   line-height: 1;
 }
 
@@ -273,7 +267,7 @@ body:has(.main-terminal) {
 }
 
 .bitmask-bit strong {
-  font-size: var(--font-size-control);
+  font-size: var(--font-size-ui);
   font-weight: 400;
   line-height: 1;
 }
@@ -386,7 +380,7 @@ body:has(.main-terminal) {
   color: var(--text);
   cursor: text;
   text-align: left;
-  font-size: var(--font-size-body);
+  font-size: var(--font-size-ui);
   line-height: 28px;
   border-radius: var(--ui-radius);
 }
@@ -401,7 +395,7 @@ body:has(.main-terminal) {
   appearance: none;
   background: transparent;
   color: var(--text);
-  font-size: var(--font-size-body);
+  font-size: var(--font-size-ui);
   line-height: 28px;
   text-align: left;
   outline: none;
@@ -418,7 +412,6 @@ body:has(.main-terminal) {
 }
 
 .calc-result {
-  flex: 0 1 auto;
   max-width: 100%;
   min-width: 42px;
   margin-left: auto;
@@ -427,7 +420,7 @@ body:has(.main-terminal) {
   white-space: nowrap;
   color: var(--text);
   text-align: right;
-  font-size: var(--font-size-body);
+  font-size: var(--font-size-ui);
 }
 
 .calc-output:has(#calc-input[aria-invalid='true']) {
@@ -439,7 +432,7 @@ body:has(.main-terminal) {
   --calc-group-gap: 14px;
   --calc-key-size: 44px;
   --calc-key-height: 30px;
-  --calc-key-font-size: var(--sl-text-xs);
+  --calc-key-font-size: var(--font-size-prose);
   min-width: 0;
   display: grid;
   grid-template-columns: repeat(3, max-content);
@@ -559,24 +552,23 @@ body:has(.main-terminal) {
 }
 
 .console {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-code);
+  font-weight: var(--font-weight-code);
   display: flex;
   flex-direction: column;
-  gap: 0;
   flex: 1;
   min-width: 0;
   min-height: 0;
 }
 
 .console-output {
-  border: none;
-  background: transparent;
   padding: 12px;
   min-height: 0;
   overflow-y: auto;
   line-height: 1.5;
   display: flex;
   flex-direction: column;
-  gap: 0;
   scrollbar-width: none;
   flex: 1;
   width: 100%;
@@ -592,7 +584,6 @@ body:has(.main-terminal) {
   display: flex;
   flex-direction: column;
   flex: 0 0 auto;
-  gap: 0;
 }
 
 .console-line {
@@ -631,9 +622,6 @@ body:has(.main-terminal) {
   align-items: flex-start;
   flex: 0 0 auto;
   column-gap: 8px;
-  border-top: none;
-  padding: 0;
-  background: transparent;
   min-width: 0;
 }
 
@@ -659,7 +647,6 @@ body:has(.main-terminal) {
 }
 
 .console-preview {
-  display: block;
   position: absolute;
   top: 0;
   left: 0;
@@ -667,8 +654,6 @@ body:has(.main-terminal) {
   width: 100%;
   min-height: 1.5em;
   color: var(--text);
-  font: inherit;
-  line-height: inherit;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   text-indent: var(--console-prompt-indent);
@@ -730,7 +715,7 @@ body:has(.main-terminal) {
   grid-column: 2;
   grid-row: 1;
   color: var(--muted);
-  font-size: 0.6875rem;
+  font-size: var(--font-size-small);
   white-space: nowrap;
   line-height: 1.75;
 }

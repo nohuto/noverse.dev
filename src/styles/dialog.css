@@ -1,0 +1,21 @@
+.modal {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  color: inherit;
+  background: color-mix(in srgb, var(--bg) 74%, transparent);
+}
+
+.modal::backdrop {
+  background: none;
+}
+
+html:has(body.bindiff-maximized, .modal[open], .image-viewer[open]) {
+  overflow: hidden;
+}

@@ -1,3 +1,5 @@
+import '../../styles/dialog.css';
+
 const clamp = (value: number, min: number, max: number) =>
   Math.min(Math.max(min, value), max);
 
@@ -36,6 +38,36 @@ export const trackPointer = (
   target.addEventListener('pointerup', stop);
   target.addEventListener('pointercancel', stop);
 };
+
+export function makeDraggable({
+  dialog,
+  handle,
+  position,
+  enabled = () => true,
+  onStart,
+}: {
+  dialog: HTMLElement;
+  handle: HTMLElement;
+  position: (left: number, top: number) => void;
+  enabled?: () => boolean;
+  onStart?: () => void;
+}) {
+  handle.addEventListener('pointerdown', (event) => {
+    if (
+      event.button !== 0 ||
+      !enabled() ||
+      (event.target instanceof Element && event.target.closest('button'))
+    )
+      return;
+    event.preventDefault();
+    onStart?.();
+    const startX = event.clientX - dialog.offsetLeft;
+    const startY = event.clientY - dialog.offsetTop;
+    trackPointer(handle, event, (current) =>
+      position(current.clientX - startX, current.clientY - startY),
+    );
+  });
+}
 
 export function createDraggableDialog({
   layer,
@@ -101,18 +133,19 @@ export function createDraggableDialog({
     else position(dialog.offsetLeft, dialog.offsetTop);
   };
 
-  handle.addEventListener('pointerdown', (event) => {
-    if (
-      event.button !== 0 ||
-      (event.target instanceof Element && event.target.closest('button'))
-    )
-      return;
-    event.preventDefault();
-    const startX = event.clientX - dialog.offsetLeft;
-    const startY = event.clientY - dialog.offsetTop;
-    trackPointer(handle, event, (current) =>
-      position(current.clientX - startX, current.clientY - startY),
-    );
+  makeDraggable({ dialog, handle, position });
+
+  layer
+    .querySelectorAll<HTMLElement>('[data-dialog-close]')
+    .forEach((button) => {
+      button.addEventListener('click', () => layer.close());
+    });
+  layer.addEventListener('click', (event) => {
+    if (event.target === layer) layer.close();
+  });
+  let opener: Element | null = null;
+  layer.addEventListener('close', () => {
+    if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
   });
 
   resizeHandle?.addEventListener('pointerdown', (event) => {
@@ -149,7 +182,13 @@ export function createDraggableDialog({
   return ({
     initialFocus,
     recenter = false,
-  }: { initialFocus?: HTMLElement; recenter?: boolean } = {}) => {
+    from = document.activeElement,
+  }: {
+    initialFocus?: HTMLElement;
+    recenter?: boolean;
+    from?: Element | null;
+  } = {}) => {
+    opener = from;
     layer.showModal();
     if (recenter) delete dialog.dataset.positioned;
     reposition();

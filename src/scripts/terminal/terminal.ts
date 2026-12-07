@@ -1,4 +1,4 @@
-import { trackPointer } from '../dialogs/draggable';
+import { makeDraggable } from '../dialogs/draggable';
 import { copyText, emailAddress } from '../shell/clipboard';
 import { applyBackground } from '../shell/background';
 import { isInteractiveTarget } from '../shell/typing-target';
@@ -81,15 +81,14 @@ function initConsoleWindow() {
     );
   }).observe(parent);
 
-  handle.addEventListener('pointerdown', (event) => {
-    if (event.button !== 0 || !isFloating()) return;
-    event.preventDefault();
-    dragged = true;
-    const startX = event.clientX - windowEl.offsetLeft;
-    const startY = event.clientY - windowEl.offsetTop;
-    trackPointer(handle, event, (current) =>
-      place(current.clientX - startX, current.clientY - startY),
-    );
+  makeDraggable({
+    dialog: windowEl,
+    handle,
+    position: place,
+    enabled: isFloating,
+    onStart: () => {
+      dragged = true;
+    },
   });
 }
 

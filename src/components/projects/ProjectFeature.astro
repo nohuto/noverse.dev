@@ -1,0 +1,37 @@
+---
+import ProjectMedia from './ProjectMedia.astro';
+import ProjectLink from './ProjectLink.astro';
+import Icon from '../ui/Icon.astro';
+import type { Project } from '../../data/projects';
+
+interface Props {
+  project: Project;
+  level?: 'h3' | 'h4';
+  priority?: boolean;
+}
+const { project, level: Heading = 'h3', priority } = Astro.props;
+---
+
+<article class="project-card project-feature" data-repo={project.repo}>
+  <ProjectMedia
+    project={project}
+    priority={priority}
+    sizes="(max-width: 560px) calc(100vw - 44px), (max-width: 1200px) 320px, min(34vw, 660px)"
+  />
+  <div class="feature-caption">
+    <Heading class="project-title">
+      <ProjectLink project={project} />
+    </Heading>
+    {project.href && project.repo && (
+      <a
+        class="feature-source"
+        href={`https://github.com/${project.repo}`}
+        target="_blank"
+        aria-label={`View ${project.title} source`}
+      >
+        <Icon name="github-logo" />
+      </a>
+    )}
+    <p class="project-desc">{project.description}</p>
+  </div>
+</article>

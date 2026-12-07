@@ -11,13 +11,6 @@
 @import './touch.css';
 @import './tooltips.css';
 
-@font-face {
-  font-family: 'Manrope';
-  src: url('../fonts/Manrope-latin.woff2') format('woff2');
-  font-weight: 200 800;
-  font-display: swap;
-}
-
 :root,
 ::backdrop {
   --bg: #050505;
@@ -33,6 +26,7 @@
 
 :root {
   --font-family: 'Manrope', system-ui, sans-serif;
+  --font-weight-body: 450;
   --page-width: min(41rem, 100%);
 }
 
@@ -52,7 +46,8 @@ body.site-content {
   min-height: 100svh;
   margin: 0;
   color: var(--muted);
-  font: 450 1rem / 1.75 var(--font-family);
+  font: var(--font-weight-body) calc(1rem * var(--text-scale)) / 1.75
+    var(--font-family);
 }
 
 h1,

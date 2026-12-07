@@ -79,13 +79,13 @@
 .policy-column-dropdown {
   position: relative;
   align-self: end;
-  width: 72px;
+  width: calc(72px * var(--text-scale));
 }
 
 #policy-view-trigger,
 #policy-column-trigger {
   width: 100%;
-  height: 24px;
+  min-height: round(24px * var(--text-size), 1px);
   display: grid;
   grid-template-columns: minmax(0, 1fr) 12px;
   gap: 6px;
@@ -97,7 +97,7 @@
   border: 1px solid var(--border);
   background: var(--panel);
   color: var(--text);
-  font-size: var(--font-size-control);
+  font-size: var(--font-size-ui);
   cursor: pointer;
 }
 
@@ -131,7 +131,7 @@
   min-width: 128px;
   border: 1px solid var(--border-strong);
   background: var(--panel);
-  font-size: var(--font-size-control);
+  font-size: var(--font-size-ui);
   padding: 0;
   border-radius: var(--ui-radius);
   overflow: hidden;
@@ -158,7 +158,7 @@
 }
 
 .policy-pane-header {
-  font-size: 0.625rem;
+  font-size: var(--font-size-meta);
 }
 
 .policy-pane-header,
@@ -173,7 +173,6 @@
   grid-template-columns:
     minmax(180px, var(--policy-tree-width)) 8px minmax(460px, 10fr)
     8px minmax(360px, var(--policy-detail-width));
-  gap: 0;
   min-height: 0;
 }
 
@@ -262,7 +261,7 @@
 
 .policy-tree-placeholder {
   color: var(--muted);
-  font-size: var(--font-size-navigation);
+  font-size: var(--font-size-nav);
   text-transform: uppercase;
   letter-spacing: 0.1em;
   padding: 0 10px;
@@ -351,7 +350,7 @@
 
 .policy-tree-count {
   color: var(--muted);
-  font-size: 0.6875rem;
+  font-size: var(--font-size-small);
 }
 
 .policy-table-wrap {
@@ -376,7 +375,7 @@
 }
 
 .policy-table td {
-  font-size: var(--font-size-control);
+  font-size: var(--font-size-ui);
 }
 
 .policy-table th {
@@ -388,7 +387,7 @@
   background: var(--panel-alt);
   color: var(--muted);
   font-weight: inherit;
-  font-size: 0.625rem;
+  font-size: var(--font-size-meta);
   text-transform: uppercase;
   letter-spacing: 0.12em;
   -webkit-user-select: none;
@@ -496,7 +495,7 @@ body.policy-column-resizing * {
   padding: 6px 10px;
   border-top: 1px solid var(--border);
   color: var(--muted);
-  font-size: 0.625rem;
+  font-size: var(--font-size-meta);
 }
 
 .policy-column-menu {
@@ -505,7 +504,7 @@ body.policy-column-resizing * {
   min-width: 150px;
   border: 1px solid var(--border-strong);
   background: var(--panel);
-  font-size: var(--font-size-control);
+  font-size: var(--font-size-ui);
   padding: 0;
   border-radius: var(--ui-radius);
   overflow: hidden;
@@ -563,7 +562,7 @@ body.policy-column-resizing * {
   max-width: min(360px, calc(100vw - 8px));
   border: 1px solid var(--border-strong);
   background: var(--panel);
-  font-size: var(--font-size-control);
+  font-size: var(--font-size-ui);
   border-radius: var(--ui-radius);
   overflow: hidden;
 }
@@ -625,7 +624,7 @@ body.policy-column-resizing * {
 
 .policy-detail-heading h2 {
   margin: 0;
-  font-size: var(--sl-text-sm);
+  font-size: var(--font-size-title);
   line-height: 1.35;
 }
 
@@ -645,7 +644,7 @@ body.policy-column-resizing * {
 .policy-field-label {
   flex: 0 0 auto;
   color: var(--muted);
-  font-size: var(--font-size-control);
+  font-size: var(--font-size-ui);
 }
 
 .policy-field-label::after {
@@ -675,7 +674,7 @@ body.policy-column-resizing * {
 
 .policy-section h3 {
   margin: 0;
-  font-size: 0.6875rem;
+  font-size: var(--font-size-small);
   font-weight: 350;
   color: var(--muted);
   text-transform: uppercase;
@@ -740,7 +739,7 @@ body.policy-column-resizing * {
 
 .policy-value-attrs {
   color: var(--muted);
-  font-size: var(--font-size-control);
+  font-size: var(--font-size-ui);
   overflow-wrap: anywhere;
 }
 
@@ -750,7 +749,7 @@ body.policy-column-resizing * {
   align-items: start;
   gap: 10px;
   color: var(--muted);
-  font-size: var(--font-size-control);
+  font-size: var(--font-size-ui);
   text-align: right;
 }
 
@@ -783,7 +782,7 @@ body.policy-column-resizing * {
 
 .policy-copy-prefix {
   color: var(--muted);
-  font-size: 0.625rem;
+  font-size: var(--font-size-meta);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   white-space: nowrap;
@@ -793,7 +792,7 @@ body.policy-column-resizing * {
 .policy-data-label,
 .policy-data-value {
   min-width: 0;
-  font-size: var(--font-size-control);
+  font-size: var(--font-size-ui);
   overflow-wrap: anywhere;
 }
 
@@ -845,7 +844,7 @@ body.policy-column-resizing * {
   min-height: 0;
   padding: 0 8px;
   color: var(--muted);
-  font-size: 0.625rem;
+  font-size: var(--font-size-meta);
   text-transform: uppercase;
   letter-spacing: 0.12em;
 }

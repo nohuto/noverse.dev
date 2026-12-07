@@ -1,6 +1,6 @@
 ---
 import ProjectCard from './ProjectCard.astro';
-import { projects } from '../../data/projects';
+import { projectsIn } from '../../data/projects';
 
 interface Props {
   section: string;
@@ -20,11 +20,8 @@ const { section, id, text, level: Heading = 'h2' } = Astro.props;
     <Heading id={id}>{text}</Heading>
   </div>
   <div class="project-grid">
-    {projects
-      .filter((project) => (project.section || 'active') === section)
-      .map((project) => (
-        <ProjectCard project={project} level={Heading === 'h3' ? 'h4' : 'h3'} />
-      ))}
+    {projectsIn(section).map((project) => (
+      <ProjectCard project={project} level={Heading === 'h3' ? 'h4' : 'h3'} />
+    ))}
   </div>
-  <slot />
 </section>

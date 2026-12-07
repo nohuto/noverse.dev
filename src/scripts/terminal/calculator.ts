@@ -9,7 +9,6 @@ export const create = () => {
   const layer = document.getElementById('calc-layer') as HTMLDialogElement;
   const dialog = document.getElementById('calc-window')!;
   const handle = document.getElementById('calc-drag')!;
-  const closeButton = document.getElementById('calc-close')!;
   const input = document.getElementById('calc-input') as HTMLInputElement;
   const output = document.getElementById('calc-output')!;
   const resultEl = document.getElementById('calc-result')!;
@@ -176,7 +175,6 @@ export const create = () => {
     layer,
     dialog,
     handle,
-    closeButton,
     hash: 'calc',
     focusTarget: () => input,
   });

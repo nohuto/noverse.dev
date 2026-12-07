@@ -1,0 +1,19 @@
+---
+import type { Project } from '../../data/projects';
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const href = project.href || `https://github.com/${project.repo}`;
+const external = /^https?:\/\//.test(href);
+const onGitHub = href.startsWith('https://github.com/');
+---
+
+<a
+  class="project-link"
+  href={href}
+  target={external ? '_blank' : undefined}
+  aria-label={`Open ${project.title}${onGitHub ? ' on GitHub' : ''}`}
+>
+  {project.title}
+</a>

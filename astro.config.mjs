@@ -65,7 +65,8 @@ export default defineConfig({
         defaultProps: { frame: 'code' },
         styleOverrides: {
           codeFontFamily: 'var(--sl-font-mono)',
-          codeFontSize: '0.8125rem',
+          codeFontSize: 'var(--font-size-code)',
+          codeFontWeight: 'var(--font-weight-code)',
           borderColor: 'var(--sl-rapide-ui-border-color)',
           borderRadius: 'var(--ui-radius)',
           frames: {

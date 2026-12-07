@@ -11,11 +11,13 @@ import {
   themes,
 } from '../../data/themes';
 import palette from '../../styles/palette.css?raw';
+import { appearanceSettings, TEXT_SIZE_KEY } from '../../data/appearance';
 
 interface Props {
   background?: '--bg' | '--bg-alt';
+  fonts?: boolean;
 }
-const { background = '--bg' } = Astro.props;
+const { background = '--bg', fonts = true } = Astro.props;
 const backgroundIn = (selector: string) =>
   palette
     .split('}')
@@ -55,6 +57,9 @@ const themeColors = Object.fromEntries(
     bgOptions: backgrounds,
     defaultBg: DEFAULT_BG,
     themeColors,
+    appearance: fonts
+      ? appearanceSettings
+      : appearanceSettings.filter(({ key }) => key === TEXT_SIZE_KEY),
   }}
 >
   {
@@ -81,5 +86,9 @@ const themeColors = Object.fromEntries(
       ?.setAttribute('content', themeColors[palette]);
     const background = read(bgKey);
     root.dataset.bg = bgOptions.includes(background) ? background : defaultBg;
+    for (const { key, data, values } of appearance) {
+      const value = read(key);
+      if (values.includes(value)) root.dataset[data] = value;
+    }
   }
 </script>

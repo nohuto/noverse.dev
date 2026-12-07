@@ -47,8 +47,8 @@ const previews = await Promise.all([
   frontmatter={{
     title: 'WinConfig',
     description: 'WinConfig product',
+    tableOfContents: false,
   }}
-  headings={[{ depth: 2, slug: 'getting-started', text: 'Getting started' }]}
 >
   <div class="site-content not-content product-main">
     <section id="product">
@@ -239,7 +239,6 @@ const previews = await Promise.all([
               class="link"
               href="https://discord.noverse.dev"
               target="_blank"
-              rel="noopener noreferrer"
               set:text="Discord server"
             />{' '}
             to get the buyer role

@@ -63,3 +63,7 @@ document
 system.addEventListener('change', () => {
   if (root.dataset.themeSetting === THEME_SYSTEM) applyTheme(THEME_SYSTEM);
 });
+window.addEventListener('storage', (event) => {
+  if (!event.key || event.key === THEME_KEY)
+    applyTheme(storageGet(THEME_KEY, THEME_SYSTEM));
+});

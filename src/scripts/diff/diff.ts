@@ -1,4 +1,4 @@
-import './select';
+import '../shell/select';
 import { createDraggableDialog } from '../dialogs/draggable';
 import { storageGet, storageSet } from '../shell/storage';
 import { fetchText } from './source';
@@ -661,8 +661,6 @@ const renderSettings = () => {
   );
 };
 
-const closeSettings = () => settingsModal.close();
-
 kindButtons.forEach((button) => {
   button.addEventListener('click', async () => {
     const kind = toKind(button.dataset.kind);
@@ -723,7 +721,11 @@ viewButtons.forEach((button) => {
 });
 settingsButton.addEventListener('click', () => {
   renderSettings();
-  openSettingsDialog({ initialFocus: settingsClose, recenter: true });
+  openSettingsDialog({
+    initialFocus: settingsClose,
+    recenter: true,
+    from: settingsButton,
+  });
 });
 settingsBody.addEventListener('change', () => {
   activeSource.writeSettings(
@@ -736,15 +738,10 @@ settingsBody.addEventListener('change', () => {
   );
   rerender();
 });
-settingsClose.addEventListener('click', closeSettings);
-byId('diff-settings-done').addEventListener('click', closeSettings);
 byId('diff-settings-reset').addEventListener('click', () => {
   activeSource.resetSettings();
   renderSettings();
   rerender();
-});
-settingsModal.addEventListener('click', (event) => {
-  if (event.target === settingsModal) closeSettings();
 });
 maximizeButton.addEventListener('click', () => setMaximized(!isMaximized));
 document.addEventListener('keydown', (event) => {

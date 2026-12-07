@@ -1,0 +1,19 @@
+---
+import Icon from '../ui/Icon.astro';
+---
+
+<button
+  class="icon-button"
+  type="button"
+  data-appearance-open
+  aria-label="Appearance"
+  aria-haspopup="dialog"
+  aria-controls="appearance-settings-modal"
+  title="Appearance"
+>
+  <Icon name="text-aa" />
+</button>
+
+<script>
+  import '../../scripts/shell/appearance';
+</script>

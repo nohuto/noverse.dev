@@ -84,9 +84,6 @@ function initPolicyExplorer() {
   const settingsCloseButton = root.querySelector<HTMLElement>(
     '#policy-settings-close',
   );
-  const settingsDoneButton = root.querySelector<HTMLElement>(
-    '#policy-settings-done',
-  );
   const settingsResetButton = root.querySelector<HTMLElement>(
     '#policy-settings-reset',
   );
@@ -1311,9 +1308,8 @@ function initPolicyExplorer() {
     openSettingsDialog?.({
       initialFocus: settingsCloseButton || undefined,
       recenter: true,
+      from: settingsButton,
     });
-
-  const closeSettingsModal = () => settingsModal?.close();
 
   const startPaneResize = (splitter: HTMLElement, event: PointerEvent) => {
     if (event.button !== 0) return;
@@ -1511,8 +1507,6 @@ function initPolicyExplorer() {
     }
   });
   settingsButton?.addEventListener('click', openSettingsModal);
-  settingsCloseButton?.addEventListener('click', closeSettingsModal);
-  settingsDoneButton?.addEventListener('click', closeSettingsModal);
   settingsResetButton?.addEventListener('click', () => {
     Object.assign(searchOptions, defaultSearchOptions);
     rowLimit = defaultRowLimit;
@@ -1530,9 +1524,6 @@ function initPolicyExplorer() {
     if (Number.isFinite(parsedDelay)) {
       searchDelayMs = Math.min(2000, Math.max(0, parsedDelay));
     }
-  });
-  settingsModal?.addEventListener('click', (event) => {
-    if (event.target === settingsModal) closeSettingsModal();
   });
   splitters.forEach((splitter) => {
     splitter.addEventListener('pointerdown', (event) =>

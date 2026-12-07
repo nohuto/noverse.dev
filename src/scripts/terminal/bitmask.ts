@@ -4,7 +4,6 @@ export const create = () => {
   const layer = document.getElementById('bitmask-layer') as HTMLDialogElement;
   const dialog = document.getElementById('bitmask-window')!;
   const handle = document.getElementById('bitmask-drag')!;
-  const closeButton = document.getElementById('bitmask-close')!;
   const field = document.getElementById('bitmask-field')!;
   const decInput = document.getElementById('bitmask-dec') as HTMLInputElement;
   const hexInput = document.getElementById('bitmask-hex') as HTMLInputElement;
@@ -140,7 +139,6 @@ export const create = () => {
     layer,
     dialog,
     handle,
-    closeButton,
     hash: 'bitmask',
     focusTarget: () => bitControls[0]?.button,
   });

@@ -1,15 +1,81 @@
 @font-face {
-  font-family: 'Mono';
+  font-family: 'Cascadia';
   src: url('../fonts/Mono-2407.24.woff2') format('woff2');
   font-weight: 200 700;
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Segoe UI Balanced';
+  src: local('Segoe UI Variable Text');
+  font-weight: 300 700;
+  ascent-override: 101.5%;
+  descent-override: 31.5%;
+}
+
+@font-face {
+  font-family: 'Manrope';
+  src: url('../fonts/Manrope-latin.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
 :root {
-  --font-family: 'Mono', monospace;
-  --font-family-mono: var(--font-family);
-  --font-size-body: 0.78125rem;
-  --font-size-navigation: 0.78125rem;
-  --font-size-control: 0.75rem;
-  --font-size-window-title: 0.625rem;
+  --font-cascadia: 'Cascadia', monospace;
+  --x-height-segoe: 0.5;
+  --x-height-manrope: 0.54;
+  --scale-segoe: calc(14 / 13);
+  --scale-manrope: calc(
+    var(--scale-segoe) * var(--x-height-segoe) / var(--x-height-manrope)
+  );
+  --text-size: 1;
+  --font-family: var(--font-cascadia);
+  --font-weight-body: 280;
+  --font-scale: 1;
+  --font-family-mono: var(--font-cascadia);
+  --font-weight-code: 300;
+  --code-scale: 1;
+  --text-scale: calc(var(--text-size) * var(--font-scale));
+  --code-text-scale: calc(var(--text-size) * var(--code-scale));
+  --font-size-meta: calc(0.625rem * var(--text-scale));
+  --font-size-small: calc(0.6875rem * var(--text-scale));
+  --font-size-ui: calc(0.75rem * var(--text-scale));
+  --font-size-nav: calc(0.78125rem * var(--text-scale));
+  --font-size-prose: calc(0.8125rem * var(--text-scale));
+  --font-size-title: calc(0.9375rem * var(--text-scale));
+  --font-size-code: calc(0.8125rem * var(--code-text-scale));
+  --font-size-shortcut: calc(0.6875rem * var(--code-scale));
+}
+
+:root[data-typeface='segoe'] {
+  --font-family:
+    'Segoe UI Balanced', 'Segoe UI Variable Text', 'Segoe UI', system-ui,
+    -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+  --font-weight-body: 400;
+  --font-scale: var(--scale-segoe);
+}
+
+:root[data-typeface='manrope'] {
+  --font-family: 'Manrope', system-ui, sans-serif;
+  --font-weight-body: 450;
+  --font-scale: var(--scale-manrope);
+}
+
+:root[data-code-font='consolas'] {
+  --font-family-mono:
+    Consolas, 'SFMono-Regular', Menlo, 'Liberation Mono', Courier, monospace;
+  --font-weight-code: 400;
+  --code-scale: calc(14 / 13);
+}
+
+:root[data-text-size='110'] {
+  --text-size: 1.1;
+}
+
+:root[data-text-size='125'] {
+  --text-size: 1.25;
+}
+
+:root[data-text-size='150'] {
+  --text-size: 1.5;
 }

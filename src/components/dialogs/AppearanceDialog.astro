@@ -1,0 +1,71 @@
+---
+import SettingsDialog from './SettingsDialog.astro';
+import { codeFonts, typefaces, textSizes } from '../../data/appearance';
+import { themes } from '../../data/themes';
+---
+
+<SettingsDialog
+  prefix="appearance"
+  title="Appearance"
+  class="appearance-dialog"
+>
+  <div class="appearance-body">
+    <div class="appearance-field">
+      <label for="appearance-typeface">Text font</label>
+      <select class="select-enhanced" id="appearance-typeface" autofocus>
+        {typefaces.map(([value, label]) => (
+          <option value={value}>{label}</option>
+        ))}
+      </select>
+    </div>
+    <div class="appearance-field">
+      <label for="appearance-code-font">Code font</label>
+      <select class="select-enhanced" id="appearance-code-font">
+        {codeFonts.map(([value, label]) => (
+          <option value={value}>{label}</option>
+        ))}
+      </select>
+    </div>
+    <div class="appearance-field">
+      <label for="appearance-text-size">Text size</label>
+      <select class="select-enhanced" id="appearance-text-size">
+        {textSizes.map((size) => (
+          <option value={size}>
+            {size}%{size === 100 ? ' (default)' : ''}
+          </option>
+        ))}
+      </select>
+    </div>
+    <div class="appearance-field">
+      <label for="appearance-theme">Theme</label>
+      <select class="select-enhanced" id="appearance-theme">
+        {themes.map(([value, label]) => (
+          <option value={value}>{label}</option>
+        ))}
+      </select>
+    </div>
+  </div>
+</SettingsDialog>
+
+<style>
+  :global(.settings-dialog.appearance-dialog) {
+    width: min(390px, calc(100vw - 24px));
+  }
+  .appearance-body {
+    display: grid;
+    gap: 12px;
+    padding: 16px 14px;
+  }
+  .appearance-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    align-items: center;
+    gap: 12px;
+  }
+  @media (max-width: 420px) {
+    .appearance-field {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px;
+    }
+  }
+</style>

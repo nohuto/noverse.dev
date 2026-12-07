@@ -20,19 +20,19 @@
     "@astrojs/check": "^0.9.12",
     "@eslint/js": "^10.0.1",
     "@phosphor-icons/core": "^2.1.1",
-    "astro": "^7.4.5",
+    "astro": "^7.4.14",
     "eslint": "^10.16.0",
     "eslint-plugin-astro": "^3.2.3",
     "globals": "^17.15.0",
-    "prettier": "^3.9.10",
+    "prettier": "^3.10.2",
     "prettier-plugin-astro": "^1.1.2",
-    "sharp": "0.35.5",
+    "sharp": "0.35.6",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0"
   },
   "dependencies": {
-    "@astrojs/sitemap": "3.7.4",
-    "@astrojs/starlight": "0.42.8",
-    "starlight-links-validator": "0.27.0"
+    "@astrojs/sitemap": "3.7.7",
+    "@astrojs/starlight": "0.43.2",
+    "starlight-links-validator": "0.27.1"
   }
 }

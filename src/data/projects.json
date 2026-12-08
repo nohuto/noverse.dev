@@ -17,7 +17,7 @@
   {"repo": "nohuto/admx-parser", "title": "ADMX Parser", "image": "/main/images/projects/admx-parser", "section": "resources", "description": "Parses PolicyDefinitions folder to JSON/YAML format"},
   {"repo": "nohuto/pseudocode", "title": "Decompiled Pseudocode", "image": "/main/images/projects/pseudocode-diff-KeInitializeClock", "section": "resources", "description": "Decompiled pseudocode of Windows binaries across builds, with PDB symbols"},
   {"repo": "nohuto/type-layouts", "title": "Type Layouts", "image": "/main/images/projects/type-layouts", "section": "resources", "description": "Type layouts from some modules of different builds"},
-  {"repo": "nohuto/globals", "title": "Globals", "image": "/main/images/projects/globals", "section": "resources", "description": "Extracted globals (including symbol name, RVA, PE section, type, storage size, init value)"},
+  {"repo": "nohuto/globals", "title": "Globals", "image": "/main/images/projects/globals", "section": "resources", "description": "Extracted globals"},
   {"repo": "nohuto/aes-cbc", "title": "AES CBC Encryption", "video": "aes-cbc", "section": "powershell", "description": "PowerShell encryption using AES CBC - 256 bit encryption key"},
   {"repo": "nohuto/minifier", "title": "PowerShell Minifier", "video": "minifier", "section": "powershell", "description": "Removes unnecessary content (extra spaces...), formatting, replaces cmdlets/parameters/operators with their alias to create a \"minified\" version of the script"},
   {"repo": "nohuto/void", "title": "Void Obfuscation", "video": "void", "section": "powershell", "description": "PowerShell obfuscation using binary & whitespaces, resulting in a empty looking file"},

@@ -12,6 +12,10 @@ import {
 } from '../../data/themes';
 import palette from '../../styles/palette.css?raw';
 import { appearanceSettings, TEXT_SIZE_KEY } from '../../data/appearance';
+import textUrl from '../../fonts/Text-Light.woff2?url';
+import textBoldUrl from '../../fonts/Text-SemiBold.woff2?url';
+import manropeUrl from '../../fonts/Manrope-latin.woff2?url';
+import cascadiaUrl from '../../fonts/Mono-2407.24.woff2?url';
 
 interface Props {
   background?: '--bg' | '--bg-alt';
@@ -60,6 +64,13 @@ const themeColors = Object.fromEntries(
     appearance: fonts
       ? appearanceSettings
       : appearanceSettings.filter(({ key }) => key === TEXT_SIZE_KEY),
+    fontFiles: fonts
+      ? {
+          juliamono: [textUrl, textBoldUrl],
+          manrope: [manropeUrl],
+          cascadia: [cascadiaUrl],
+        }
+      : {},
   }}
 >
   {
@@ -86,9 +97,23 @@ const themeColors = Object.fromEntries(
       ?.setAttribute('content', themeColors[palette]);
     const background = read(bgKey);
     root.dataset.bg = bgOptions.includes(background) ? background : defaultBg;
+    const preload = new Set();
     for (const { key, data, values } of appearance) {
       const value = read(key);
       if (values.includes(value)) root.dataset[data] = value;
+      for (const href of fontFiles[root.dataset[data] || values[0]] || [])
+        preload.add(href);
+    }
+    for (const href of preload) {
+      document.head.append(
+        Object.assign(document.createElement('link'), {
+          rel: 'preload',
+          as: 'font',
+          type: 'font/woff2',
+          crossOrigin: '',
+          href,
+        }),
+      );
     }
   }
 </script>

@@ -22,7 +22,7 @@ const aliasNames = Object.keys(aliases).sort((a, b) => a.localeCompare(b));
 
 const expandAlias = (input: string) => {
   const parts = input.trim().split(/\s+/);
-  const key = parts[0];
+  const key = parts[0] ?? '';
   const expansion = Object.hasOwn(aliases, key) ? aliases[key] : undefined;
   if (!expansion) return input;
   const rest = parts.slice(1).join(' ');
@@ -46,8 +46,8 @@ export const completeCommand = (
   if (!raw) return '';
   const hasTrailingSpace = /\s$/.test(raw);
   const parts = raw.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return '';
-  const head = parts[0];
+  const [head] = parts;
+  if (!head) return '';
   if (head === 'cd') {
     const cdMatch = raw.match(/^cd\s+(.+)$/);
     if (!cdMatch) return '';

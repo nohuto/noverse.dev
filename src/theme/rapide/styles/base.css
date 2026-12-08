@@ -51,8 +51,8 @@
     gap: 4px;
   }
   :is(.mobile-section-links, .search-wrapper) .icon-button {
-    width: 28px;
-    height: 28px;
+    width: var(--sl-menu-button-size);
+    height: var(--sl-menu-button-size);
   }
   .header .title-wrapper {
     display: none;
@@ -308,7 +308,7 @@
     font-size: var(--font-size-nav);
     height: var(--header-control-height);
     line-height: var(--header-control-height);
-    padding: 0 88px 0 29px;
+    padding: 0 calc(98px * var(--text-size)) 0 29px;
     box-shadow: none;
   }
 
@@ -602,15 +602,5 @@
   }
   .sidebar-sections details[open] > summary > .sidebar-section-caret {
     transform: rotate(90deg);
-  }
-  [dir='rtl'] .sidebar-section-caret {
-    transform: rotate(180deg);
-  }
-  [dir='rtl']
-    .sidebar-sections
-    details[open]
-    > summary
-    > .sidebar-section-caret {
-    transform: rotate(270deg);
   }
 }

@@ -21,9 +21,9 @@
     --sl-text-lg: var(--font-size-title);
     --sl-text-code: var(--font-size-code);
     --sl-text-code-sm: var(--font-size-code);
-    --sl-text-h1: calc(1.5625rem * var(--text-scale));
-    --sl-text-h2: calc(1.25rem * var(--text-scale));
-    --sl-text-h3: calc(1.125rem * var(--text-scale));
+    --sl-text-h1: var(--font-size-h1);
+    --sl-text-h2: var(--font-size-h2);
+    --sl-text-h3: var(--font-size-h3);
     --sl-text-h4: var(--font-size-title);
     --sl-text-h6: var(--font-size-title);
     --icon-size: 18px;

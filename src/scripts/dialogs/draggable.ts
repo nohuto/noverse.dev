@@ -182,7 +182,7 @@ export function createDraggableDialog({
     recenter = false,
     from = document.activeElement,
   }: {
-    initialFocus?: HTMLElement;
+    initialFocus?: HTMLElement | undefined;
     recenter?: boolean;
     from?: Element | null;
   } = {}) => {

@@ -46,7 +46,7 @@ const { pagination } = Astro.locals.starlightRoute;
             isTypingTarget(event.composedPath()[0] ?? event.target)
           )
             return;
-          if (document.querySelector('dialog[open]')) return;
+          if (document.querySelector('dialog[open], .select-ui.open')) return;
 
           const primaryKey = isApple ? event.metaKey : event.ctrlKey;
           const otherPrimaryKey = isApple ? event.ctrlKey : event.metaKey;

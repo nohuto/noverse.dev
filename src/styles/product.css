@@ -1,6 +1,5 @@
 .product-main {
   width: 100%;
-  font-size: var(--font-size-prose);
 }
 
 .product-overview {
@@ -163,6 +162,10 @@
 .product-slides:focus-visible {
   border-color: var(--accent);
   outline: none;
+}
+
+.product-slide:focus-visible {
+  outline-offset: -2px;
 }
 
 .product-slides::-webkit-scrollbar {

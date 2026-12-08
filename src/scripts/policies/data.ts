@@ -6,19 +6,17 @@ const POLICY_CATEGORY_DATA_URL =
   'https://raw.githubusercontent.com/nohuto/admx-parser/main/assets/policyCategories.json';
 
 export const loadPolicyPayload = async (): Promise<PolicyPayload> => {
-  const [policyResponse, categoryResponse] = await Promise.all([
-    fetch(POLICY_DATA_URL, { cache: 'force-cache' }),
-    fetch(POLICY_CATEGORY_DATA_URL, { cache: 'force-cache' }).catch(() => null),
+  const [policyResponse, categoryJson] = await Promise.all([
+    fetch(POLICY_DATA_URL),
+    fetch(POLICY_CATEGORY_DATA_URL)
+      .then((response) => (response.ok ? response.json() : null))
+      .catch(() => null),
   ]);
   if (!policyResponse.ok)
     throw new Error(`Policy data request failed (${policyResponse.status})`);
-  const [data, categoryJson] = await Promise.all([
-    policyResponse.json(),
-    categoryResponse?.ok ? categoryResponse.json() : null,
-  ]);
   return {
-    data,
+    data: await policyResponse.json(),
     categories: categoryJson?.categories ?? {},
-    categoryWarning: categoryResponse?.ok ? '' : 'Category details unavailable',
+    categoryWarning: categoryJson ? '' : 'Category details unavailable',
   };
 };

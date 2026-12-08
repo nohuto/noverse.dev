@@ -21,7 +21,7 @@ const presetSections =
 
 const galleryWidths = [480, 640, 720, 960];
 const gallerySizes =
-  '(max-width: 749px) calc(100vw - 46px), (max-width: 1024px) calc(100vw - 342px), (max-width: 1155px) calc(55vw - 196px), (max-width: 1299px) calc(100vw - 598px), (max-width: 1839px) calc(47vw - 233px), 629px';
+  '(max-width: 744px) calc(100vw - 46px), (max-width: 799px) calc(56.6vw - 45px), (max-width: 803px) calc(100vw - 102px), (max-width: 984px) calc(100vw - 286px), (max-width: 1248px) 698px, min(56.6vw - 56px, 805px)';
 const preview = async (name: string, label: string, linkOriginal = true) => {
   const path = `/main/images/${name}.png`;
   const [image, avif] = await Promise.all([

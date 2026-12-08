@@ -1,8 +1,11 @@
 import { storageGet, storageSet } from '../shell/storage';
 import type { DiffFile, DiffSource, Settings, SourceConfig } from './types';
 
-export const fetchText = async (url: string, signal?: AbortSignal) => {
-  const response = await fetch(url, { cache: 'force-cache', signal });
+export const fetchText = async (
+  url: string,
+  signal: AbortSignal | null = null,
+) => {
+  const response = await fetch(url, { signal });
   if (!response.ok)
     throw new Error(`Couldn’t load ${url} (${response.status})`);
   return response.text();
@@ -84,7 +87,7 @@ export function createSource({
     );
   };
   const readSettings = () =>
-    (current ??= parseSettings(storageGet(settingsKey, '{}')));
+    (current ??= parseSettings(storageGet(settingsKey) ?? '{}'));
 
   const prepareText = (text: string, file: DiffFile, values: Settings) =>
     prepare(text.replace(/\r\n?/g, '\n'), file, values);

@@ -32,7 +32,7 @@ input[type='checkbox']::after {
     starlight-toc,
     #starlight__mobile-toc,
     #starlight__search,
-    .select-list,
+    .select-ui,
     [role='tree']
   )
   :is(a, button, summary) {
@@ -45,6 +45,10 @@ svg.icon {
 
 summary :is(svg.icon, .caret) {
   transition: transform var(--motion-slide);
+}
+
+#starlight__mobile-toc summary .caret {
+  transition: none;
 }
 
 details::details-content {
@@ -63,6 +67,10 @@ details[open]::details-content {
 
 details > :not(summary) {
   min-height: 0;
+}
+
+#starlight__mobile-toc::details-content {
+  transition: none;
 }
 
 :is(.work-preview, .project-preview) {
@@ -84,8 +92,7 @@ details > :not(summary) {
 }
 
 dialog[open]:not(.modal),
-:popover-open:not(.shortcut-tip),
-.select-ui.open .select-menu,
+:popover-open:not(.shortcut-tip, .select-menu),
 .modal[open] > * {
   transition:
     opacity var(--motion),
@@ -94,8 +101,7 @@ dialog[open]:not(.modal),
 
 @starting-style {
   dialog[open]:not(.modal),
-  :popover-open:not(.shortcut-tip),
-  .select-ui.open .select-menu,
+  :popover-open:not(.shortcut-tip, .select-menu),
   .modal[open] > * {
     opacity: 0;
     translate: 0 -4px;

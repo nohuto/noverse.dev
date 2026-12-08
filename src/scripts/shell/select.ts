@@ -1,4 +1,4 @@
-import { wildcardPattern } from './wildcard';
+import { wildcardMatch } from './wildcard';
 import '../../styles/select.css';
 
 const DEFAULT_LIMIT = 300;
@@ -26,17 +26,11 @@ const buildMatcher = (filterText: string) => {
     .trim()
     .split(/\s+/)
     .filter(Boolean)
-    .map((term) =>
-      /[*?]/.test(term)
-        ? new RegExp(wildcardPattern(term), 'i')
-        : term.toLowerCase(),
-    );
+    .map((term) => ({ term: term.toLowerCase(), wildcard: /[*?]/.test(term) }));
   if (!checks.length) return null;
   return (item: Item) =>
-    checks.every((check) =>
-      typeof check === 'string'
-        ? item.lower.includes(check)
-        : check.test(item.text),
+    checks.every(({ term, wildcard }) =>
+      wildcard ? wildcardMatch(term, item.lower) : item.lower.includes(term),
     );
 };
 
@@ -122,6 +116,8 @@ document
 
     let optionsDirty = true;
     let items: Item[] = [];
+    let typed = '';
+    let typedAt = 0;
     const toItem = (value: string, text = value, disabled = false) => ({
       value,
       text,
@@ -256,6 +252,7 @@ document
       const opening = !wrapper.classList.contains('open');
       closeSelectUIs();
       if (!opening) return;
+      typed = '';
       openSelectUI = wrapper;
       wrapper.classList.add('open');
       trigger.setAttribute('aria-expanded', 'true');
@@ -320,6 +317,8 @@ document
       );
       const index = current ? options.indexOf(current) : -1;
       let nextIndex = -1;
+      if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key))
+        typed = '';
       if (event.key === 'ArrowDown')
         nextIndex = index < 0 ? 0 : (index + 1) % options.length;
       else if (event.key === 'ArrowUp')
@@ -331,6 +330,29 @@ document
       else if (event.key === 'End') nextIndex = options.length - 1;
       else if (event.key === 'Tab')
         return closeSelectUIs({ restoreFocus: true });
+      else if (
+        event.key.length === 1 &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey
+      ) {
+        const fresh = !typed || event.timeStamp - typedAt > 500;
+        if (event.key === ' ' && fresh) return;
+        const key = event.key.toLowerCase();
+        typed = fresh ? key : typed + key;
+        typedAt = event.timeStamp;
+        event.preventDefault();
+        const repeat = [...typed].every((char) => char === key);
+        const term = repeat ? key : typed;
+        const start = repeat ? index + 1 : Math.max(index, 0);
+        for (let i = 0; i < options.length; i++) {
+          const at = (start + i) % options.length;
+          if (options[at]?.textContent?.trim().toLowerCase().startsWith(term)) {
+            nextIndex = at;
+            break;
+          }
+        }
+      }
       if (nextIndex < 0 || !options.length) return;
       event.preventDefault();
       showOption(options[nextIndex]);

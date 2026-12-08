@@ -12,11 +12,20 @@ function flattenToc(items: TocItem[]): TocItem[] {
   return items.flatMap((item) => [item, ...flattenToc(item.children)]);
 }
 
+const breakWords = (text: string) =>
+  text
+    .split(/(\s+)/)
+    .map((word) =>
+      (word.length >= 12 ? word.replace(/(?<=[a-z])(?=[A-Z])/g, '\0') : word)
+        .replace(/\/(?=\S)/g, '/\0')
+        .split('\0'),
+    );
+
 const items = toc ? flattenToc(toc.items as TocItem[]) : [];
 const entries = items.map((heading, index) => {
   const indent = heading.depth - toc!.minHeadingLevel;
   const previousIndent =
-    index > 0 ? items[index - 1].depth - toc!.minHeadingLevel : indent;
+    (items[index - 1]?.depth ?? heading.depth) - toc!.minHeadingLevel;
   const delta = indent - previousIndent;
 
   return {
@@ -79,7 +88,15 @@ const entries = items.map((heading, index) => {
               href={`#${heading.slug}`}
               data-toc-indent={indent}
             >
-              {heading.text}
+              {breakWords(heading.text).map((parts) =>
+                parts.length > 1 ? (
+                  <span class="toc-word">
+                    {parts.map((part, i) => (i ? [<wbr />, part] : part))}
+                  </span>
+                ) : (
+                  parts[0]
+                ),
+              )}
             </a>
           </li>
         ))}
@@ -315,6 +332,10 @@ const entries = items.map((heading, index) => {
     line-height: 1.25;
     overflow-wrap: anywhere;
     text-decoration: none;
+  }
+
+  .toc-word {
+    display: inline-block;
   }
 
   .toc-link:hover {

@@ -116,7 +116,7 @@ const readNumber = (source: string, start: number) => {
 const tokenize = (source: string) => {
   const rawTokens: Token[] = [];
   for (let index = 0; index < source.length;) {
-    const char = source[index];
+    const char = source.charAt(index);
     if (/\d|\./.test(char)) {
       const number = readNumber(source, index);
       rawTokens.push({ type: 'number', value: number.value });
@@ -230,7 +230,7 @@ export const evaluateExpression = (source: string, lastAnswer: number) => {
       return -parseExpression(3);
     }
     let value = parsePrimary();
-    while (peek()?.type === 'op' && peek().value === '!') {
+    while (peek()?.type === 'op' && peek()?.value === '!') {
       consume();
       value = factorial(value);
     }
@@ -262,12 +262,17 @@ export const evaluateExpression = (source: string, lastAnswer: number) => {
     if (token.type === 'number') return token.value;
     if (token.type === 'name') {
       if (token.value === 'ans') return lastAnswer;
-      if (constants[token.value] !== undefined) return constants[token.value];
+      const constant = constants[token.value];
+      if (constant !== undefined) return constant;
       const fn = functions[token.value];
       if (!fn) throw new Error(`unknown function: ${token.value}`);
       if (consume()?.value !== '(')
         throw new Error(`missing arguments for ${token.value}`);
-      return fn(...readArguments());
+      const args = readArguments();
+      const variadic = fn === Math.max || fn === Math.min;
+      if (variadic ? !args.length : args.length !== fn.length)
+        throw new Error(`wrong number of arguments for ${token.value}`);
+      return fn(...args);
     }
     if (token.value === '(') {
       const value = parseExpression();
@@ -280,7 +285,7 @@ export const evaluateExpression = (source: string, lastAnswer: number) => {
 
   const result = parseExpression();
   if (position < tokens.length)
-    throw new Error(`unexpected token: ${tokens[position].value}`);
+    throw new Error(`unexpected token: ${tokens[position]?.value}`);
   if (!Number.isFinite(result)) throw new Error('result is not finite');
   return result;
 };

@@ -8,6 +8,9 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: update-site
+
 jobs:
   update-and-build:
     runs-on: ubuntu-latest

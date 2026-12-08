@@ -248,7 +248,7 @@ function initPolicyExplorer() {
     });
   };
 
-  const columns: PolicyColumn[] = [
+  const columns: [PolicyColumn, ...PolicyColumn[]] = [
     {
       id: 'setting',
       label: 'Name',
@@ -266,7 +266,7 @@ function initPolicyExplorer() {
     {
       id: 'scope',
       label: 'Scope',
-      width: 90,
+      width: 120,
       minWidth: 58,
       filterable: true,
       value: (policy) => policy.scope || '',
@@ -793,8 +793,7 @@ function initPolicyExplorer() {
       const fragment = document.createDocumentFragment();
       let focusRow: HTMLElement | null = null;
 
-      for (let index = start; index < end; index += 1) {
-        const policy = visible[index];
+      for (const policy of visible.slice(start, end)) {
         const row = document.createElement('tr');
         row.className = policy.id === selectedId ? 'is-active' : '';
         row.tabIndex = policy.id === tableFocusId ? 0 : -1;
@@ -1220,10 +1219,11 @@ function initPolicyExplorer() {
   const normalizePolicies = async (data: RawPolicy[]) => {
     const normalized: Policy[] = [];
     for (let start = 0; start < data.length; start += 250) {
-      const end = Math.min(start + 250, data.length);
-      for (let index = start; index < end; index += 1) {
-        normalized.push(normalizePolicy(data[index], index));
-      }
+      data
+        .slice(start, start + 250)
+        .forEach((raw, offset) =>
+          normalized.push(normalizePolicy(raw, start + offset)),
+        );
       await yieldToMain();
     }
     return normalized.sort((left, right) =>
@@ -1341,12 +1341,11 @@ function initPolicyExplorer() {
     const index = items.indexOf(current);
     if (index < 0) return;
 
-    let target: HTMLElement | null = null;
+    let target: HTMLElement | undefined;
     if (event.key === 'ArrowDown') target = items[index + 1] || items[0];
-    else if (event.key === 'ArrowUp')
-      target = items[index - 1] || items[items.length - 1];
+    else if (event.key === 'ArrowUp') target = items[index - 1] || items.at(-1);
     else if (event.key === 'Home') target = items[0];
-    else if (event.key === 'End') target = items[items.length - 1];
+    else if (event.key === 'End') target = items.at(-1);
     else if (event.key === 'ArrowRight') {
       if (current.getAttribute('aria-expanded') === 'false') {
         event.preventDefault();
@@ -1365,12 +1364,9 @@ function initPolicyExplorer() {
         return;
       }
       const currentDepth = Number(current.dataset.depth);
-      for (let itemIndex = index - 1; itemIndex >= 0; itemIndex -= 1) {
-        if (Number(items[itemIndex].dataset.depth) < currentDepth) {
-          target = items[itemIndex];
-          break;
-        }
-      }
+      target = items
+        .slice(0, index)
+        .findLast((item) => Number(item.dataset.depth) < currentDepth);
     }
 
     if (!(target instanceof HTMLElement)) return;
@@ -1407,12 +1403,11 @@ function initPolicyExplorer() {
       tableBody.querySelectorAll<HTMLElement>('tr[data-id]'),
     );
     const index = rows.indexOf(row);
-    let target: HTMLElement | null = null;
+    let target: HTMLElement | undefined;
     if (event.key === 'ArrowDown') target = rows[index + 1] || rows[0];
-    else if (event.key === 'ArrowUp')
-      target = rows[index - 1] || rows[rows.length - 1];
+    else if (event.key === 'ArrowUp') target = rows[index - 1] || rows.at(-1);
     else if (event.key === 'Home') target = rows[0];
-    else if (event.key === 'End') target = rows[rows.length - 1];
+    else if (event.key === 'End') target = rows.at(-1);
 
     if (target instanceof HTMLElement) {
       event.preventDefault();
@@ -1556,7 +1551,7 @@ function initPolicyExplorer() {
           ? 0
           : choices.length - 1
         : Math.min(choices.length - 1, Math.max(0, index + step));
-    choices[next].focus();
+    choices[next]?.focus();
   });
   window.addEventListener('resize', positionFilterMenu);
   window.addEventListener('scroll', positionFilterMenu, {

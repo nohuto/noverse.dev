@@ -9,14 +9,14 @@ interface Props {
   level?: 'h3' | 'h4';
   priority?: boolean;
 }
-const { project, level: Heading = 'h3', priority } = Astro.props;
+const { project, level: Heading = 'h3', priority = false } = Astro.props;
 ---
 
 <article class="project-card project-feature" data-repo={project.repo}>
   <ProjectMedia
     project={project}
     priority={priority}
-    sizes="(max-width: 560px) calc(100vw - 44px), (max-width: 1200px) 320px, min(34vw, 660px)"
+    sizes="(max-width: 544px) calc(100vw - 44px), (max-width: 799px) calc(50vw - 34px), (max-width: 906px) 500px, min(55vw, 838px)"
   />
   <div class="feature-caption">
     <Heading class="project-title">

@@ -1,16 +1,8 @@
-import { wildcardPattern } from '../shell/wildcard';
+import { wildcardMatch } from '../shell/wildcard';
 import { preparePolicySearchFields } from './model';
 import type { Policy, SearchOptions } from './types';
 
 export const createPolicyMatcher = (searchOptions: SearchOptions) => {
-  const wildcardToRegExp = (term: string) => {
-    const pattern = wildcardPattern(term);
-    return new RegExp(
-      searchOptions.whole ? `^${pattern}$` : pattern,
-      searchOptions.caseSensitive ? '' : 'i',
-    );
-  };
-
   const getSearchFields = (policy: Policy, { lowercase = false } = {}) => {
     if (searchOptions.registry || searchOptions.details)
       preparePolicySearchFields(policy);
@@ -22,24 +14,22 @@ export const createPolicyMatcher = (searchOptions: SearchOptions) => {
     return fields;
   };
 
-  const compileSearchTerm = (
-    term: string,
-  ):
-    | { regex: RegExp; value?: undefined }
-    | { regex?: undefined; value: string } => {
-    if (searchOptions.wildcards) return { regex: wildcardToRegExp(term) };
-    return { value: searchOptions.caseSensitive ? term : term.toLowerCase() };
-  };
+  const compileSearchTerm = (term: string) => ({
+    value: searchOptions.caseSensitive ? term : term.toLowerCase(),
+  });
 
   const termMatchesPolicy = (
     policy: Policy,
     matcher: ReturnType<typeof compileSearchTerm>,
   ) => {
     const fields = getSearchFields(policy, {
-      lowercase: !searchOptions.caseSensitive && !matcher.regex,
+      lowercase: !searchOptions.caseSensitive,
     });
     if (!fields.length) return false;
-    if (matcher.regex) return fields.some((field) => matcher.regex.test(field));
+    if (searchOptions.wildcards)
+      return fields.some((field) =>
+        wildcardMatch(matcher.value, field, searchOptions.whole),
+      );
     return searchOptions.whole
       ? fields.some((field) => field === matcher.value)
       : fields.some((field) => field.includes(matcher.value));

@@ -13,7 +13,7 @@ const resizer = document.querySelector<HTMLElement>('.sidebar-resizer');
 const toggles = document.querySelectorAll<HTMLButtonElement>(
   '[data-sidebar-toggle]',
 );
-let width = Number(storageGet('sidebar-width', ''));
+let width = Number(storageGet('sidebar-width'));
 let collapsed = root.hasAttribute('data-sidebar-collapsed');
 
 const updateSidebar = () => {

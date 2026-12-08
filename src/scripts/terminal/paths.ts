@@ -43,16 +43,16 @@ export const resolvePath = (input: string, currentPath: string) => {
   raw = raw.replace(/^\/+/, '');
 
   const segments = raw.split('/').filter(Boolean);
-  if (!segments.length) return rootPath;
-  if (segments[0] === 'terminal') return rootPath;
+  const [first] = segments;
+  if (!first || first === 'terminal') return rootPath;
 
-  if (segments[0] === 'docs') {
+  if (first === 'docs') {
     const docsTail = trimSlashes(segments.slice(1).join('/'));
     return docsTail ? `${DOCS_ROOT_PATH}/${docsTail}` : DOCS_ROOT_PATH;
   }
 
-  if (segments.length === 1 && rootDirectories.includes(segments[0])) {
-    return `${rootPath}/${segments[0]}`;
+  if (segments.length === 1 && rootDirectories.includes(first)) {
+    return `${rootPath}/${first}`;
   }
   return null;
 };

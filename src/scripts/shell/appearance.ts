@@ -31,14 +31,16 @@ function apply(data: string, values: readonly string[], value: string) {
   else delete root.dataset[data];
 }
 
-function applyStored() {
-  for (const { key, data, values } of settings)
-    apply(data, values, storageGet(key, ''));
-}
-
 function show(select: HTMLSelectElement, value: string) {
   select.value = value;
   select.dispatchEvent(new Event('value-updated'));
+}
+
+function applyStored() {
+  for (const { key, data, values, select } of settings) {
+    apply(data, values, storageGet(key) ?? '');
+    show(select, root.dataset[data] || initialValue(select));
+  }
 }
 
 const showTheme = () => show(theme, root.dataset.themeSetting || THEME_SYSTEM);

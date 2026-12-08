@@ -19,7 +19,6 @@ function toastElement(): HTMLElement {
   const toast = document.createElement('div');
   toast.className = 'toast soft-backdrop';
   toast.setAttribute('role', 'status');
-  toast.setAttribute('aria-atomic', 'true');
   document.body.append(toast);
   return toast;
 }

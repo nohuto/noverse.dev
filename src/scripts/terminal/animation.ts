@@ -155,10 +155,10 @@ export function startTerminalAnimation(
     const t = 100 + ticks * 0.001;
 
     for (let y = 0; y < rowCount; y += 1) {
-      const yTerm = yTerms[y];
+      const yTerm = yTerms[y] ?? 0;
       const drawY = y * cellHeight;
       for (let x = 0; x < colCount; x += 1) {
-        const v = (xTerms[x] + yTerm + t) * 16;
+        const v = ((xTerms[x] ?? 0) + yTerm + t) * 16;
         const charVal = Math.floor(v % charRangeMax);
         const glyphIndex = (charVal + charRangeMax) % charRangeMax;
         const colorIndex = glyphIndex % palette.length;

@@ -113,7 +113,11 @@ const dataAttributes: DOMStringMap = {
       });
 
       window.addEventListener('keydown', (e) => {
-        if (document.querySelector('dialog[open]') && !dialog.open) return;
+        if (
+          document.querySelector('dialog[open], .select-ui.open') &&
+          !dialog.open
+        )
+          return;
         if (
           (e.metaKey || e.ctrlKey) &&
           !e.shiftKey &&
@@ -223,7 +227,7 @@ const dataAttributes: DOMStringMap = {
       white-space: pre-line;
     }
     dialog {
-      --pagefind-ui-scale: calc(0.8 * var(--text-scale));
+      --pagefind-ui-scale: calc(14 / 16 * var(--text-scale));
       --sl-search-max-height: 100dvh;
       padding: 0;
       margin: 0;
@@ -460,10 +464,6 @@ const dataAttributes: DOMStringMap = {
       content: '';
       position: absolute;
       inset: 0;
-    }
-
-    [dir='rtl'] .pagefind-ui__result-title::before {
-      transform: matrix(-1, 0, 0, 1, 0, 0);
     }
 
     #starlight__search .pagefind-ui__result-excerpt {

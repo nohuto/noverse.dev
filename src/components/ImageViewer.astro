@@ -61,6 +61,7 @@ import Icon from './ui/Icon.astro';
       if (event.target !== image) dialog.close();
     });
     dialog.addEventListener('close', () => image.removeAttribute('src'));
+    image.addEventListener('error', () => dialog.close());
   }
 </script>
 

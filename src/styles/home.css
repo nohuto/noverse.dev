@@ -1,6 +1,6 @@
 .home-intro h1 {
   margin-bottom: 0.75rem;
-  font-size: calc(1.75rem * var(--text-scale));
+  font-size: var(--font-size-h1);
   font-weight: 700;
   letter-spacing: -0.02em;
 }
@@ -47,7 +47,7 @@
 .home-work h2 {
   margin-bottom: 1rem;
   color: var(--muted);
-  font-size: calc(0.875rem * var(--text-scale));
+  font-size: var(--font-size-prose);
   font-weight: 500;
 }
 
@@ -58,7 +58,7 @@
 .work h3 {
   float: left;
   margin-right: 0.35em;
-  font-size: calc(1rem * var(--text-scale));
+  font-size: var(--font-size-lead);
 }
 
 .work-preview summary {
@@ -107,7 +107,7 @@
   display: inline-block;
   margin-top: 1.75rem;
   color: var(--muted);
-  font-size: calc(0.875rem * var(--text-scale));
+  font-size: var(--font-size-prose);
   opacity: 0.75;
 }
 

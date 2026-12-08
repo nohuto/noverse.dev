@@ -79,13 +79,13 @@
 .policy-column-dropdown {
   position: relative;
   align-self: end;
-  width: calc(72px * var(--text-scale));
+  width: calc(77px * var(--text-size));
 }
 
 #policy-view-trigger,
 #policy-column-trigger {
   width: 100%;
-  min-height: round(24px * var(--text-size), 1px);
+  min-height: var(--control-height);
   display: grid;
   grid-template-columns: minmax(0, 1fr) 12px;
   gap: 6px;
@@ -106,7 +106,6 @@
   height: 12px;
   background: var(--muted);
   mask: var(--icon-chevron-down) center / 12px 12px no-repeat;
-  transition: transform var(--motion);
 }
 
 #policy-view-trigger:focus-visible,
@@ -261,7 +260,7 @@
 
 .policy-tree-placeholder {
   color: var(--muted);
-  font-size: var(--font-size-nav);
+  font-size: var(--font-size-meta);
   text-transform: uppercase;
   letter-spacing: 0.1em;
   padding: 0 10px;
@@ -674,7 +673,7 @@ body.policy-column-resizing * {
 
 .policy-section h3 {
   margin: 0;
-  font-size: var(--font-size-small);
+  font-size: var(--font-size-meta);
   font-weight: 350;
   color: var(--muted);
   text-transform: uppercase;

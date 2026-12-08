@@ -28,10 +28,10 @@ const isIdentifierStart = (char: string) => /[A-Za-z_]/.test(char);
 const isIdentifierPart = (char: string) => /[A-Za-z0-9_]/.test(char);
 
 const parseIntegerLiteral = (token: string) => {
-  const match = token.match(/^(0[xX][0-9A-Fa-f]+|\d+)([uUlL]{0,3})$/);
-  if (!match) return null;
+  const digits = token.match(/^(0[xX][0-9A-Fa-f]+|\d+)([uUlL]{0,3})$/)?.[1];
+  if (!digits) return null;
   try {
-    return BigInt(match[1]);
+    return BigInt(digits);
   } catch {
     return null;
   }
@@ -107,12 +107,12 @@ const transformCodeTokens = (source: string, settings: Settings) => {
       i = literal.end - 1;
       continue;
     }
-    const char = source[i];
+    const char = source.charAt(i);
     const next = i + 1 < source.length ? source[i + 1] : '';
 
     if (isIdentifierStart(char)) {
       let j = i + 1;
-      while (j < source.length && isIdentifierPart(source[j])) {
+      while (j < source.length && isIdentifierPart(source.charAt(j))) {
         j += 1;
       }
       let identifier = source.slice(i, j);
@@ -134,30 +134,35 @@ const transformCodeTokens = (source: string, settings: Settings) => {
       continue;
     }
 
-    if (/\d/.test(char)) {
+    if (
+      /\d/.test(char) ||
+      (char === '.' &&
+        source.charAt(i - 1) !== '.' &&
+        /\d/.test(source.charAt(i + 1)))
+    ) {
       let j = i;
       if (char === '0' && (next === 'x' || next === 'X')) {
         j += 2;
-        while (j < source.length && /[0-9A-Fa-f]/.test(source[j])) {
+        while (j < source.length && /[0-9A-Fa-f]/.test(source.charAt(j))) {
           j += 1;
         }
-        while (j < source.length && /[uUlL]/.test(source[j])) {
+        while (j < source.length && /[uUlL]/.test(source.charAt(j))) {
           j += 1;
         }
       } else {
-        while (j < source.length && /\d/.test(source[j])) {
+        while (j < source.length && /\d/.test(source.charAt(j))) {
           j += 1;
         }
         if (j < source.length && source[j] === '.') {
           let k = j + 1;
-          if (k < source.length && /\d/.test(source[k])) {
-            while (k < source.length && /\d/.test(source[k])) {
+          if (k < source.length && /\d/.test(source.charAt(k))) {
+            while (k < source.length && /\d/.test(source.charAt(k))) {
               k += 1;
             }
-            if (k < source.length && /[eE]/.test(source[k])) {
+            if (k < source.length && /[eE]/.test(source.charAt(k))) {
               k += 1;
-              if (k < source.length && /[+-]/.test(source[k])) k += 1;
-              while (k < source.length && /\d/.test(source[k])) {
+              if (k < source.length && /[+-]/.test(source.charAt(k))) k += 1;
+              while (k < source.length && /\d/.test(source.charAt(k))) {
                 k += 1;
               }
             }
@@ -167,11 +172,11 @@ const transformCodeTokens = (source: string, settings: Settings) => {
             continue;
           }
         }
-        if (j < source.length && /[eE]/.test(source[j])) {
+        if (j < source.length && /[eE]/.test(source.charAt(j))) {
           let k = j + 1;
-          if (k < source.length && /[+-]/.test(source[k])) k += 1;
+          if (k < source.length && /[+-]/.test(source.charAt(k))) k += 1;
           let hasExponentDigits = false;
-          while (k < source.length && /\d/.test(source[k])) {
+          while (k < source.length && /\d/.test(source.charAt(k))) {
             hasExponentDigits = true;
             k += 1;
           }
@@ -182,7 +187,7 @@ const transformCodeTokens = (source: string, settings: Settings) => {
             continue;
           }
         }
-        while (j < source.length && /[uUlL]/.test(source[j])) {
+        while (j < source.length && /[uUlL]/.test(source.charAt(j))) {
           j += 1;
         }
       }
@@ -286,16 +291,16 @@ const normalizePrototypeExpansionArgsPass = (
       i = literal.end - 1;
       continue;
     }
-    const char = source[i];
+    const char = source.charAt(i);
 
     if (isIdentifierStart(char)) {
       let j = i + 1;
-      while (j < source.length && isIdentifierPart(source[j])) j += 1;
+      while (j < source.length && isIdentifierPart(source.charAt(j))) j += 1;
       const identifier = source.slice(i, j);
       output += identifier;
 
       let k = j;
-      while (k < source.length && /\s/.test(source[k])) {
+      while (k < source.length && /\s/.test(source.charAt(k))) {
         output += source[k];
         k += 1;
       }
@@ -325,7 +330,7 @@ const normalizePrototypeExpansionArgsPass = (
             let cutIndex = args.length;
             while (
               cutIndex > 0 &&
-              isDefaultPrototypeArg(args[cutIndex - 1].trim())
+              isDefaultPrototypeArg(args[cutIndex - 1] ?? '')
             ) {
               cutIndex -= 1;
             }

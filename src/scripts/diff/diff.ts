@@ -308,8 +308,7 @@ const nextSourceSignal = () => {
   return sourceRequest.signal;
 };
 
-const setKind = async (kind: Kind) => {
-  const request = ++kindRequest;
+const setKind = async (kind: Kind, request: number) => {
   const { source } = await SOURCES[kind]();
   if (request !== kindRequest) return false;
   activeSource = source;
@@ -677,12 +676,14 @@ kindButtons.forEach((button) => {
     }
     rememberSelection();
     setBusy(true);
+    const request = ++kindRequest;
     try {
-      if (!(await setKind(kind))) return;
+      if (!(await setKind(kind, request))) return;
       await refreshReleases(selectionMemory.get(kind) || {});
       updateUrl();
     } catch (error) {
-      showError('Couldn’t load this source. Please try again.', error);
+      if (request === kindRequest)
+        showError('Couldn’t load this source. Please try again.', error);
     } finally {
       setBusy(false);
     }
@@ -755,7 +756,13 @@ byId('diff-settings-reset').addEventListener('click', () => {
 });
 maximizeButton.addEventListener('click', () => setMaximized(!isMaximized));
 document.addEventListener('keydown', (event) => {
-  if (event.key !== 'Escape' || settingsModal.open || !isMaximized) return;
+  if (
+    event.key !== 'Escape' ||
+    event.defaultPrevented ||
+    !isMaximized ||
+    document.querySelector('dialog[open]')
+  )
+    return;
   event.preventDefault();
   setMaximized(false);
 });
@@ -763,21 +770,23 @@ document.addEventListener('theme-change', () => {
   if (lastRender) applyRenderedTheme();
 });
 
-setFontSize(storageGet(FONT_SIZE_KEY, String(DEFAULT_FONT_SIZE)), {
+setFontSize(storageGet(FONT_SIZE_KEY) ?? DEFAULT_FONT_SIZE, {
   persist: false,
 });
 (async () => {
   setBusy(true);
+  const request = ++kindRequest;
   try {
     const state = readUrlState();
-    if (!(await setKind(state.kind))) return;
+    if (!(await setKind(state.kind, request))) return;
     setViewMode(state.mode);
     await refreshReleases(state);
   } catch (error) {
-    showError(
-      'Couldn’t load the diff explorer. Please reload the page.',
-      error,
-    );
+    if (request === kindRequest)
+      showError(
+        'Couldn’t load the diff explorer. Please reload the page.',
+        error,
+      );
   } finally {
     setBusy(false);
   }

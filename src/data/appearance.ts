@@ -2,13 +2,14 @@ const TYPEFACE_KEY = 'typeface';
 const CODE_FONT_KEY = 'code-font';
 export const TEXT_SIZE_KEY = 'text-size';
 export const typefaces = [
-  ['cascadia', 'Cascadia'],
-  ['segoe', 'Segoe UI'],
+  ['juliamono', 'JuliaMono'],
   ['manrope', 'Manrope'],
+  ['segoe', 'Segoe UI'],
+  ['cascadia', 'Cascadia'],
 ] as const;
 export const codeFonts = [
-  ['cascadia', 'Cascadia'],
   ['consolas', 'Consolas'],
+  ['cascadia', 'Cascadia'],
 ] as const;
 export const textSizes = [100, 110, 125, 150] as const;
 export const appearanceSettings = [

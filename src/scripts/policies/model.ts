@@ -15,7 +15,7 @@ export const getPolicyScope = (policy: RawPolicy) => {
       .map((path) =>
         String(path || '')
           .split('\\')[0]
-          .toUpperCase(),
+          ?.toUpperCase(),
       )
       .filter(Boolean),
   );

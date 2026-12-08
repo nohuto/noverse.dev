@@ -137,7 +137,7 @@ const { prefix, title = 'Settings', class: className } = Astro.props;
 
   .settings-number-row input[type='number'] {
     width: 82px;
-    height: 24px;
+    height: var(--control-height-sm);
     margin-left: auto;
     padding: 0 6px;
     color: var(--text);
@@ -161,7 +161,7 @@ const { prefix, title = 'Settings', class: className } = Astro.props;
   }
 
   .settings-action {
-    min-height: round(24px * var(--text-size), 1px);
+    min-height: var(--control-height);
     font: inherit;
     border-radius: var(--ui-radius);
     min-width: 72px;

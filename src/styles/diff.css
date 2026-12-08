@@ -8,6 +8,7 @@
   padding: 5px 10px;
   border-top: 1px solid var(--border);
   color: var(--muted);
+  font-size: var(--font-size-meta);
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -26,6 +27,7 @@
   align-items: center;
   gap: 6px;
   color: var(--muted);
+  font-size: var(--font-size-meta);
   text-transform: uppercase;
   letter-spacing: 0.1em;
   cursor: pointer;
@@ -71,9 +73,9 @@
 }
 
 .bindiff-grid {
-  --diff-build-width: calc(7.3125rem * var(--text-scale));
-  --diff-module-width: calc(9.75rem * var(--text-scale));
-  --diff-name-width: calc(22.75rem * var(--text-scale));
+  --diff-build-width: calc(125rem / 16 * var(--text-size));
+  --diff-module-width: calc(167rem / 16 * var(--text-size));
+  --diff-name-width: calc(389rem / 16 * var(--text-size));
   display: flex;
   flex-wrap: wrap;
   align-items: end;
@@ -105,7 +107,6 @@
   min-width: 0;
 }
 
-.bindiff-field > span,
 .bindiff-field > label {
   font-size: var(--font-size-meta);
   text-transform: uppercase;
@@ -116,28 +117,25 @@
 .bindiff-field input[type='text'],
 .bindiff-field select {
   width: 100%;
-  min-height: round(24px * var(--text-size), 1px);
+  min-height: var(--control-height);
 }
 
 .bindiff-field .select-trigger {
   width: 100%;
-  min-height: round(24px * var(--text-size), 1px);
+  min-height: var(--control-height);
 }
 
 .bindiff-field .select-search {
   width: 100%;
   margin: 0;
   padding: 3px 10px;
-  min-height: round(24px * var(--text-size), 1px);
+  min-height: var(--control-height);
   border: 0;
   border-bottom: 1px solid var(--border);
   border-radius: 0;
   background: var(--panel-alt);
 }
 
-.diff-name-field .select-menu-meta,
-.diff-name-field .select-limit-label,
-.diff-name-field .select-limit-toggle,
 .diff-name-field .select-limit-input {
   font-size: var(--font-size-meta);
 }
@@ -156,7 +154,7 @@
 }
 
 .diff-kind-toggle button {
-  min-height: round(22px * var(--text-size), 1px);
+  min-height: var(--control-height-sm);
   padding: 2px 12px;
   border: 0;
   border-right: 1px solid var(--border);
@@ -273,7 +271,7 @@
 }
 
 .bindiff-actions button {
-  height: 24px;
+  height: var(--control-height-sm);
   min-width: 72px;
   padding: 0 8px;
   white-space: nowrap;

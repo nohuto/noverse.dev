@@ -48,7 +48,7 @@ export function setTheme(setting: string) {
   storageSet(THEME_KEY, applyTheme(setting));
 }
 
-applyTheme(storageGet(THEME_KEY, root.dataset.themeSetting || THEME_SYSTEM));
+applyTheme(storageGet(THEME_KEY) || root.dataset.themeSetting || THEME_SYSTEM);
 document
   .querySelectorAll('[data-theme-toggle]')
   .forEach((button) =>
@@ -65,5 +65,5 @@ system.addEventListener('change', () => {
 });
 window.addEventListener('storage', (event) => {
   if (!event.key || event.key === THEME_KEY)
-    applyTheme(storageGet(THEME_KEY, THEME_SYSTEM));
+    applyTheme(storageGet(THEME_KEY) ?? THEME_SYSTEM);
 });

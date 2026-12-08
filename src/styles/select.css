@@ -2,12 +2,14 @@ select.select-enhanced:not(.select-native) {
   visibility: hidden;
 }
 
-select.select-native {
+select.select-enhanced.select-native {
   position: absolute;
   opacity: 0;
   pointer-events: none;
   width: 0;
+  min-width: 0;
   height: 0;
+  min-height: 0;
 }
 
 .select-ui {
@@ -24,7 +26,7 @@ select.select-native {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  min-height: round(24px * var(--text-size), 1px);
+  min-height: var(--control-height);
   padding: 2px 28px 2px 10px;
   border: 1px solid var(--border);
   border-radius: var(--ui-radius);
@@ -58,7 +60,6 @@ select.select-native {
   transform: translateY(-50%);
   mask: var(--icon-chevron-down) center / 100% no-repeat;
   pointer-events: none;
-  transition: transform var(--motion);
 }
 
 .select-ui.open .select-trigger::after {

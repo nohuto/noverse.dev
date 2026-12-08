@@ -286,9 +286,9 @@ function initConsole() {
     if (value == null || value === '') return null;
     const normalized = String(value).trim().toLowerCase();
     if (!normalized) return null;
-    const match = normalized.match(/^(\d{1,5})(?:px)?$/);
-    if (!match) return Number.NaN;
-    const parsed = Number.parseInt(match[1], 10);
+    const digits = normalized.match(/^(\d{1,5})(?:px)?$/)?.[1];
+    if (!digits) return Number.NaN;
+    const parsed = Number.parseInt(digits, 10);
     return Number.isFinite(parsed) && parsed > 0 ? parsed : Number.NaN;
   };
 
@@ -395,7 +395,7 @@ function initConsole() {
         ['theme <name>', 'set theme'],
         ['ascii', 'print the banner'],
         ['animation [x y]', 'some cool animation (x,y = pixels)'],
-      ];
+      ] as const;
       const width = entries.reduce(
         (max, [cmd]) => Math.max(max, cmd.length),
         0,
@@ -654,7 +654,7 @@ function initConsole() {
       'muted',
     );
     addLine(' ');
-    commands.help([]);
+    commands.help?.([]);
   });
   if (location.hash.toLowerCase() === '#bitmask') {
     openBitmaskTool();

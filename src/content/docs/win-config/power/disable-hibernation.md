@@ -73,17 +73,21 @@ How they decide whether hibernation is available:
 // PopHibernateEvaluation (25H2)
 
 if ( PopHiberEnabledReg == -1 ) // HibernateEnabled missing
+{
   v4 = (unsigned int)(PopHiberEnabledDefaultReg - 1) > 0xFFFFFFFD; // HibernateEnabledDefault 0 or -1 = disabled
+}
 else
+{
   v4 = PopHiberEnabledReg == 0;
+}
 v5 = v4;
 if ( !PopAllowHibernateReg ) // AllowHibernate
-  v5 = 1LL;
-if ( a1 )
 {
-  v5 = (unsigned __int8)v5;
-  if ( PopBootFromVHD )
-    v5 = 1LL;
+  v5 = 1;
+}
+if ( a1 && PopBootFromVHD )
+{
+  v5 = 1;
 }
 if ( a2 )
 {
@@ -91,10 +95,10 @@ if ( a2 )
   v7 = 2LL;
   do
   {
-    v8 = *v6++ == 0;
-    v5 = (unsigned __int8)v5;
-    if ( !v8 )
-      v5 = 1LL;
+    if ( *v6++ != 0 )
+    {
+      v5 = 1;
+    }
     --v7;
   }
   while ( v7 );
@@ -149,7 +153,7 @@ if ( result >= 0 && v4[0] ) // only nonzero policy value
 }
 else
 {
-  result = PopOpenPowerKey((__int64)&KeyHandle); // Control\Session Manager\Power
+  result = PopOpenPowerKey(&KeyHandle); // Control\Session Manager\Power
   if ( result >= 0 )
   {
     RtlInitUnicodeString(&DestinationString, L"HiberbootEnabled");
@@ -163,7 +167,9 @@ else
            &KeyValueInformation,
            0x14u,
            &ResultLength) >= 0 )
+    {
       v1 = BYTE12(KeyValueInformation);
+    }
     result = ZwClose(KeyHandle);
   }
 }
@@ -231,7 +237,9 @@ Notes on `Disable Idle States At Boot` SUBOPTION, data `-1` (`PpmIdleDisableStat
 // PpmInitIdlePolicy (23H2)
 
 if ( PpmIdleDisableStatesAtBoot == -1 )
+{
   PpmIdleDisableStatesAtBoot = 0;
+}
 ```
 
 `0` = skips all PpmInstall*IdleStates disable writes
@@ -241,7 +249,9 @@ if ( PpmIdleDisableStatesAtBoot == -1 )
 // PpmInstallPlatformIdleStates (23H2)
 
 if ( PpmIdleDisableStatesAtBoot )
+{
   *(_DWORD *)(v18 + 80) = 0x80000000;
+}
 ```
 
 `2` = would do the same as `1` including disable write in `PpmInstallNewIdleStates`
@@ -250,7 +260,9 @@ if ( PpmIdleDisableStatesAtBoot )
 // PpmInstallNewIdleStates (23H2)
 
 if ( v20 && PpmIdleDisableStatesAtBoot == 2 )
-  *(_DWORD *)(v23 + 32) = 0x80000000;
+{
+  v23[8] = 0x80000000;
+}
 ```
 
 25H2 moved this into `PpmIdleIsStateDisabled` and added `3` (per state bitmask), bits 9-15 disable processor idle states 1-7, bits 16-31 coordinated/platform idle states 0-15:
@@ -262,10 +274,14 @@ v2 = 0;
 if ( !a1 ) // coordinated/platform idle states
 {
   if ( (_BYTE)PpmIdleDisableStatesAtBoot != 3 )
+  {
     return (unsigned __int8)(PpmIdleDisableStatesAtBoot - 1) <= 1u; // 1 or 2
+  }
   v5 = 15;
   if ( a2 < 0xF )
+  {
     v5 = a2;
+  }
   v4 = (HIWORD(PpmIdleDisableStatesAtBoot) & (unsigned __int16)(1 << v5)) == 0;
   return !v4;
 }
@@ -275,7 +291,9 @@ if ( a2 ) // processor idle states 1+, state 0 returns v2 (0)
   {
     v3 = 7;
     if ( a2 < 7 )
+    {
       v3 = a2;
+    }
     v4 = (BYTE1(PpmIdleDisableStatesAtBoot) & (unsigned __int8)(1 << v3)) == 0;
     return !v4;
   }

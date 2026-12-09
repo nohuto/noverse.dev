@@ -3,24 +3,6 @@ import Icon from '../components/ui/Icon.astro';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import '../styles/widgets.css';
 import '../styles/terminal.css';
-
-const calcTools = [
-  ['x<sup>2</sup>', '^2'],
-  ['x<sup>y</sup>', '^'],
-  ['abs', 'abs('],
-  ['sqrt', 'sqrt('],
-  ['log', 'log('],
-  ['ln', 'ln('],
-  ['sin', 'sin('],
-  ['cos', 'cos('],
-  ['tan', 'tan('],
-  ['pi'],
-  ['e'],
-  [','],
-  ['('],
-  [')'],
-];
-const calcKeys = [...'789/456*123-0.', 'ans', '+'];
 ---
 
 <StarlightPage
@@ -111,7 +93,7 @@ const calcKeys = [...'789/456*123-0.', 'ans', '+'];
                 class="bitmask-field"
                 id="bitmask-field"
                 role="group"
-                aria-label="32-bit field"
+                aria-label="64-bit field"
               ></div>
               <div class="bitmask-values" aria-live="polite">
                 <label>
@@ -128,7 +110,7 @@ const calcKeys = [...'789/456*123-0.', 'ans', '+'];
                   <span>HEX</span>
                   <input
                     id="bitmask-hex"
-                    value="0x00000000"
+                    value="0x0000000000000000"
                     autocomplete="off"
                     spellcheck="false"
                   />
@@ -137,7 +119,7 @@ const calcKeys = [...'789/456*123-0.', 'ans', '+'];
                   <span>BIN</span>
                   <input
                     id="bitmask-bin"
-                    value="00000000 00000000 00000000 00000000"
+                    value="00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000"
                     inputmode="numeric"
                     autocomplete="off"
                     spellcheck="false"
@@ -154,139 +136,6 @@ const calcKeys = [...'789/456*123-0.', 'ans', '+'];
                 <button type="button" data-bitmask-action="clear">
                   Clear
                 </button>
-              </div>
-            </div>
-            <span class="tool-resize-handle" aria-hidden="true"></span>
-          </div>
-        </dialog>
-        <dialog class="modal" id="calc-layer" aria-labelledby="calc-title">
-          <div class="calc-window" id="calc-window">
-            <div class="calc-header" id="calc-drag">
-              <h2 id="calc-title">calculator</h2>
-              <button
-                class="calc-close"
-                id="calc-close"
-                data-dialog-close
-                type="button"
-                aria-label="Close calculator"
-                aria-keyshortcuts="Escape"
-                data-tip="Esc"
-              >
-                <Icon name="x" />
-              </button>
-            </div>
-            <div class="calc-body">
-              <div class="calc-main">
-                <div class="calc-display">
-                  <div
-                    class="calc-output"
-                    id="calc-output"
-                    role="group"
-                    aria-label="Calculator expression and result"
-                  >
-                    <input
-                      id="calc-input"
-                      value=""
-                      inputmode="none"
-                      autocomplete="off"
-                      spellcheck="false"
-                      aria-label="Calculator expression"
-                    />
-                    <span
-                      class="calc-result"
-                      id="calc-result"
-                      aria-live="polite"
-                    ></span>
-                  </div>
-                  <div
-                    class="calc-meta"
-                    id="calc-meta"
-                    aria-live="polite"
-                  ></div>
-                </div>
-                <div class="calc-keypads">
-                  <div
-                    class="calc-tools"
-                    role="group"
-                    aria-label="Calculator functions"
-                  >
-                    {calcTools.map(([label, value = label]) => (
-                      <button
-                        type="button"
-                        data-calc-value={value}
-                        set:html={label}
-                      />
-                    ))}
-                    <button type="button" data-calc-action="negate">
-                      +/-
-                    </button>
-                  </div>
-                  <div
-                    class="calc-grid"
-                    role="group"
-                    aria-label="Calculator keypad"
-                  >
-                    {calcKeys.map((value) => (
-                      <button
-                        type="button"
-                        data-calc-value={value}
-                        data-calc-key={
-                          /[\d.]/.test(value)
-                            ? 'number'
-                            : value.length === 1
-                              ? 'operator'
-                              : undefined
-                        }
-                      >
-                        {value}
-                      </button>
-                    ))}
-                  </div>
-                  <div
-                    class="calc-actions"
-                    role="group"
-                    aria-label="Calculator actions"
-                  >
-                    <button type="button" data-calc-value="!">
-                      !
-                    </button>
-                    <button type="button" data-calc-value="%">
-                      %
-                    </button>
-                    <button
-                      type="button"
-                      data-calc-action="move-left"
-                      aria-label="Move cursor left"
-                    >
-                      &lt;
-                    </button>
-                    <button
-                      type="button"
-                      data-calc-action="move-right"
-                      aria-label="Move cursor right"
-                    >
-                      &gt;
-                    </button>
-                    <button type="button" data-calc-action="clear">
-                      C
-                    </button>
-                    <button
-                      type="button"
-                      data-calc-action="delete"
-                      aria-label="Delete"
-                    >
-                      DEL
-                    </button>
-                    <button
-                      type="button"
-                      data-calc-action="evaluate"
-                      class="calc-enter"
-                      aria-label="Enter"
-                    >
-                      Enter
-                    </button>
-                  </div>
-                </div>
               </div>
             </div>
             <span class="tool-resize-handle" aria-hidden="true"></span>

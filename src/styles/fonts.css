@@ -1,21 +1,28 @@
 @font-face {
-  font-family: 'Cascadia';
-  src: url('../fonts/Mono-2407.24.woff2') format('woff2');
-  font-weight: 200 700;
+  font-family: 'JetBrains Mono';
+  src: url('../fonts/JetBrainsMono-latin.woff2') format('woff2');
+  font-weight: 100 800;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Segoe UI Balanced';
-  src: local('Segoe UI Variable Text');
-  font-weight: 300 700;
-  ascent-override: 101.5%;
-  descent-override: 31.5%;
+  font-family: 'JetBrains Mono';
+  src: url('../fonts/JetBrainsMono-latin-italic.woff2') format('woff2');
+  font-weight: 100 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('../fonts/Inter-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
 }
 
 @font-face {
   font-family: 'Noverse Text';
-  src: url('../fonts/Text-Light.woff2') format('woff2');
+  src: url('../fonts/Text-Regular.woff2') format('woff2');
   font-weight: 300 500;
   font-display: swap;
 }
@@ -35,56 +42,48 @@
 }
 
 :root {
-  --font-cascadia: 'Cascadia', monospace;
-  --font-family: 'Noverse Text', Consolas, monospace;
+  --font-family: 'Noverse Text', monospace;
   --font-weight-body: 400;
   --font-scale: 1;
-  --font-family-mono:
-    Consolas, 'SFMono-Regular', Menlo, 'Liberation Mono', Courier, monospace;
+  --font-family-mono: 'JetBrains Mono', monospace;
   --font-weight-code: 400;
-  --code-scale: 1;
   --text-size: 1;
+  --font-step: 0rem;
   --text-scale: calc(var(--text-size) * var(--font-scale));
-  --code-text-scale: calc(var(--text-size) * var(--code-scale));
   --font-size-meta: calc(11rem / 16 * var(--text-scale));
-  --font-size-small: calc(12rem / 16 * var(--text-scale));
-  --font-size-ui: calc(12rem / 16 * var(--text-scale));
-  --font-size-nav: calc(13rem / 16 * var(--text-scale));
-  --font-size-prose: calc(14rem / 16 * var(--text-scale));
-  --font-size-title: calc(16rem / 16 * var(--text-scale));
-  --font-size-lead: calc(16rem / 16 * var(--text-scale));
-  --font-size-h3: calc(19rem / 16 * var(--text-scale));
-  --font-size-h2: calc(21rem / 16 * var(--text-scale));
-  --font-size-h1: calc(27rem / 16 * var(--text-scale));
-  --font-size-code: calc(13rem / 16 * var(--code-text-scale));
-  --font-size-shortcut: calc(12rem / 16 * var(--code-text-scale));
+  --font-size-label: calc(12rem / 16 * var(--text-scale));
+  --font-size-small: calc((12rem + var(--font-step)) / 16 * var(--text-scale));
+  --font-size-ui: calc((12rem + var(--font-step)) / 16 * var(--text-scale));
+  --font-size-nav: calc((13rem + var(--font-step)) / 16 * var(--text-scale));
+  --font-size-prose: calc((14rem + var(--font-step)) / 16 * var(--text-scale));
+  --font-size-title: calc((16rem + var(--font-step)) / 16 * var(--text-scale));
+  --font-size-lead: calc((16rem + var(--font-step)) / 16 * var(--text-scale));
+  --font-size-h3: calc((18rem + var(--font-step)) / 16 * var(--text-scale));
+  --font-size-h2: calc((21rem + var(--font-step)) / 16 * var(--text-scale));
+  --font-size-h1: calc((27rem + var(--font-step)) / 16 * var(--text-scale));
+  --font-size-code: calc(13rem / 16 * var(--text-size));
+  --font-size-shortcut: calc(12rem / 16 * var(--text-size));
   --control-height: round(26px * var(--text-size), 1px);
   --control-height-sm: round(24px * var(--text-size), 1px);
 }
 
-:root[data-typeface='manrope'] {
-  --font-family: 'Manrope', system-ui, sans-serif;
-  --font-weight-body: 450;
-  --font-scale: calc(15 / 14);
+@media (min-width: 50rem) {
+  :root {
+    --font-size-h1: calc((28rem + var(--font-step)) / 16 * var(--text-scale));
+  }
 }
 
-:root[data-typeface='segoe'] {
-  --font-family:
-    'Segoe UI Balanced', 'Segoe UI Variable Text', 'Segoe UI', system-ui,
-    -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
-  --font-weight-body: 400;
-  --font-scale: calc(15 / 14);
+:root[data-typeface='inter'] {
+  --font-family: 'Inter', system-ui, sans-serif;
+  --font-step: 1rem;
 }
 
-:root[data-typeface='cascadia'] {
-  --font-family: var(--font-cascadia);
-  --font-weight-body: 280;
+:root[data-code-font='juliamono'] {
+  --font-family-mono: 'Noverse Text', monospace;
 }
 
-:root[data-code-font='cascadia'] {
-  --font-family-mono: var(--font-cascadia);
-  --font-weight-code: 300;
-  --code-scale: calc(13 / 14);
+:root[data-text-size='90'] {
+  --text-size: 0.9;
 }
 
 :root[data-text-size='110'] {

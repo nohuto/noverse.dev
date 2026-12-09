@@ -133,8 +133,7 @@
     white-space: nowrap;
   }
 
-  site-search button[data-open-modal] > kbd kbd,
-  .sidebar-tree-shortcut kbd {
+  site-search button[data-open-modal] > kbd kbd {
     padding: 0;
     border: 0;
     background: transparent;
@@ -308,7 +307,7 @@
     font-size: var(--font-size-nav);
     height: var(--header-control-height);
     line-height: var(--header-control-height);
-    padding: 0 calc(98px * var(--text-size)) 0 29px;
+    padding: 0 calc(30px * var(--text-size)) 0 29px;
     box-shadow: none;
   }
 
@@ -466,6 +465,10 @@
       color: var(--sl-color-white);
     }
 
+    a:not(:where(.not-content *, .sl-anchor-link)):is(:hover, :focus-visible) {
+      color: var(--accent);
+    }
+
     code:not(:where(.not-content *)) {
       border-radius: var(--ui-radius-small);
       font-weight: var(--font-weight-code);
@@ -556,6 +559,10 @@
   .expressive-code .copy button div,
   .expressive-code .copy button::before {
     border-radius: var(--ui-radius-small) !important;
+  }
+
+  .sl-markdown-content code:not(pre code) {
+    line-height: 1;
   }
 
   .sidebar-sections {

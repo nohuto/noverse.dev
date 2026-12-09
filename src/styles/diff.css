@@ -60,10 +60,6 @@
   }
 }
 
-.bindiff-intro p {
-  margin-bottom: 16px;
-}
-
 .bindiff-controls {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -105,13 +101,6 @@
   flex-direction: column;
   gap: 6px;
   min-width: 0;
-}
-
-.bindiff-field > label {
-  font-size: var(--font-size-meta);
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--muted);
 }
 
 .bindiff-field input[type='text'],
@@ -682,7 +671,6 @@ body.bindiff-maximized
   height: auto;
 }
 
-#diff-app.bindiff-maximized .bindiff-intro,
 #diff-app.bindiff-maximized .bindiff-grid,
 #diff-app.bindiff-maximized .bindiff-actions {
   display: none;

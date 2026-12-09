@@ -10,7 +10,7 @@ export const source = createSource({
     {
       key: 'stripCrossReferenceMetadata',
       label: 'Hide XREF comments',
-      value: true,
+      value: false,
     },
     {
       key: 'normalizeRelocationSymbols',

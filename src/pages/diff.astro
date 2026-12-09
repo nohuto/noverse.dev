@@ -9,7 +9,12 @@ import '../styles/diff.css';
 <StarlightPage
   frontmatter={{
     title: 'Pseudocode, Type Layout & Globals Diff',
-    description: 'Compare decompiled pseudocode, type layouts, and globals',
+    titleLinks: [
+      { text: 'Pseudocode', href: 'https://github.com/nohuto/pseudocode' },
+      { text: 'Type Layout', href: 'https://github.com/nohuto/type-layouts' },
+      { text: 'Globals', href: 'https://github.com/nohuto/globals' },
+    ],
+    description: 'Compare pseudocode, type layouts, and globals',
     tableOfContents: false,
     head: [{ tag: 'title', content: 'Diff Viewer - Noverse' }],
   }}
@@ -17,42 +22,8 @@ import '../styles/diff.css';
   <div class="site-content not-content bindiff-main">
     <section id="diff-app" aria-busy="true">
       <div class="panel-body">
-        <div class="bindiff-intro">
-          <!-- prettier-ignore -->
-          <p>
-            Compare or display (shows content of left build)
-            <a class="link" href="https://github.com/nohuto/pseudocode" target="_blank">decompiled pseudocode</a>,
-            <a class="link" href="https://github.com/nohuto/type-layouts" target="_blank">type layouts</a>,
-            or
-            <a class="link" href="https://github.com/nohuto/globals" target="_blank">globals</a>
-            (note that the PE init value doesn’t always equal the current value
-            as it may change, see repo for an example) of different modules
-            &amp; builds.
-          </p>
-        </div>
-
         <div class="bindiff-controls">
           <div class="bindiff-grid">
-            <div class="bindiff-field diff-build-field">
-              <label for="diff-left-release">Left build</label>
-              <select
-                class="select-enhanced"
-                id="diff-left-release"
-                name="left-release"
-              >
-                <option value=""></option>
-              </select>
-            </div>
-            <div class="bindiff-field diff-build-field">
-              <label for="diff-right-release">Right build</label>
-              <select
-                class="select-enhanced"
-                id="diff-right-release"
-                name="right-release"
-              >
-                <option value=""></option>
-              </select>
-            </div>
             <div class="bindiff-field diff-kind-field">
               <div
                 class="diff-kind-toggle"
@@ -80,14 +51,42 @@ import '../styles/diff.css';
                 </button>
               </div>
             </div>
+            <div class="bindiff-field diff-build-field">
+              <label class="sr-only" for="diff-left-release">
+                Left build
+              </label>
+              <select
+                class="select-enhanced"
+                id="diff-left-release"
+                name="left-release"
+              >
+                <option value=""></option>
+              </select>
+            </div>
+            <div class="bindiff-field diff-build-field">
+              <label class="sr-only" for="diff-right-release">
+                Right build
+              </label>
+              <select
+                class="select-enhanced"
+                id="diff-right-release"
+                name="right-release"
+              >
+                <option value=""></option>
+              </select>
+            </div>
             <div class="bindiff-field diff-module-field">
-              <label for="diff-module">Module</label>
+              <label class="sr-only" for="diff-module">
+                Module
+              </label>
               <select class="select-enhanced" id="diff-module" name="module">
                 <option value=""></option>
               </select>
             </div>
             <div class="bindiff-field diff-name-field">
-              <label for="diff-name">Type</label>
+              <label class="sr-only" for="diff-name">
+                Type
+              </label>
               <select
                 class="select-enhanced"
                 data-searchable="true"

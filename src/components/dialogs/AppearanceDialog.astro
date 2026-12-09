@@ -30,7 +30,7 @@ import { themes } from '../../data/themes';
       <label for="appearance-text-size">Text size</label>
       <select class="select-enhanced" id="appearance-text-size">
         {textSizes.map((size) => (
-          <option value={size}>
+          <option value={size} selected={size === 100}>
             {size}%{size === 100 ? ' (default)' : ''}
           </option>
         ))}

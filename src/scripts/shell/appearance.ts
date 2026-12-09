@@ -24,7 +24,11 @@ const settings = appearanceSettings.map((setting) => ({
   )!,
 }));
 
-const initialValue = (select: HTMLSelectElement) => select.options[0]!.value;
+const initialValue = (select: HTMLSelectElement) =>
+  (
+    [...select.options].find((option) => option.defaultSelected) ??
+    select.options[0]!
+  ).value;
 
 function apply(data: string, values: readonly string[], value: string) {
   if (values.includes(value)) root.dataset[data] = value;

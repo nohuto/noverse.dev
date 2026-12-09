@@ -11,3 +11,20 @@
   a:not(:where(.not-content *, .sl-anchor-link)):is(:hover, :focus-visible) {
   border-bottom-color: currentColor;
 }
+
+.sl-markdown-content a:not(:where(.not-content *, .sl-anchor-link)):has(code) {
+  border-bottom: 0;
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+  text-decoration-thickness: 1px;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 0.2em;
+}
+
+.sl-markdown-content
+  a:not(:where(.not-content *, .sl-anchor-link)):has(code):is(
+    :hover,
+    :focus-visible
+  ) {
+  text-decoration-color: currentColor;
+}

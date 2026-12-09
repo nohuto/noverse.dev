@@ -2,9 +2,6 @@
   --touch: 44px;
 }
 
-.calc-tools button,
-.calc-grid button,
-.calc-actions button,
 .bitmask-bit,
 .product-gallery-arrow {
   touch-action: manipulation;

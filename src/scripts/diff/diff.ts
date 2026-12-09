@@ -1,6 +1,6 @@
 import '../shell/select';
 import { createDraggableDialog } from '../dialogs/draggable';
-import { storageGet, storageSet } from '../shell/storage';
+import { storageGet, storageRemove, storageSet } from '../shell/storage';
 import { fetchText } from './source';
 import type { DiffFile, DiffSource } from './types';
 
@@ -33,10 +33,9 @@ const DIFF_SCRIPTS = [
 ];
 const DEFAULT_LEFT_RELEASE = '11-23H2';
 const DEFAULT_RIGHT_RELEASE = '11-24H2';
-const FONT_SIZE_KEY = 'diff-font-size';
-const DEFAULT_FONT_SIZE = 12.5;
-const MIN_FONT_SIZE = 8.5;
-const MAX_FONT_SIZE = 17.5;
+const FONT_STEP_KEY = 'diff-font-step';
+const MIN_FONT_STEP = -4;
+const MAX_FONT_STEP = 5;
 const COLLATOR = new Intl.Collator(undefined, {
   numeric: true,
   sensitivity: 'base',
@@ -130,11 +129,10 @@ const buildNoChangePatch = (
 const colorScheme = () =>
   document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
 
-const clampFontSize = (value: string | number) => {
-  const parsed = Number.parseFloat(String(value));
-  if (!Number.isFinite(parsed)) return DEFAULT_FONT_SIZE;
-  const clamped = Math.min(Math.max(parsed, MIN_FONT_SIZE), MAX_FONT_SIZE);
-  return Math.round(clamped - MIN_FONT_SIZE) + MIN_FONT_SIZE;
+const clampFontStep = (value: string | number) => {
+  const parsed = Math.round(Number.parseFloat(String(value)));
+  if (!Number.isFinite(parsed)) return 0;
+  return Math.min(Math.max(parsed, MIN_FONT_STEP), MAX_FONT_STEP);
 };
 
 const fileLabel = (release: string, module: string, file: DiffFile) =>
@@ -181,7 +179,7 @@ let rightFiles = new Map<string, DiffFile>();
 let token = 0;
 let listToken = 0;
 let currentViewMode = 'side-by-side';
-let currentFontSize = DEFAULT_FONT_SIZE;
+let currentFontStep = 0;
 let isMaximized = false;
 let lastRender:
   | null
@@ -233,12 +231,19 @@ const setMaximized = (maximized: boolean) => {
   }
 };
 
-const setFontSize = (size: string | number, { persist = true } = {}) => {
-  currentFontSize = clampFontSize(size);
-  output.style.setProperty('--bindiff-font-size', `${currentFontSize / 16}rem`);
-  fontDecreaseButton.disabled = currentFontSize <= MIN_FONT_SIZE;
-  fontIncreaseButton.disabled = currentFontSize >= MAX_FONT_SIZE;
-  if (persist) storageSet(FONT_SIZE_KEY, String(currentFontSize));
+const setFontStep = (step: string | number, { persist = true } = {}) => {
+  currentFontStep = clampFontStep(step);
+  if (currentFontStep)
+    output.style.setProperty(
+      '--bindiff-font-size',
+      `calc(var(--font-size-code) + ${currentFontStep}px)`,
+    );
+  else output.style.removeProperty('--bindiff-font-size');
+  fontDecreaseButton.disabled = currentFontStep <= MIN_FONT_STEP;
+  fontIncreaseButton.disabled = currentFontStep >= MAX_FONT_STEP;
+  if (!persist) return;
+  if (currentFontStep) storageSet(FONT_STEP_KEY, String(currentFontStep));
+  else storageRemove(FONT_STEP_KEY);
 };
 
 const setResultUi = (visible: boolean, comparison = visible) => {
@@ -712,10 +717,10 @@ nameSelect.addEventListener('change', () => {
 displayButton.addEventListener('click', runDisplay);
 runButton.addEventListener('click', runCompare);
 fontDecreaseButton.addEventListener('click', () =>
-  setFontSize(currentFontSize - 1),
+  setFontStep(currentFontStep - 1),
 );
 fontIncreaseButton.addEventListener('click', () =>
-  setFontSize(currentFontSize + 1),
+  setFontStep(currentFontStep + 1),
 );
 swapButton.addEventListener('click', () => {
   [leftSelect.value, rightSelect.value] = [rightSelect.value, leftSelect.value];
@@ -770,9 +775,7 @@ document.addEventListener('theme-change', () => {
   if (lastRender) applyRenderedTheme();
 });
 
-setFontSize(storageGet(FONT_SIZE_KEY) ?? DEFAULT_FONT_SIZE, {
-  persist: false,
-});
+setFontStep(storageGet(FONT_STEP_KEY) ?? 0, { persist: false });
 (async () => {
   setBusy(true);
   const request = ++kindRequest;

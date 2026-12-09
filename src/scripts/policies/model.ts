@@ -60,7 +60,7 @@ export const getPrimaryPath = (policy: RawPolicy) =>
   (policy.KeyPath || [])[0] || '';
 
 // ADMX valueName "" is the key's default value
-const DEFAULT_VALUE_NAME = '(Default)';
+export const DEFAULT_VALUE_NAME = '(Default)';
 
 export const getPolicyValue = (policy: RawPolicy) => {
   if (typeof policy.ValueName === 'string')
@@ -448,18 +448,6 @@ const getPolicyValueGroups = (policy: RawPolicy) =>
       })),
     })),
   );
-
-export const getEntryRegistryTypes = (entry: StorageEntry) => [
-  ...new Set(
-    entry.rows
-      .map((row) =>
-        row.registryType && row.registryType !== 'Unknown'
-          ? row.registryType
-          : row.type,
-      )
-      .filter(Boolean),
-  ),
-];
 
 export const splitSearchTerms = (value: string) => {
   const terms: string[] = [];

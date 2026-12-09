@@ -368,7 +368,6 @@ function initConsole() {
   };
 
   const openBitmaskTool = createLazyTool(() => import('./bitmask'));
-  const openCalculatorTool = createLazyTool(() => import('./calculator'));
 
   const navigateToPath = (nextPath: string) => {
     const target = getNavigationTarget(nextPath, location.pathname);
@@ -387,8 +386,7 @@ function initConsole() {
         ['contact', 'email + discord'],
         ['github', 'redirection to profile'],
         ['discord', 'redirection to server'],
-        ['bitmask', '32 bit bitmask calculator'],
-        ['calc', 'scientific calculator'],
+        ['bitmask', '64 bit bitmask calculator'],
         ['bg', 'list background names'],
         ['bg <name>', 'set background'],
         ['themes', 'list theme names'],
@@ -417,7 +415,6 @@ function initConsole() {
       ]);
     },
     bitmask: openBitmaskTool,
-    calc: openCalculatorTool,
     contact: async () => {
       const copied = await copyText(emailAddress());
       addLine('contact:');
@@ -624,11 +621,15 @@ function initConsole() {
     input.focus();
   });
 
-  document.addEventListener('keydown', (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
-    if (isInteractiveTarget(e.target)) return;
-    input.focus({ preventScroll: true });
-  });
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
+      if (isInteractiveTarget(e.target)) return;
+      input.focus({ preventScroll: true });
+    },
+    true,
+  );
 
   updatePrompt();
   updatePromptIndent();
@@ -656,10 +657,6 @@ function initConsole() {
     addLine(' ');
     commands.help?.([]);
   });
-  if (location.hash.toLowerCase() === '#bitmask') {
-    openBitmaskTool();
-  } else if (location.hash.toLowerCase() === '#calc') {
-    openCalculatorTool();
-  }
+  if (location.hash.toLowerCase() === '#bitmask') openBitmaskTool();
 }
 initConsole();

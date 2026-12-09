@@ -44,6 +44,7 @@ export default defineConfig({
       routeMiddleware: './src/route-data.ts',
       components: {
         PageFrame: './src/components/starlight/PageFrame.astro',
+        PageTitle: './src/components/starlight/PageTitle.astro',
         Header: './src/components/starlight/Header.astro',
         Search: './src/components/starlight/Search.astro',
         Sidebar: './src/components/starlight/Sidebar.astro',

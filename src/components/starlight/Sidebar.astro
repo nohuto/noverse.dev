@@ -75,9 +75,7 @@ function markOverviewGroup(entries: SidebarEntry[], pathname: string) {
         spellcheck="false"
       />
       <kbd class="sidebar-tree-shortcut" aria-hidden="true">
-        <kbd data-sidebar-primary-key>Ctrl</kbd>
-        <kbd>Shift</kbd>
-        <kbd>F</kbd>
+        /
       </kbd>
     </label>
     <p id="sidebar-tree-no-results" class="sidebar-tree-no-results sl-hidden">
@@ -148,11 +146,6 @@ function markOverviewGroup(entries: SidebarEntry[], pathname: string) {
     noResultsMessage &&
     sidebarTree
   ) {
-    const primaryKey = document.querySelector('[data-sidebar-primary-key]');
-    if (primaryKey && /(Mac|iPhone|iPod|iPad)/i.test(navigator.platform)) {
-      primaryKey.textContent = '⌘';
-    }
-
     const detailsElements = Array.from(sidebarTree.querySelectorAll('details'));
     const items = Array.from(sidebarTree.querySelectorAll('li'));
     let openStatesBeforeFilter: Map<HTMLDetailsElement, boolean> | null = null;

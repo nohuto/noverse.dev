@@ -10,7 +10,7 @@ export const create = () => {
   const binInput = document.getElementById('bitmask-bin') as HTMLInputElement;
 
   let value = 0n;
-  const maxValue = (1n << 32n) - 1n;
+  const maxValue = (1n << 64n) - 1n;
   type BitControl = {
     button: HTMLButtonElement;
     strong: HTMLElement;
@@ -20,7 +20,7 @@ export const create = () => {
   const bitControls: BitControl[] = [];
   const bitControlByButton = new WeakMap<HTMLButtonElement, BitControl>();
 
-  for (let byte = 3; byte >= 0; byte -= 1) {
+  for (let byte = 7; byte >= 0; byte -= 1) {
     const group = document.createElement('div');
     group.className = 'bitmask-byte';
     for (let offset = 7; offset >= 0; offset -= 1) {
@@ -58,10 +58,10 @@ export const create = () => {
     (
       [
         [decInput, value.toString(10)],
-        [hexInput, `0x${value.toString(16).toUpperCase().padStart(8, '0')}`],
+        [hexInput, `0x${value.toString(16).toUpperCase().padStart(16, '0')}`],
         [
           binInput,
-          value.toString(2).padStart(32, '0').match(/.{8}/g)!.join(' '),
+          value.toString(2).padStart(64, '0').match(/.{8}/g)!.join(' '),
         ],
       ] as [HTMLInputElement, string][]
     ).forEach(([input, formatted]) => {
@@ -76,14 +76,14 @@ export const create = () => {
     let prefix;
     if (input === binInput) {
       raw = raw.replace(/\s+/g, '').replace(/^0b/i, '');
-      pattern = /^[01]{1,32}$/;
+      pattern = /^[01]{1,64}$/;
       prefix = '0b';
     } else if (input === hexInput) {
       raw = raw.replace(/^0x/i, '');
-      pattern = /^[0-9a-f]{1,8}$/i;
+      pattern = /^[0-9a-f]{1,16}$/i;
       prefix = '0x';
     } else {
-      pattern = /^\d{1,10}$/;
+      pattern = /^\d{1,20}$/;
       prefix = '';
     }
     if (!pattern.test(raw)) return null;

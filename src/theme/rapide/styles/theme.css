@@ -25,7 +25,8 @@
     --sl-text-h2: var(--font-size-h2);
     --sl-text-h3: var(--font-size-h3);
     --sl-text-h4: var(--font-size-title);
-    --sl-text-h6: var(--font-size-title);
+    --sl-text-h5: var(--font-size-prose);
+    --sl-text-h6: var(--font-size-prose);
     --icon-size: 18px;
     --sl-menu-button-size: 28px;
     --header-control-height: 26px;

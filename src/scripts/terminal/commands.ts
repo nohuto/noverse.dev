@@ -14,7 +14,6 @@ const aliases: Readonly<Record<string, string>> = Object.freeze({
   cpolicies: 'cd policies',
   cdocs: 'cd docs',
   cabout: 'about',
-  calculator: 'calc',
   quit: 'exit',
   '..': 'cd ..',
 });

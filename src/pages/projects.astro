@@ -8,7 +8,6 @@ import { hasMedia, projectsIn } from '../data/projects';
 import '../styles/widgets.css';
 import '../styles/projects.css';
 import '../styles/section-heading.css';
-import '../styles/search.css';
 
 const active = projectsIn('active');
 ---
@@ -22,17 +21,6 @@ const active = projectsIn('active');
   }}
 >
   <div class="site-content not-content projects-main">
-    <div class="search-box">
-      <Icon name="magnifying-glass" class="search-icon" />
-      <input
-        id="project-search"
-        type="search"
-        aria-label="Search projects"
-        autocomplete="off"
-        spellcheck="false"
-      />
-    </div>
-
     <section class="project-group" aria-labelledby="active-projects-title">
       <div class="section-heading">
         <h2 id="active-projects-title">Active projects</h2>
@@ -74,7 +62,7 @@ const active = projectsIn('active');
         <div class="section-heading">
           <h3 id="web-projects-title">Web Tools</h3>
         </div>
-        <div class="project-grid feature-grid">
+        <div class="project-grid feature-grid website-grid">
           {projectsIn('web').map((project) => (
             <ProjectFeature project={project} level="h4" />
           ))}
@@ -101,12 +89,5 @@ const active = projectsIn('active');
         />
       </div>
     </details>
-
-    <p class="project-empty" id="project-empty" hidden>
-      No matching projects
-    </p>
   </div>
-  <script>
-    import '../scripts/projects/filter';
-  </script>
 </StarlightPage>

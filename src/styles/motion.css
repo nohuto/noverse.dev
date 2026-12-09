@@ -17,6 +17,7 @@
     color var(--motion),
     background-color var(--motion),
     border-color var(--motion),
+    text-decoration-color var(--motion),
     opacity var(--motion);
 }
 

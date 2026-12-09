@@ -23,7 +23,7 @@ function toastElement(): HTMLElement {
   return toast;
 }
 
-export function showToast(message: string): void {
+function showToast(message: string): void {
   const toast = toastElement();
   requestAnimationFrame(() => (toast.textContent = message));
   toast.classList.add('show');

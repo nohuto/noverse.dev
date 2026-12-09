@@ -32,10 +32,13 @@ const { project, level: Heading = 'h3' } = Astro.props;
 
 <script>
   document
-    .querySelectorAll<HTMLDetailsElement>('.project-preview')
-    .forEach((preview) => {
-      preview.addEventListener('toggle', () => {
-        if (!preview.open) preview.querySelector('video')?.pause();
+    .querySelectorAll<HTMLDetailsElement>(
+      '.project-preview, [data-project-archive]',
+    )
+    .forEach((details) => {
+      details.addEventListener('toggle', () => {
+        if (!details.open)
+          details.querySelectorAll('video').forEach((video) => video.pause());
       });
     });
 </script>

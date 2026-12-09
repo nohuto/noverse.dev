@@ -1,15 +1,112 @@
-import { createCopyBox, createNode, createPolicyValueTitle } from './dom';
-import { getEntryRegistryTypes, getPolicyStorageGroups } from './model';
-import type { Policy } from './types';
+import { storageGet, storageRemove, storageSet } from '../shell/storage';
+import { createNode } from './dom';
+import { DEFAULT_VALUE_NAME, getPolicyStorageGroups } from './model';
+import type { Policy, StorageEntry, StorageRow } from './types';
+
+const FIELDS_KEY = 'policy-detail-fields';
+
+const quote = (text: string, special: RegExp) =>
+  special.test(text) ? `"${text}"` : text;
+
+const commandFor = (path: string, entry: StorageEntry, row?: StorageRow) => {
+  const name =
+    entry.copyValue === null && entry.valueName === DEFAULT_VALUE_NAME
+      ? '/ve'
+      : `/v ${quote(entry.valueName, /[\s"]/)}`;
+  if (row?.value === 'Delete') return `reg delete "${path}" ${name} /f`;
+  const rowType = row?.registryType.split(',')[0]!.trim();
+  const type = !row
+    ? '<type>'
+    : !rowType || rowType === 'Unknown'
+      ? 'REG_SZ'
+      : rowType;
+  const data = !row?.value
+    ? '<value>'
+    : row.label === 'Range'
+      ? `<${row.value.replace(/\s/g, '')}>`
+      : quote(row.value, /[\s"<>|&^]/);
+  return `reg add "${path}" ${name} /t ${type} /d ${data} /f`;
+};
+
+const isInput = (row: StorageRow) => /^<Input\w+>$/.test(row.label);
+
+const token = (className: string, text: string) =>
+  createNode('span', `policy-code-${className}`, text);
+
+const highlight = (line: string): (string | HTMLElement)[] =>
+  line.startsWith('::')
+    ? [token('comment', line)]
+    : line
+        .split(/(^reg\b|"[^"]*"|<[^>\s]*>|\b\d+\b)/)
+        .flatMap((part, index) => {
+          if (index % 2 === 0) return [part];
+          if (part === 'reg') return [token('command', part)];
+          if (part.startsWith('"')) return [token('string', part)];
+          if (part.startsWith('<'))
+            return [
+              token('operator', '<'),
+              part.slice(1, -1),
+              token('operator', '>'),
+            ];
+          return [token('number', part)];
+        });
+
+const renderCommands = (groups: ReturnType<typeof getPolicyStorageGroups>) => {
+  const lines: string[] = [];
+  groups.forEach((group) =>
+    group.keyPaths.forEach((path) =>
+      group.entries.forEach((entry) =>
+        (entry.rows.length ? entry.rows : [undefined]).forEach((row) => {
+          if (lines.length) lines.push('');
+          if (
+            row?.label &&
+            row.label !== row.value &&
+            row.label !== 'Range' &&
+            !isInput(row)
+          )
+            lines.push(`:: ${row.label}`);
+          lines.push(commandFor(path, entry, row));
+        }),
+      ),
+    ),
+  );
+  const pre = createNode('pre', 'policy-code');
+  pre.append(
+    ...lines.flatMap((line, index) => [index ? '\n' : '', ...highlight(line)]),
+  );
+  return pre;
+};
+
+const renderRegistry = (policy: Policy) => {
+  const section = createNode('section', 'policy-section');
+  const groups = getPolicyStorageGroups(policy);
+  section.append(
+    createNode('h3', 'sr-only', 'Registry'),
+    groups.length
+      ? renderCommands(groups)
+      : createNode(
+          'div',
+          'policy-muted',
+          'No ADMX elements exported for this policy',
+        ),
+  );
+  return section;
+};
 
 export const renderPolicyDetail = (detailBody: HTMLElement, policy: Policy) => {
   const heading = createNode('div', 'policy-detail-heading');
   heading.appendChild(
     createNode('h2', null, policy.DisplayName || policy.PolicyName),
   );
+  const fieldsToggle = createNode('button', 'policy-detail-toggle');
+  fieldsToggle.type = 'button';
+  fieldsToggle.setAttribute('aria-label', 'Policy fields');
+  fieldsToggle.setAttribute('aria-controls', 'policy-detail-fields');
+  heading.appendChild(fieldsToggle);
   detailBody.appendChild(heading);
 
   const fields = createNode('div', 'policy-detail-grid');
+  fields.id = 'policy-detail-fields';
   const detailFields: [string, string | undefined][] = [
     ['Policy', policy.PolicyName],
     ['Scope', policy.scope],
@@ -29,98 +126,25 @@ export const renderPolicyDetail = (detailBody: HTMLElement, policy: Policy) => {
     );
     fields.appendChild(row);
   });
+  let fieldsOpen = storageGet(FIELDS_KEY) === 'open';
+  const showFields = () => {
+    fields.hidden = !fieldsOpen;
+    fieldsToggle.setAttribute('aria-expanded', String(fieldsOpen));
+  };
+  showFields();
+  fieldsToggle.addEventListener('click', () => {
+    fieldsOpen = !fieldsOpen;
+    if (fieldsOpen) storageSet(FIELDS_KEY, 'open');
+    else storageRemove(FIELDS_KEY);
+    showFields();
+  });
   detailBody.appendChild(fields);
 
   if (policy.ExplainText) {
-    const explain = createNode('p', 'policy-explain', policy.ExplainText);
-    detailBody.appendChild(explain);
-  }
-
-  const elementSection = createNode('section', 'policy-section');
-  elementSection.appendChild(createNode('h3', null, 'Registry Values'));
-  const storageGroups = getPolicyStorageGroups(policy);
-  if (!storageGroups.length) {
-    elementSection.appendChild(
-      createNode(
-        'div',
-        'policy-muted',
-        'No ADMX elements exported for this policy',
-      ),
+    detailBody.appendChild(
+      createNode('p', 'policy-explain', policy.ExplainText),
     );
-  } else {
-    const registryList = createNode('div', 'policy-registry-list');
-    storageGroups.forEach((group) => {
-      const groupNode = createNode('div', 'policy-registry-group');
-      const pathList = createNode(
-        'div',
-        'policy-code-list policy-registry-paths',
-      );
-      group.keyPaths.forEach((path) => {
-        pathList.appendChild(
-          createCopyBox(
-            'policy-copy-box',
-            path,
-            'Copy registry path',
-            'Copied key',
-          ),
-        );
-      });
-      groupNode.appendChild(pathList);
-
-      const entries = createNode('div', 'policy-registry-values');
-      group.entries.forEach((entry) => {
-        const entryNode = createNode('div', 'policy-value-entry');
-        const header = createNode('div', 'policy-value-header');
-        const registryTypes = getEntryRegistryTypes(entry);
-        const typeText = registryTypes.length ? registryTypes.join(', ') : '';
-        header.appendChild(createPolicyValueTitle(entry, typeText));
-        if (entry.meta.length) {
-          const metaRow = createNode('div', 'policy-value-meta-row');
-          const meta = createNode('span', 'policy-value-attrs');
-          meta.textContent = entry.meta
-            .map((item) => `${item.label}: ${item.values.join(', ')}`)
-            .join('  |  ');
-          metaRow.appendChild(meta);
-          header.appendChild(metaRow);
-        }
-        entryNode.appendChild(header);
-
-        if (entry.rows.length) {
-          const rows = createNode('div', 'policy-data-list');
-          if (entry.rows.some((row) => row.value !== '')) {
-            const head = createNode('div', 'policy-data-row policy-data-head');
-            head.appendChild(
-              createNode('span', 'policy-data-label', 'Meaning'),
-            );
-            head.appendChild(createNode('span', 'policy-data-value', 'Data'));
-            rows.appendChild(head);
-          }
-          entry.rows.forEach((row) => {
-            const hasValue = row.value !== '';
-            const item = createNode(
-              'div',
-              hasValue
-                ? 'policy-data-row'
-                : 'policy-data-row policy-data-row-single',
-            );
-            item.appendChild(
-              createNode('span', 'policy-data-label', row.label),
-            );
-            if (hasValue) {
-              item.appendChild(
-                createNode('span', 'policy-data-value', row.value),
-              );
-            }
-            rows.appendChild(item);
-          });
-          entryNode.appendChild(rows);
-        }
-        entries.appendChild(entryNode);
-      });
-      groupNode.appendChild(entries);
-      registryList.appendChild(groupNode);
-    });
-    elementSection.appendChild(registryList);
   }
-  detailBody.appendChild(elementSection);
+
+  detailBody.appendChild(renderRegistry(policy));
 };

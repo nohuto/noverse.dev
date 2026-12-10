@@ -87,13 +87,13 @@ const previews = await Promise.all([
             <div class="product-cta">
               <div class="product-pricing">
                 <span class="product-price">9,99&nbsp;EUR</span>
-                <span class="price-label">One time payment</span>
+                <span class="price-label">One time payment, plus tax</span>
               </div>
               <div class="product-buttons">
-                <span class="product-button disabled" aria-disabled="true">
+                <a class="product-button" href="/product/buy">
                   <Icon name="shopping-cart-simple" />
                   <span set:text="Buy" />
-                </span>
+                </a>
                 <a
                   class="product-button secondary"
                   href="https://github.com/nohuto/win-config/releases/latest"
@@ -117,7 +117,6 @@ const previews = await Promise.all([
                 ))}
               </ul>
             </div>
-            <p class="purchase-note">Buying works soon.</p>
             <p class="purchase-note">
               The installer is signed with my PGP key, see
               <a class="link" href={verifyUrl} set:text="how to verify it" />.

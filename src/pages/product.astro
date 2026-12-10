@@ -5,12 +5,10 @@ import '../styles/widgets.css';
 import '../styles/product.css';
 import '../styles/section-heading.css';
 import { imageWidths } from '../utils/images';
-import paypalBadge from '../image-sources/main/images/payment/paypal.svg?url';
 import applePayBadge from '../image-sources/main/images/payment/apple-pay.svg?url';
 import bancontactBadge from '../image-sources/main/images/payment/bancontact.svg?url';
 
 const paymentMethods = [
-  { src: paypalBadge, name: 'PayPal' },
   { src: applePayBadge, name: 'Apple Pay' },
   { src: bancontactBadge, name: 'Bancontact' },
 ];
@@ -93,7 +91,7 @@ const previews = await Promise.all([
               </div>
               <div class="product-buttons">
                 <span class="product-button disabled" aria-disabled="true">
-                  <Icon name="si-paddle" />
+                  <Icon name="shopping-cart-simple" />
                   <span set:text="Buy" />
                 </span>
                 <a
@@ -119,9 +117,7 @@ const previews = await Promise.all([
                 ))}
               </ul>
             </div>
-            <p class="purchase-note">
-              Buying works once Paddle has approved the site.
-            </p>
+            <p class="purchase-note">Buying works soon.</p>
             <p class="purchase-note">
               The installer is signed with my PGP key, see
               <a class="link" href={verifyUrl} set:text="how to verify it" />.

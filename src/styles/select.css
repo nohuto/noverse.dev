@@ -45,7 +45,7 @@ select.select-enhanced.select-native {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  line-height: 1;
+  line-height: 1.3;
   pointer-events: none;
 }
 

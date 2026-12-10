@@ -14,9 +14,17 @@
 }
 
 @font-face {
-  font-family: 'Inter';
-  src: url('../fonts/Inter-latin.woff2') format('woff2');
-  font-weight: 100 900;
+  font-family: 'Red Hat Text';
+  src: url('../fonts/RedHatText-latin.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Red Hat Text';
+  src: url('../fonts/RedHatText-latin-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
   font-display: swap;
 }
 
@@ -42,16 +50,21 @@
 }
 
 :root {
-  --font-family: 'Noverse Text', monospace;
+  --font-family: 'Red Hat Text', system-ui, sans-serif;
   --font-weight-body: 400;
   --font-scale: 1;
   --font-family-mono: 'JetBrains Mono', monospace;
   --font-weight-code: 400;
   --text-size: 1;
-  --font-step: 0rem;
+  --font-step: 2rem;
+  --font-step-caps: 0.5rem;
   --text-scale: calc(var(--text-size) * var(--font-scale));
-  --font-size-meta: calc(11rem / 16 * var(--text-scale));
-  --font-size-label: calc(12rem / 16 * var(--text-scale));
+  --font-size-meta: calc(
+    (11rem + var(--font-step-caps)) / 16 * var(--text-scale)
+  );
+  --font-size-label: calc(
+    (12rem + var(--font-step-caps)) / 16 * var(--text-scale)
+  );
   --font-size-small: calc((12rem + var(--font-step)) / 16 * var(--text-scale));
   --font-size-ui: calc((12rem + var(--font-step)) / 16 * var(--text-scale));
   --font-size-nav: calc((13rem + var(--font-step)) / 16 * var(--text-scale));
@@ -73,9 +86,10 @@
   }
 }
 
-:root[data-typeface='inter'] {
-  --font-family: 'Inter', system-ui, sans-serif;
-  --font-step: 1rem;
+:root[data-typeface='juliamono'] {
+  --font-family: 'Noverse Text', monospace;
+  --font-step: 0rem;
+  --font-step-caps: 0rem;
 }
 
 :root[data-code-font='juliamono'] {

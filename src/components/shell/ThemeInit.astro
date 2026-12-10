@@ -14,7 +14,7 @@ import palette from '../../styles/palette.css?raw';
 import { appearanceSettings, TEXT_SIZE_KEY } from '../../data/appearance';
 import textUrl from '../../fonts/Text-Regular.woff2?url';
 import textBoldUrl from '../../fonts/Text-SemiBold.woff2?url';
-import interUrl from '../../fonts/Inter-latin.woff2?url';
+import redHatUrl from '../../fonts/RedHatText-latin.woff2?url';
 import codeUrl from '../../fonts/JetBrainsMono-latin.woff2?url';
 
 interface Props {
@@ -66,7 +66,7 @@ const themeColors = Object.fromEntries(
       : appearanceSettings.filter(({ key }) => key === TEXT_SIZE_KEY),
     fontFiles: fonts
       ? {
-          typeface: { juliamono: [textUrl, textBoldUrl], inter: [interUrl] },
+          typeface: { juliamono: [textUrl, textBoldUrl], redhat: [redHatUrl] },
           codeFont: { jetbrains: [codeUrl], juliamono: [textUrl] },
         }
       : {},

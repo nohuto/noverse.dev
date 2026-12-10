@@ -2,8 +2,8 @@ const TYPEFACE_KEY = 'typeface';
 const CODE_FONT_KEY = 'code-font';
 export const TEXT_SIZE_KEY = 'text-size';
 export const typefaces = [
+  ['redhat', 'Red Hat Text'],
   ['juliamono', 'JuliaMono'],
-  ['inter', 'Inter'],
 ] as const;
 export const codeFonts = [
   ['jetbrains', 'JetBrains Mono'],

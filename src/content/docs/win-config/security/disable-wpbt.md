@@ -19,7 +19,7 @@ WPBT = Windows Platform Binary Table, which is an ACPI firmware table that can p
 ```c
 "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager";
     // procmon boot trace
-    "DisableWpbtExecution" = 0; // REG_DWORD (bool), nonzero disables WPBT execution, https://noverse.dev/docs/win-config/security/disable-wpbt/
+    "DisableWpbtExecution" = 0; // REG_DWORD (bool), nonzero disables WPBT execution
 ```
 
 ```asm

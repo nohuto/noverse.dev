@@ -19,18 +19,12 @@ const aliases: Readonly<Record<string, string>> = Object.freeze({
 });
 const aliasNames = Object.keys(aliases).sort((a, b) => a.localeCompare(b));
 
-const expandAlias = (input: string) => {
-  const parts = input.trim().split(/\s+/);
-  const key = parts[0] ?? '';
-  const expansion = Object.hasOwn(aliases, key) ? aliases[key] : undefined;
-  if (!expansion) return input;
-  const rest = parts.slice(1).join(' ');
-  return rest ? `${expansion} ${rest}` : expansion;
-};
-
 export const parseCommand = (input: string) => {
-  const [head = '', ...args] = expandAlias(input).split(' ').filter(Boolean);
-  return { command: head.toLowerCase(), args };
+  const [head = '', ...args] = input.trim().split(/\s+/);
+  if (!Object.hasOwn(aliases, head))
+    return { command: head.toLowerCase(), args };
+  const [command = '', ...prefix] = aliases[head]!.split(' ');
+  return { command, args: prefix.concat(args) };
 };
 
 export const completeCommand = (
@@ -48,16 +42,10 @@ export const completeCommand = (
   const [head] = parts;
   if (!head) return '';
   if (head === 'cd') {
-    const cdMatch = raw.match(/^cd\s+(.+)$/);
-    if (!cdMatch) return '';
-    const seed = cdMatch[1];
+    const [, prefix, seed] = raw.match(/^(cd\s+(?:\.[/\\])?)(\S+)$/) ?? [];
     if (!seed) return '';
-    const useBackslash = seed.startsWith('.\\');
-    const options = sources.dirs.map((option) =>
-      useBackslash ? option.replace(/\//g, '\\') : option,
-    );
-    const match = options.find((option) => option.startsWith(seed));
-    return match ? `cd ${match}` : '';
+    const match = sources.dirs.find((dir) => dir.startsWith(seed));
+    return match ? prefix + match : '';
   }
   if (
     (head === 'theme' || head === 'bg') &&

@@ -11,10 +11,7 @@ export function sidebarWidth(value: number, viewportWidth: number) {
   return Math.round(
     Math.min(
       sidebarMaxWidth(viewportWidth),
-      Math.max(
-        SIDEBAR_MIN_WIDTH,
-        Number.isFinite(value) && value > 0 ? value : SIDEBAR_DEFAULT_WIDTH,
-      ),
+      Math.max(SIDEBAR_MIN_WIDTH, value),
     ),
   );
 }

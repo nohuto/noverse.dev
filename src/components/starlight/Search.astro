@@ -448,10 +448,12 @@ const dataAttributes: DOMStringMap = {
 
     #starlight__search .pagefind-ui__result-inner {
       align-items: stretch;
+      min-width: 0;
     }
 
     #starlight__search .pagefind-ui__result-link {
       position: unset;
+      overflow-wrap: anywhere;
       --pagefind-ui-text: var(--sl-color-white);
       font-weight: 600;
     }
@@ -468,6 +470,7 @@ const dataAttributes: DOMStringMap = {
 
     #starlight__search .pagefind-ui__result-excerpt {
       display: -webkit-box;
+      min-width: 0;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 2;
       overflow: hidden;

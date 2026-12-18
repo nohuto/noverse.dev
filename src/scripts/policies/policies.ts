@@ -24,7 +24,7 @@ import {
 import { closeOnFocusLeave, createNode } from './dom';
 import { replaceUrl, setQueryParam } from './url';
 import { renderPolicyDetail } from './detail';
-import { createPolicyMatcher } from './search';
+import { compileSearchTerm } from './search';
 
 const IDLE_TIMEOUT_MS = 300;
 const IDLE_FALLBACK_MS = 16;
@@ -70,6 +70,7 @@ function initPolicyExplorer() {
   const tableNote = root.querySelector<HTMLElement>('#policy-table-note');
   const columnMenu = root.querySelector<HTMLElement>('#policy-column-menu');
   const filterMenu = root.querySelector<HTMLElement>('#policy-filter-menu');
+  const pageHeader = document.querySelector<HTMLElement>('header.header');
   const detailBody = root.querySelector<HTMLElement>('#policy-detail-body');
   const settingsButton = root.querySelector<HTMLElement>('#policy-settings');
   const settingsModal = root.querySelector<HTMLDialogElement>(
@@ -164,6 +165,10 @@ function initPolicyExplorer() {
     details: true,
   };
   const searchOptions = { ...defaultSearchOptions };
+  const searchOptionEntries = Object.entries(searchOptionInputs) as [
+    keyof typeof searchOptions,
+    HTMLInputElement | null,
+  ][];
   const sortState = {
     id: 'setting',
     direction: 'asc',
@@ -186,19 +191,30 @@ function initPolicyExplorer() {
   const SEARCH_QUERY_PARAM = 'q';
   const CATEGORY_QUERY_PARAM = 'category';
   const CATEGORY_URL_SEPARATOR = '>';
-  const updatePolicyUrl = (policy: Policy | null) => {
+  const initialParams = new URLSearchParams(location.search);
+  const updateUrl = () => {
     const url = new URL(location.href);
+    const policy = selectedId ? policyById.get(selectedId) : undefined;
+    const keepPath =
+      policyLoadWarning &&
+      policy?.shareId === url.searchParams.get(POLICY_QUERY_PARAM);
     setQueryParam(url, POLICY_QUERY_PARAM, policy?.shareId || '');
-    replaceUrl(url);
-  };
-  const updateFilterUrl = () => {
-    const url = new URL(location.href);
-    setQueryParam(url, SEARCH_QUERY_PARAM, searchInput.value.trim());
-    setQueryParam(
-      url,
-      CATEGORY_QUERY_PARAM,
-      selectedCategoryKey.split('\u001f').join(CATEGORY_URL_SEPARATOR),
-    );
+    const query = searchInput.value.trim();
+    setQueryParam(url, SEARCH_QUERY_PARAM, query);
+    for (const [key] of searchOptionEntries) {
+      const value = searchOptions[key];
+      if (query && value !== defaultSearchOptions[key])
+        url.searchParams.set(key, String(value));
+      else if (url.searchParams.has(key)) url.searchParams.delete(key);
+    }
+    if (!keepPath) {
+      if (selectedCategoryKey || policy)
+        url.searchParams.set(
+          CATEGORY_QUERY_PARAM,
+          selectedCategoryKey.split('\u001f').join(CATEGORY_URL_SEPARATOR),
+        );
+      else url.searchParams.delete(CATEGORY_QUERY_PARAM);
+    }
     filterColumns.forEach((column) => {
       url.searchParams.delete(column.id);
       columnFilters
@@ -207,23 +223,14 @@ function initPolicyExplorer() {
     });
     replaceUrl(url);
   };
-  const applyColumnFiltersFromUrl = () => {
-    const params = new URLSearchParams(location.search);
-    filterColumns.forEach((column) => {
-      const values = params.getAll(column.id);
-      if (!values.length) return;
-      columnFilters.set(column.id, new Set(values));
-      visibleColumns.add(column.id);
-    });
-  };
   const getCategoryKeyFromUrl = () =>
-    (new URLSearchParams(location.search).get(CATEGORY_QUERY_PARAM) || '')
+    (initialParams.get(CATEGORY_QUERY_PARAM) || '')
       .split(CATEGORY_URL_SEPARATOR)
       .map(normalizeCategorySegment)
       .filter(Boolean)
       .join('\u001f');
   const getPolicyFromUrl = () => {
-    const rawId = new URLSearchParams(location.search).get(POLICY_QUERY_PARAM);
+    const rawId = initialParams.get(POLICY_QUERY_PARAM);
     if (!rawId) return null;
     const normalized = normalizePolicyShareId(rawId);
     return (
@@ -311,6 +318,12 @@ function initPolicyExplorer() {
   ];
   const filterColumns = columns.filter((column) => column.filterable);
   const visibleColumns = new Set(['setting', 'scope', 'supported', 'value']);
+  for (const { id } of filterColumns) {
+    const values = initialParams.getAll(id);
+    if (!values.length) continue;
+    columnFilters.set(id, new Set(values));
+    visibleColumns.add(id);
+  }
   let tableWidthSignature = '';
 
   const getVisibleColumns = () =>
@@ -318,6 +331,8 @@ function initPolicyExplorer() {
   const getColumnMinWidth = (column: PolicyColumn) => column.minWidth || 80;
 
   const updatePaneLayout = () => {
+    if (!paneState.tree && !paneState.table && !paneState.detail)
+      paneState.table = true;
     root.classList.toggle('policy-hide-tree', !paneState.tree);
     root.classList.toggle('policy-hide-table', !paneState.table);
     root.classList.toggle('policy-hide-detail', !paneState.detail);
@@ -343,25 +358,13 @@ function initPolicyExplorer() {
     requestAnimationFrame(applyTableColumnWidths);
   };
 
-  const openViewMenu = () => {
+  const setViewMenu = (open: boolean) => {
     if (!viewMenu || !viewTrigger) return;
-    viewMenu.hidden = false;
-    viewTrigger.setAttribute('aria-expanded', 'true');
+    viewMenu.hidden = !open;
+    viewTrigger.setAttribute('aria-expanded', String(open));
   };
 
-  const closeViewMenu = () => {
-    if (!viewMenu || !viewTrigger) return;
-    viewMenu.hidden = true;
-    viewTrigger.setAttribute('aria-expanded', 'false');
-  };
-
-  const toggleViewMenu = () => {
-    if (!viewMenu || viewMenu.hidden) {
-      openViewMenu();
-    } else {
-      closeViewMenu();
-    }
-  };
+  const closeViewMenu = () => setViewMenu(false);
 
   const renderDetail = (policy: Policy | null | undefined) => {
     detailBody.replaceChildren();
@@ -418,34 +421,18 @@ function initPolicyExplorer() {
   const openColumnMenu = (
     x: number,
     y: number,
-    options: { fromTrigger?: boolean } = {},
+    { fromTrigger = false } = {},
   ) => {
     if (!columnMenu) return;
     closeFilterMenu();
     renderColumnMenu();
     columnMenu.hidden = false;
-    columnMenu.style.left = `${x}px`;
-    columnMenu.style.top = `${y}px`;
-    columnTrigger?.setAttribute(
-      'aria-expanded',
-      options.fromTrigger ? 'true' : 'false',
-    );
-  };
-
-  const openColumnMenuFromTrigger = () => {
-    if (!columnTrigger) return;
-    const rect = columnTrigger.getBoundingClientRect();
-    openColumnMenu(rect.right, rect.bottom + 4, { fromTrigger: true });
-    if (!columnMenu) return;
-    const menuWidth = columnMenu.offsetWidth;
-    const menuHeight = columnMenu.offsetHeight;
-    const left = Math.min(
-      Math.max(4, rect.right - menuWidth),
-      window.innerWidth - menuWidth - 4,
-    );
-    const top = Math.min(rect.bottom + 4, window.innerHeight - menuHeight - 4);
-    columnMenu.style.left = `${left}px`;
+    const width = columnMenu.offsetWidth;
+    const left = Math.min(fromTrigger ? x - width : x, innerWidth - width - 4);
+    const top = Math.min(y, innerHeight - columnMenu.offsetHeight - 4);
+    columnMenu.style.left = `${Math.max(4, left)}px`;
     columnMenu.style.top = `${Math.max(4, top)}px`;
+    columnTrigger?.setAttribute('aria-expanded', String(fromTrigger));
   };
 
   const closeColumnMenu = () => {
@@ -479,12 +466,13 @@ function initPolicyExplorer() {
     const rect = header.getBoundingClientRect();
     const width = filterMenu.offsetWidth;
     const below = window.innerHeight - rect.bottom - 8;
-    const above = rect.top - 8;
+    const top = pageHeader?.offsetHeight ?? 0;
+    const above = rect.top - top - 8;
     const openAbove = below < 200 && above > below;
     filterMenu.style.maxHeight = `${Math.max(120, openAbove ? above : below)}px`;
     filterMenu.style.left = `${Math.max(4, Math.min(rect.left, window.innerWidth - width - 4))}px`;
     filterMenu.style.top = openAbove
-      ? `${Math.max(4, rect.top - 4 - filterMenu.offsetHeight)}px`
+      ? `${Math.max(top + 4, rect.top - 4 - filterMenu.offsetHeight)}px`
       : `${rect.bottom + 4}px`;
   };
 
@@ -550,12 +538,19 @@ function initPolicyExplorer() {
     };
 
     const all = createChoice('All', total, !selected);
+    const active = filterMenu.querySelector(
+      '.policy-filter-choice input:focus',
+    );
+    const activeValue = active?.getAttribute('value');
+    let focusedChoice = active ? all.checkbox : null;
     const valueChoices = entries.map(([value, count]) => {
       const choice = createChoice(
         value || 'None',
         count,
         Boolean(selected?.has(value)),
       );
+      choice.checkbox.value = value;
+      if (value === activeValue) focusedChoice = choice.checkbox;
       choice.checkbox.addEventListener('change', () => {
         const values = columnFilters.get(column.id) || new Set<string>();
         if (choice.checkbox.checked) values.add(value);
@@ -576,29 +571,39 @@ function initPolicyExplorer() {
       applyFilters();
     });
 
-    const list = createNode('div', 'policy-filter-options');
-    list.append(all.label, ...valueChoices.map(({ label }) => label));
-    filterMenu.replaceChildren();
+    if (filterMenuColumn !== column) filterMenu.replaceChildren();
     filterMenu.setAttribute('aria-label', `Filter ${column.label}`);
-    if (entries.length > 10) {
-      const searchBox = createNode('div', 'search-box policy-filter-search');
+    let input = filterMenu.querySelector<HTMLInputElement>(
+      '.policy-filter-search input',
+    );
+    if (!input && entries.length > 10) {
+      const box = createNode('div', 'search-box policy-filter-search');
       const icon = document.querySelector('.search-icon')?.cloneNode(true);
-      const input = document.createElement('input');
+      input = document.createElement('input');
       input.type = 'text';
       input.autocomplete = 'off';
       input.spellcheck = false;
       input.setAttribute('aria-label', `Search ${column.label} values`);
-      input.addEventListener('input', () => {
+      if (icon) box.append(icon);
+      box.append(input);
+      filterMenu.prepend(box);
+    }
+    let list = filterMenu.querySelector('.policy-filter-options');
+    if (!list) {
+      list = createNode('div', 'policy-filter-options');
+      filterMenu.append(list);
+    }
+    list.replaceChildren(all.label, ...valueChoices.map(({ label }) => label));
+    if (input) {
+      const filterChoices = () => {
         const query = input.value.trim().toLowerCase();
         valueChoices.forEach(({ label, search }) => {
-          label.hidden = Boolean(query) && !search.includes(query);
+          label.hidden = !search.includes(query);
         });
-      });
-      if (icon) searchBox.append(icon);
-      searchBox.append(input);
-      filterMenu.appendChild(searchBox);
+      };
+      input.oninput = filterChoices;
+      if (input.value) filterChoices();
     }
-    filterMenu.appendChild(list);
 
     filterMenuTrigger?.setAttribute('aria-expanded', 'false');
     filterMenuTrigger = trigger;
@@ -606,14 +611,8 @@ function initPolicyExplorer() {
     trigger.setAttribute('aria-expanded', 'true');
     filterMenu.hidden = false;
     positionFilterMenu();
-    if (focus)
-      (filterMenu.querySelector('input') as HTMLElement | null)?.focus({
-        preventScroll: true,
-      });
+    if (focus) (focusedChoice ?? input ?? all.checkbox).focus();
   };
-
-  const { compileSearchTerm, termMatchesPolicy } =
-    createPolicyMatcher(searchOptions);
 
   const applyTableColumnWidths = () => {
     if (!tableEl || !tableCols) return;
@@ -810,7 +809,7 @@ function initPolicyExplorer() {
 
       tableBody.appendChild(fragment);
       if (restoreTableFocus && focusRow) {
-        (focusRow as HTMLElement).focus({ preventScroll: true });
+        focusRow.focus();
         restoreTableFocus = false;
       }
       if (end < visible.length) {
@@ -851,23 +850,19 @@ function initPolicyExplorer() {
     appendRows(0);
   };
 
-  const selectPolicy = (
-    policy: Policy | null | undefined,
-    options: { updateUrl?: boolean; selectCategory?: boolean } = {},
-  ) => {
-    if (!policy) return;
-    const { updateUrl = true, selectCategory = false } = options;
+  const selectPolicy = (policy: Policy) => {
+    if (selectedId !== policy.id) detailBody.scrollTop = 0;
     selectedId = policy.id;
     tableFocusId = policy.id;
     paneState.detail = true;
-    if (selectCategory) {
+    updatePaneLayout();
+    if (splitSearchTerms(searchInput.value).length) {
       selectedCategoryKey = policy.categoryPathKey || '';
       expandTreeForPolicy(policy);
       renderTree();
+      if (searchOptions.currentPath || searchDelayTimer) return applyFilters();
     }
-    if (updateUrl) updatePolicyUrl(policy);
-    updatePaneLayout();
-    if (selectCategory) return applyFilters();
+    updateUrl();
     tableBody
       .querySelectorAll<HTMLElement>('tr.is-active, tr[tabindex="0"]')
       .forEach((row) => {
@@ -886,7 +881,6 @@ function initPolicyExplorer() {
     selectedCategoryKey = categoryKey || '';
     selectedId = null;
     paneState.detail = false;
-    updatePolicyUrl(null);
     updatePaneLayout();
     applyFilters();
   };
@@ -1126,7 +1120,9 @@ function initPolicyExplorer() {
   const applyFilters = () => {
     clearPendingSearch();
     if (!categoryTree) return;
-    const terms = splitSearchTerms(searchInput.value).map(compileSearchTerm);
+    const terms = splitSearchTerms(searchInput.value).map((term) =>
+      compileSearchTerm(term, searchOptions),
+    );
 
     searchFiltered =
       !terms.length && !selectedCategoryKey
@@ -1139,8 +1135,8 @@ function initPolicyExplorer() {
               return false;
             if (!terms.length) return true;
             return searchOptions.matchAny
-              ? terms.some((term) => termMatchesPolicy(policy, term))
-              : terms.every((term) => termMatchesPolicy(policy, term));
+              ? terms.some((matches) => matches(policy))
+              : terms.every((matches) => matches(policy));
           });
     filtered = columnFilters.size
       ? searchFiltered.filter((policy) => passesColumnFilters(policy))
@@ -1163,14 +1159,13 @@ function initPolicyExplorer() {
     if (selectedId && !filtered.some((policy) => policy.id === selectedId)) {
       selectedId = null;
       paneState.detail = false;
-      updatePolicyUrl(null);
       updatePaneLayout();
     }
     updateTreeActive();
     updateFilterButtons();
     renderTable();
     renderDetail(selectedId ? policyById.get(selectedId) : undefined);
-    updateFilterUrl();
+    updateUrl();
   };
 
   const normalizePolicy = (policy: RawPolicy, index: number): Policy => {
@@ -1234,15 +1229,9 @@ function initPolicyExplorer() {
     );
   };
 
-  const searchOptionEntries = () =>
-    Object.entries(searchOptionInputs) as [
-      keyof typeof searchOptions,
-      HTMLInputElement | null,
-    ][];
-
   const syncSettingsUi = () => {
-    searchOptionEntries().forEach(([key, input]) => {
-      if (input) input.checked = Boolean(searchOptions[key]);
+    searchOptionEntries.forEach(([key, input]) => {
+      if (input) input.checked = searchOptions[key];
     });
     if (searchDelayInput) searchDelayInput.value = String(searchDelayMs);
     if (limitInput) {
@@ -1250,20 +1239,6 @@ function initPolicyExplorer() {
       limitInput.disabled = unlimitedRows;
     }
     if (unlimitedInput) unlimitedInput.checked = unlimitedRows;
-  };
-
-  const applySearchSettingsFromUi = () => {
-    searchOptionEntries().forEach(([key, input]) => {
-      if (input) searchOptions[key] = input.checked;
-    });
-    if (searchDelayInput) {
-      const parsedDelay = Number.parseInt(searchDelayInput.value, 10);
-      searchDelayMs = Number.isFinite(parsedDelay)
-        ? Math.min(2000, Math.max(0, parsedDelay))
-        : defaultSearchDelayMs;
-      searchDelayInput.value = String(searchDelayMs);
-    }
-    applyFilters();
   };
 
   const openSettingsModal = () =>
@@ -1386,12 +1361,7 @@ function initPolicyExplorer() {
       row && tableBody.contains(row)
         ? policyById.get(row.dataset.id || '')
         : null;
-    if (policy) {
-      tableFocusId = policy.id;
-      selectPolicy(policy, {
-        selectCategory: splitSearchTerms(searchInput.value).length > 0,
-      });
-    }
+    if (policy) selectPolicy(policy);
   });
   tableBody.addEventListener('keydown', (event) => {
     const row =
@@ -1424,15 +1394,12 @@ function initPolicyExplorer() {
     const policy = policyById.get(row.dataset.id || '');
     if (!policy) return;
     event.preventDefault();
-    tableFocusId = policy.id;
-    selectPolicy(policy, {
-      selectCategory: splitSearchTerms(searchInput.value).length > 0,
-    });
+    selectPolicy(policy);
   });
   viewTrigger?.addEventListener('click', (event) => {
     event.preventDefault();
     closeColumnMenu();
-    toggleViewMenu();
+    setViewMenu(Boolean(viewMenu?.hidden));
   });
   columnTrigger?.addEventListener('click', (event) => {
     event.preventDefault();
@@ -1441,7 +1408,8 @@ function initPolicyExplorer() {
     if (columnMenu && !columnMenu.hidden) {
       closeColumnMenu();
     } else {
-      openColumnMenuFromTrigger();
+      const rect = columnTrigger.getBoundingClientRect();
+      openColumnMenu(rect.right, rect.bottom + 4, { fromTrigger: true });
     }
   });
   settingsButton?.addEventListener('click', openSettingsModal);
@@ -1453,15 +1421,18 @@ function initPolicyExplorer() {
     syncSettingsUi();
     applyFilters();
   });
-  Object.values(searchOptionInputs).forEach((input) => {
-    input?.addEventListener('change', applySearchSettingsFromUi);
+  searchOptionEntries.forEach(([key, input]) => {
+    input?.addEventListener('change', () => {
+      searchOptions[key] = input.checked;
+      applyFilters();
+    });
   });
-  searchDelayInput?.addEventListener('change', applySearchSettingsFromUi);
-  searchDelayInput?.addEventListener('input', () => {
-    const parsedDelay = Number.parseInt(searchDelayInput.value, 10);
-    if (Number.isFinite(parsedDelay)) {
-      searchDelayMs = Math.min(2000, Math.max(0, parsedDelay));
-    }
+  searchDelayInput?.addEventListener('change', () => {
+    const parsedDelay = Math.trunc(searchDelayInput.valueAsNumber);
+    searchDelayMs = Number.isFinite(parsedDelay)
+      ? Math.min(2000, Math.max(0, parsedDelay))
+      : defaultSearchDelayMs;
+    searchDelayInput.value = String(searchDelayMs);
   });
   splitters.forEach((splitter) => {
     splitter.addEventListener('pointerdown', (event) =>
@@ -1469,7 +1440,7 @@ function initPolicyExplorer() {
     );
   });
   limitInput?.addEventListener('input', () => {
-    const parsed = Number.parseInt(limitInput.value, 10);
+    const parsed = Math.trunc(limitInput.valueAsNumber);
     rowLimit = Number.isFinite(parsed)
       ? Math.min(5000, Math.max(1, parsed))
       : defaultRowLimit;
@@ -1522,10 +1493,13 @@ function initPolicyExplorer() {
   });
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
+    const active = document.activeElement;
+    if (columnMenu?.contains(active)) columnTrigger?.focus();
+    if (viewMenu?.contains(active)) viewTrigger?.focus();
     closeColumnMenu();
     closeViewMenu();
     closeFilterMenu({
-      restoreFocus: Boolean(filterMenu?.contains(document.activeElement)),
+      restoreFocus: Boolean(filterMenu?.contains(active)),
     });
   });
   document.addEventListener('focusin', (event) => {
@@ -1553,7 +1527,10 @@ function initPolicyExplorer() {
         : Math.min(choices.length - 1, Math.max(0, index + step));
     choices[next]?.focus();
   });
-  window.addEventListener('resize', positionFilterMenu);
+  window.addEventListener('resize', () => {
+    closeColumnMenu();
+    positionFilterMenu();
+  });
   window.addEventListener('scroll', positionFilterMenu, {
     capture: true,
     passive: true,
@@ -1563,11 +1540,15 @@ function initPolicyExplorer() {
       requestAnimationFrame(applyTableColumnWidths),
     ).observe(tableWrap);
 
+  for (const [key] of searchOptionEntries) {
+    const value = initialParams.get(key);
+    if (value === 'true' || value === 'false')
+      searchOptions[key] = value === 'true';
+  }
   syncSettingsUi();
   updatePaneLayout();
   searchInput.value =
-    new URLSearchParams(location.search).get(SEARCH_QUERY_PARAM) ||
-    searchInput.value;
+    initialParams.get(SEARCH_QUERY_PARAM) || searchInput.value;
   setBusy(true);
   loadPolicyPayload()
     .then(async ({ data, categories, categoryWarning }) => {
@@ -1592,14 +1573,12 @@ function initPolicyExplorer() {
         selectedId = linkedPolicy.id;
         paneState.detail = true;
         selectedCategoryKey =
-          linkedCategoryKey && categoryMatches(linkedPolicy, linkedCategoryKey)
+          initialParams.has(CATEGORY_QUERY_PARAM) &&
+          categoryMatches(linkedPolicy, linkedCategoryKey)
             ? linkedCategoryKey
             : linkedPolicy.categoryPathKey || '';
         expandTreeForPolicy(linkedPolicy);
-      } else if (new URLSearchParams(location.search).has(POLICY_QUERY_PARAM)) {
-        updatePolicyUrl(null);
       }
-      applyColumnFiltersFromUrl();
       categoryTree = buildCategoryTree();
       updatePaneLayout();
       renderTree();

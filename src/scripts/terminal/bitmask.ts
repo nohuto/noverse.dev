@@ -1,9 +1,7 @@
-import { initFloatingTool } from './tool';
+import { createDraggableDialog } from '../dialogs/draggable';
 
-export const create = () => {
-  const layer = document.getElementById('bitmask-layer') as HTMLDialogElement;
+export const create = (layer: HTMLDialogElement) => {
   const dialog = document.getElementById('bitmask-window')!;
-  const handle = document.getElementById('bitmask-drag')!;
   const field = document.getElementById('bitmask-field')!;
   const decInput = document.getElementById('bitmask-dec') as HTMLInputElement;
   const hexInput = document.getElementById('bitmask-hex') as HTMLInputElement;
@@ -135,13 +133,14 @@ export const create = () => {
       if (action === 'invert') value ^= maxValue;
       render();
     });
-  const open = initFloatingTool({
+  const openDialog = createDraggableDialog({
     layer,
     dialog,
-    handle,
-    hash: 'bitmask',
-    focusTarget: () => bitControls[0]?.button,
+    handle: document.getElementById('bitmask-drag')!,
+    resizeHandle: dialog.querySelector<HTMLElement>('.tool-resize-handle'),
+    margin: 12,
+    topBiased: true,
   });
   render();
-  return open;
+  return () => openDialog({ initialFocus: bitControls[0]!.button });
 };

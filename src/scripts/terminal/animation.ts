@@ -2,11 +2,13 @@ export function startTerminalAnimation(
   {
     output,
     form,
+    isFloating,
     addNodeLine,
     scrollToBottom,
   }: {
     output: HTMLElement;
     form: HTMLFormElement;
+    isFloating(): boolean;
     addNodeLine(node: Node, className: string): HTMLElement;
     scrollToBottom(): void;
   },
@@ -68,11 +70,11 @@ export function startTerminalAnimation(
   };
 
   const applyRequestedSize = () => {
-    const lineWidth = Math.max(1, line.clientWidth);
-    const outputHeight = Math.max(1, output.clientHeight);
-    const inputHeight = form.offsetHeight || 0;
-    const maxWidth = lineWidth;
-    const maxHeight = Math.max(80, outputHeight - inputHeight - 12);
+    const outputHeight = isFloating()
+      ? output.clientHeight
+      : window.innerHeight;
+    const maxWidth = Math.max(1, line.clientWidth);
+    const maxHeight = Math.max(80, outputHeight - form.offsetHeight - 12);
     const nextWidth = requestedWidth
       ? Math.min(requestedWidth, maxWidth)
       : maxWidth;
@@ -203,7 +205,7 @@ export function startTerminalAnimation(
   resizeObserver.observe(output);
   document.addEventListener('theme-change', updateSize);
   reducedMotion.addEventListener('change', resume);
-  requestAnimationFrame(updateSize);
+  applyRequestedSize();
 
   return () => {
     stopped = true;

@@ -11,11 +11,14 @@ import {
   rootPath,
 } from './paths';
 import { completeCommand, parseCommand } from './commands';
+import { initFloatingTool } from './tool';
 import { backgrounds, themes, THEME_SYSTEM } from '../../data/themes';
+import { withZenMode } from '../../utils/zen-mode';
 
 const TIMESTAMP_REFRESH_MS = 60_000;
 const consoleHistory: string[] = [];
-let consoleHistoryIndex = -1;
+let consoleHistoryIndex = 0;
+let draft = '';
 let consoleAnimationCleanup: (() => void) | null = null;
 let consoleAnimationRequest = 0;
 
@@ -90,6 +93,7 @@ function initConsoleWindow() {
       dragged = true;
     },
   });
+  return isFloating;
 }
 
 function initConsole() {
@@ -102,16 +106,14 @@ function initConsole() {
   ) as HTMLTextAreaElement;
   const preview = document.getElementById('console-preview')!;
 
-  initConsoleWindow();
+  const isFloating = initConsoleWindow();
 
   const promptUser = 'nohuto';
   const promptHost = 'noverse';
   let currentPath = rootPath;
-  const promptEl = consoleRoot.querySelector('.console-prompt');
+  const promptEl = consoleRoot.querySelector('.console-prompt')!;
   const timestampEl = document.getElementById('console-timestamp');
   const URL_PATTERN = /https?:\/\/[^\s<>"'`]+/i;
-  let promptIndent = '';
-  let promptMetricsDirty = true;
   let caretRaf = 0;
   let pendingLineFragment: DocumentFragment | null = null;
   const typedBeforeCaret = document.createTextNode('');
@@ -136,31 +138,14 @@ function initConsole() {
     );
   };
 
-  const invalidatePromptMetrics = () => {
-    promptMetricsDirty = true;
-  };
-
-  const updatePrompt = () => {
-    if (promptEl) {
-      promptEl.textContent = `${promptUser}@${promptHost}:${formatDisplayPath(currentPath)}$`;
-      invalidatePromptMetrics();
-    }
-  };
-
-  const updatePromptIndent = (force = false) => {
-    if (!promptEl) return promptIndent;
-    if (!force && !promptMetricsDirty) return promptIndent;
-    const nextIndent = `${promptEl.textContent.length + 1}ch`;
-    if (nextIndent !== promptIndent) {
-      promptIndent = nextIndent;
-      form.style.setProperty('--console-prompt-indent', promptIndent);
-    }
-    promptMetricsDirty = false;
-    return promptIndent;
-  };
-
   const promptLabel = () =>
     `${promptUser}@${promptHost}:${formatDisplayPath(currentPath)}$`;
+
+  const updatePrompt = () => {
+    const label = promptLabel();
+    promptEl.textContent = label;
+    form.style.setProperty('--console-prompt-indent', `${label.length + 1}ch`);
+  };
 
   const updateTimestamp = () => {
     if (!timestampEl) return;
@@ -204,7 +189,6 @@ function initConsole() {
   };
 
   const updateCaret = () => {
-    updatePromptIndent();
     const value = input.value;
     const pos =
       typeof input.selectionStart === 'number'
@@ -278,9 +262,10 @@ function initConsole() {
     return line;
   };
 
-  const addIndentedLines = (items: readonly string[], className = '') => {
-    items.forEach((item) => addLine(`  ${item}`, className));
-  };
+  const addIndentedLines = (items: readonly string[], className = '') =>
+    withLineBatch(() =>
+      items.forEach((item) => addLine(`  ${item}`, className)),
+    );
 
   const parseAnimationDimension = (value: string | undefined) => {
     if (value == null || value === '') return null;
@@ -296,17 +281,18 @@ function initConsole() {
     requestedWidth: number | null = null,
     requestedHeight: number | null = null,
   ) => {
+    stopConsoleAnimation();
+    const request = consoleAnimationRequest;
     try {
-      stopConsoleAnimation();
-      const request = consoleAnimationRequest;
       const { startTerminalAnimation } = await import('./animation');
       if (request !== consoleAnimationRequest) return;
       consoleAnimationCleanup = startTerminalAnimation(
-        { output, form, addNodeLine, scrollToBottom },
+        { output, form, isFloating, addNodeLine, scrollToBottom },
         requestedWidth,
         requestedHeight,
       );
     } catch (error) {
+      if (request !== consoleAnimationRequest) return;
       console.error(error);
       addLine('animation unavailable', 'muted');
     }
@@ -352,26 +338,15 @@ function initConsole() {
     });
   };
 
-  const createLazyTool = (
-    load: () => Promise<{ create: () => () => void }>,
-  ) => {
-    let tool: Promise<() => void> | undefined;
-    return async () => {
-      try {
-        (await (tool ??= load().then((module) => module.create())))();
-      } catch (error) {
-        console.error(error);
-        tool = undefined;
-        addLine('Tool unavailable. Please try again.', 'muted');
-      }
-    };
-  };
-
-  const openBitmaskTool = createLazyTool(() => import('./bitmask'));
+  const openBitmaskTool = initFloatingTool(
+    'bitmask',
+    async (layer) => (await import('./bitmask')).create(layer),
+    () => addLine('Tool unavailable. Please try again.', 'muted'),
+  );
 
   const navigateToPath = (nextPath: string) => {
     const target = getNavigationTarget(nextPath, location.pathname);
-    if (target) location.href = target;
+    if (target) location.href = withZenMode(target, new URL(location.href));
   };
 
   const themeNames: readonly string[] = themes.map(([value]) => value);
@@ -506,7 +481,7 @@ function initConsole() {
         return;
       }
       addLine('animation', 'muted');
-      startTrippyAnimation(requestedWidth, requestedHeight);
+      return startTrippyAnimation(requestedWidth, requestedHeight);
     },
     clear: () => {
       stopConsoleAnimation();
@@ -539,30 +514,32 @@ function initConsole() {
     await handler(args);
   };
 
-  const autocomplete = () => {
-    const completion = getCompletion();
-    if (!completion) return;
-    input.value = completion;
-    updateCaret();
+  const revealPrompt = () => {
+    if (document.activeElement === input)
+      form.scrollIntoView({ block: 'nearest' });
   };
+  document
+    .getElementById('bitmask-layer')!
+    .addEventListener('close', revealPrompt);
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const value = input.value;
-    if (value.trim()) {
-      consoleHistory.push(value);
-      consoleHistoryIndex = consoleHistory.length;
-    }
+    if (value.trim()) consoleHistory.push(value);
+    consoleHistoryIndex = consoleHistory.length;
+    draft = '';
     input.value = '';
     scheduleCaretUpdate();
     await runCommand(value);
-    scrollToBottom();
+    revealPrompt();
   });
 
   ['input', 'keyup', 'click', 'focus'].forEach((eventName) => {
     input.addEventListener(eventName, scheduleCaretUpdate);
   });
-  new ResizeObserver(scheduleCaretUpdate).observe(form);
+  new ResizeObserver(() => {
+    if (input.value) revealPrompt();
+  }).observe(form);
   input.addEventListener('focus', () => {
     setInputActive(true);
     scheduleCaretUpdate();
@@ -587,25 +564,21 @@ function initConsole() {
         completion.startsWith(value);
       if (!canApply) return;
       e.preventDefault();
-      autocomplete();
+      input.value = completion;
+      updateCaret();
+      revealPrompt();
       return;
     }
-    if (e.key === 'ArrowUp') {
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       e.preventDefault();
-      if (consoleHistory.length === 0) return;
-      consoleHistoryIndex = Math.max(0, consoleHistoryIndex - 1);
-      input.value = consoleHistory[consoleHistoryIndex] || '';
+      const step = e.key === 'ArrowUp' ? -1 : 1;
+      const next = consoleHistoryIndex + step;
+      if (next < 0 || next > consoleHistory.length) return;
+      if (consoleHistoryIndex === consoleHistory.length) draft = input.value;
+      consoleHistoryIndex = next;
+      input.value = consoleHistory[next] ?? draft;
       scheduleCaretUpdate();
-    }
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      if (consoleHistory.length === 0) return;
-      consoleHistoryIndex = Math.min(
-        consoleHistory.length,
-        consoleHistoryIndex + 1,
-      );
-      input.value = consoleHistory[consoleHistoryIndex] || '';
-      scheduleCaretUpdate();
+      revealPrompt();
     }
   });
 
@@ -632,18 +605,12 @@ function initConsole() {
   );
 
   updatePrompt();
-  updatePromptIndent();
   updateTimestamp();
   setInterval(updateTimestamp, TIMESTAMP_REFRESH_MS);
 
   requestAnimationFrame(() => {
     input.focus({ preventScroll: true });
     setInputActive(true);
-    scheduleCaretUpdate();
-  });
-
-  document.fonts.ready.then(() => {
-    invalidatePromptMetrics();
     scheduleCaretUpdate();
   });
 
@@ -657,6 +624,5 @@ function initConsole() {
     addLine(' ');
     commands.help?.([]);
   });
-  if (location.hash.toLowerCase() === '#bitmask') openBitmaskTool();
 }
 initConsole();

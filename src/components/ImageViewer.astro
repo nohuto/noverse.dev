@@ -19,7 +19,9 @@ import Icon from './ui/Icon.astro';
   const dialog = document.querySelector<HTMLDialogElement>('.image-viewer');
   const image = dialog?.querySelector('img');
   if (dialog && image) {
-    const open = (src: string, alt: string) => {
+    let trigger: HTMLElement;
+    const open = (from: HTMLElement, src: string, alt: string) => {
+      trigger = from;
       image.src = src;
       image.alt = alt;
       dialog.showModal();
@@ -33,39 +35,61 @@ import Icon from './ui/Icon.astro';
         !event.metaKey &&
         !event.shiftKey &&
         !event.altKey;
-      if (link && plain) {
-        event.preventDefault();
-        open(link.href, link.dataset.imageView || '');
-        return;
-      }
-      const docImage = target?.closest<HTMLImageElement>(
-        '.sl-markdown-content img',
-      );
-      if (docImage && !docImage.closest('a'))
-        open(docImage.currentSrc || docImage.src, docImage.alt);
+      if (!link || !plain) return;
+      event.preventDefault();
+      open(link, link.href, link.dataset.imageView || '');
     });
-    for (const docImage of document.querySelectorAll<HTMLImageElement>(
-      '.sl-markdown-content img',
-    )) {
-      if (docImage.closest('a')) continue;
+    const docImages = document.querySelectorAll<HTMLImageElement>(
+      '.sl-markdown-content img:not(a img, .not-content img)',
+    );
+    const heading =
+      document.querySelector('h1')?.textContent?.trim() || document.title;
+    docImages.forEach((docImage, index) => {
+      const label =
+        docImage.alt.trim() ||
+        docImage.title ||
+        `${heading} image ${index + 1} of ${docImages.length}`;
+      const show = () =>
+        open(docImage, docImage.currentSrc || docImage.src, label);
       docImage.tabIndex = 0;
       docImage.setAttribute('role', 'button');
+      docImage.setAttribute('aria-label', `Open full-size ${label}`);
       docImage.setAttribute('aria-haspopup', 'dialog');
+      docImage.addEventListener('click', show);
       docImage.addEventListener('keydown', (event) => {
         if (event.key !== 'Enter' && event.key !== ' ') return;
         event.preventDefault();
-        open(docImage.currentSrc || docImage.src, docImage.alt);
+        show();
       });
-    }
+    });
     dialog.addEventListener('click', (event) => {
       if (event.target !== image) dialog.close();
     });
-    dialog.addEventListener('close', () => image.removeAttribute('src'));
+    dialog.addEventListener('close', () => {
+      if (dialog.open) return;
+      image.removeAttribute('src');
+      if (!trigger.getClientRects().length && trigger.dataset.imageView) {
+        const links =
+          document.querySelectorAll<HTMLAnchorElement>('a[data-image-view]');
+        trigger =
+          [...links].find(
+            (link) =>
+              link.dataset.imageView === trigger.dataset.imageView &&
+              link.getClientRects().length,
+          ) ?? trigger;
+      }
+      trigger.focus({ preventScroll: true });
+      trigger.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
     image.addEventListener('error', () => dialog.close());
   }
 </script>
 
 <style is:global>
+  html:has(.image-viewer[open]) {
+    overflow: hidden;
+  }
+
   .image-viewer {
     width: 100vw;
     max-width: none;
@@ -153,7 +177,7 @@ import Icon from './ui/Icon.astro';
     }
   }
 
-  .sl-markdown-content img:not(a img) {
+  .sl-markdown-content img[aria-haspopup='dialog'] {
     cursor: zoom-in;
   }
 </style>

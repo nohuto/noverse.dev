@@ -2,6 +2,7 @@ import { wildcardMatch } from './wildcard';
 import '../../styles/select.css';
 
 const DEFAULT_LIMIT = 300;
+const pageHeader = document.querySelector<HTMLElement>('header.header');
 
 type Item = { value: string; text: string; lower: string; disabled: boolean };
 
@@ -79,6 +80,7 @@ document
     }
 
     if (isSearchable) {
+      list.tabIndex = -1;
       searchInput = document.createElement('input');
       searchInput.type = 'text';
       searchInput.className = 'select-search';
@@ -140,6 +142,7 @@ document
           const button = document.createElement('button');
           button.type = 'button';
           button.className = 'select-option';
+          if (isSearchable) button.tabIndex = -1;
           const text = document.createElement('span');
           text.className = 'select-option-label';
           text.textContent = item.text;
@@ -202,7 +205,8 @@ document
         menu.style.width = `${triggerRect.width}px`;
       }
       const below = Math.max(0, innerHeight - triggerRect.bottom - 12);
-      const above = Math.max(0, triggerRect.top - 12);
+      const top = menu.popover ? 0 : (pageHeader?.offsetHeight ?? 0);
+      const above = Math.max(0, triggerRect.top - top - 12);
       const menuHeight = menu.offsetHeight;
       const openUp = below < menuHeight && above > below;
       const chromeHeight = menuHeight - list.offsetHeight;
@@ -213,7 +217,7 @@ document
 
       const menuRect = menu.getBoundingClientRect();
       const overflow = openUp
-        ? 8 - menuRect.top
+        ? top + 8 - menuRect.top
         : menuRect.bottom - (innerHeight - 8);
       if (overflow > 0)
         list.style.maxHeight = `${Math.max(0, list.offsetHeight - Math.ceil(overflow))}px`;
@@ -271,14 +275,24 @@ document
     select.addEventListener('value-updated', syncMenuOptions);
     select.addEventListener('options-updated', (event) => {
       const detail = (event as CustomEvent).detail;
-      if (searchInput && detail?.resetSearch)
+      const focused = list.querySelector<HTMLElement>(':focus')?.dataset.value;
+      if (searchInput && openSelectUI !== wrapper)
         searchValue = searchInput.value = '';
       if (Array.isArray(detail?.options))
         items = detail.options.map((value: string) => toItem(value));
       else readItems();
       optionsDirty = true;
       syncMenuOptions();
+      if (focused !== undefined) {
+        const option = list.querySelector<HTMLButtonElement>(
+          `[data-value="${CSS.escape(focused)}"]`,
+        );
+        if (option) showOption(option);
+        else (searchInput ?? trigger).focus({ preventScroll: true });
+      }
     });
+    if (menu.popover)
+      list.addEventListener('mousedown', (event) => event.preventDefault());
     list.addEventListener('click', (event) => {
       const option = (event.target as Element).closest<HTMLButtonElement>(
         '.select-option',
@@ -307,6 +321,10 @@ document
         toggleOpen(event.key === 'ArrowUp' ? 'last' : 'active');
     });
     list.addEventListener('keydown', (event) => {
+      if (event.key === 'Tab') {
+        if (!isSearchable) closeSelectUIs({ restoreFocus: true });
+        return;
+      }
       const options = Array.from(
         list.querySelectorAll<HTMLButtonElement>(
           '.select-option:not(:disabled)',
@@ -328,8 +346,6 @@ document
             : (index - 1 + options.length) % options.length;
       else if (event.key === 'Home') nextIndex = 0;
       else if (event.key === 'End') nextIndex = options.length - 1;
-      else if (event.key === 'Tab')
-        return closeSelectUIs({ restoreFocus: true });
       else if (
         event.key.length === 1 &&
         !event.ctrlKey &&
@@ -357,12 +373,6 @@ document
       event.preventDefault();
       showOption(options[nextIndex]);
     });
-    menu.addEventListener('keydown', (event) => {
-      if (event.key !== 'Tab') return;
-      requestAnimationFrame(() => {
-        if (!wrapper.contains(document.activeElement)) closeSelectUIs();
-      });
-    });
     searchInput?.addEventListener('keydown', (event) => {
       if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
       event.preventDefault();
@@ -373,11 +383,11 @@ document
       refresh();
     });
     limitInput?.addEventListener('input', () => {
-      const value = Number.parseInt(limitInput!.value, 10);
+      const value = Math.trunc(limitInput!.valueAsNumber);
       if (value > 0) setLimit(value);
     });
     unlimitedInput?.addEventListener('change', () => {
-      const value = Number.parseInt(limitInput!.value, 10);
+      const value = Math.trunc(limitInput!.valueAsNumber);
       setLimit(
         unlimitedInput!.checked ? Infinity : value > 0 ? value : DEFAULT_LIMIT,
       );
@@ -390,9 +400,11 @@ document
     select.setAttribute('aria-hidden', 'true');
   });
 
-document.addEventListener('pointerdown', (event) => {
-  if (!(event.target as Element).closest('.select-ui')) closeSelectUIs();
-});
+for (const type of ['pointerdown', 'focusin'])
+  document.addEventListener(type, (event) => {
+    if (openSelectUI && !openSelectUI.contains(event.target as Node))
+      closeSelectUIs();
+  });
 document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape' || !openSelectUI) return;
   event.preventDefault();

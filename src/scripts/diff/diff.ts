@@ -103,7 +103,7 @@ const replaceOptions = (
   if (selected) select.value = selected;
   select.dispatchEvent(
     new CustomEvent('options-updated', {
-      detail: { resetSearch: true, options: virtual ? options : null },
+      detail: { options: virtual ? options : null },
     }),
   );
   return selected;
@@ -181,6 +181,7 @@ let listToken = 0;
 let currentViewMode = 'side-by-side';
 let currentFontStep = 0;
 let isMaximized = false;
+let restoreScrollY = 0;
 let lastRender:
   | null
   | { kind: Kind; single: true; leftSource: string; options: DisplayOptions }
@@ -213,6 +214,7 @@ const startListLoad = () => {
 
 const setMaximized = (maximized: boolean) => {
   if (isMaximized === maximized) return;
+  if (maximized) restoreScrollY = window.scrollY;
   isMaximized = maximized;
   root.classList.toggle('bindiff-maximized', maximized);
   document.body.classList.toggle('bindiff-maximized', maximized);
@@ -228,6 +230,9 @@ const setMaximized = (maximized: boolean) => {
   } else {
     delete maximizeButton.dataset.tip;
     maximizeButton.removeAttribute('aria-keyshortcuts');
+    window.scrollTo(0, restoreScrollY);
+    if (root.contains(document.activeElement))
+      document.activeElement?.scrollIntoView({ block: 'nearest' });
   }
 };
 
@@ -314,6 +319,7 @@ const nextSourceSignal = () => {
 };
 
 const setKind = async (kind: Kind, request: number) => {
+  settingsButton.disabled = true;
   const { source } = await SOURCES[kind]();
   if (request !== kindRequest) return false;
   activeSource = source;
@@ -482,70 +488,76 @@ const rerender = () => {
       lastRender.options,
     );
   setResultUi(true, !lastRender.single);
-  updateUrl();
 };
 
-const refreshNames = async (preferredName = '', { autoRun = false } = {}) => {
+const clearNames = () => replaceOptions(nameSelect, [], '', { virtual: true });
+
+const refreshNames = async (preferredName = '') => {
   const left = leftSelect.value;
   const right = rightSelect.value;
   const module = moduleSelect.value;
-  if (!left || !right || !module) return;
+  if (!left || !right || !module) return false;
   const currentToken = startListLoad();
   try {
     const [leftList, rightList] = await Promise.all([
       activeSource.listNames(left, module),
       activeSource.listNames(right, module),
     ]);
-    if (currentToken !== listToken) return;
+    if (currentToken !== listToken) return false;
     leftFiles = new Map(leftList.map((file) => [file.name, file]));
     rightFiles = new Map(rightList.map((file) => [file.name, file]));
     const names = leftList.map((file) => file.name).sort(COLLATOR.compare);
-    const selected = replaceOptions(nameSelect, names, preferredName, {
+    const latest = nameSelect.value || preferredName;
+    const selected = replaceOptions(nameSelect, names, latest, {
       virtual: true,
     });
     displayButton.disabled = names.length === 0;
     runButton.disabled = !rightFiles.has(selected);
-    if (!names.length) clearResult();
-    else if (autoRun && rightFiles.has(selected)) await runCompare();
+    return true;
   } catch (error) {
-    if (currentToken === listToken)
+    if (currentToken === listToken) {
+      clearNames();
+      if (!preferredName) updateUrl();
       showError('Couldn’t load file names. Please try again.', error);
+    }
+    return false;
   } finally {
     if (currentToken === listToken) setBusy(false);
   }
 };
 
-const refreshModules = async (
-  preferredModule = '',
-  preferredName = '',
-  { autoRun = false } = {},
-) => {
+const refreshModules = async (preferredModule = '', preferredName = '') => {
   const left = leftSelect.value;
   const right = rightSelect.value;
-  if (!left || !right) return;
+  if (!left || !right) return false;
   const currentToken = startListLoad();
   try {
     const [leftModules, rightModules] = await Promise.all([
       activeSource.listModules(left),
       activeSource.listModules(right),
     ]);
-    if (currentToken !== listToken) return;
+    if (currentToken !== listToken) return false;
     const modules = leftModules
       .filter((module) => rightModules.includes(module))
       .sort(COLLATOR.compare);
-    const selected = replaceOptions(
+    replaceOptions(
       moduleSelect,
       modules,
       preferredModule || activeSource.defaultModule,
     );
-    if (!modules.length) clearResult();
-    else
-      await refreshNames(preferredName, {
-        autoRun: autoRun && Boolean(selected),
-      });
+    if (!modules.length) {
+      clearNames();
+      return true;
+    }
+    return await refreshNames(preferredName);
   } catch (error) {
-    if (currentToken === listToken)
+    if (currentToken === listToken) {
+      replaceOptions(moduleSelect, [], '');
+      clearNames();
+      updateUrl();
       showError('Couldn’t load modules. Please try again.', error);
+    }
+    return false;
   } finally {
     if (currentToken === listToken) setBusy(false);
   }
@@ -556,7 +568,7 @@ const refreshReleases = async (preferred: Selection) => {
   clearResult();
   for (const select of [leftSelect, rightSelect, moduleSelect])
     replaceOptions(select, [], '');
-  replaceOptions(nameSelect, [], '', { virtual: true });
+  clearNames();
   try {
     const releases = [...(await activeSource.listReleases())].sort(
       compareReleaseNames,
@@ -565,10 +577,13 @@ const refreshReleases = async (preferred: Selection) => {
     const pick = (...candidates: (string | undefined)[]) =>
       candidates.find((release) => release && releases.includes(release));
     const left = pick(preferred.left, DEFAULT_LEFT_RELEASE) || releases[0]!;
-    const other = releases.find((release) => release !== left) || left;
-    const right = pick(preferred.right, DEFAULT_RIGHT_RELEASE) || other;
+    const right =
+      pick(preferred.right) ||
+      (left !== DEFAULT_RIGHT_RELEASE && pick(DEFAULT_RIGHT_RELEASE)) ||
+      releases.find((release) => release !== left) ||
+      left;
     replaceOptions(leftSelect, releases, left);
-    replaceOptions(rightSelect, releases, right !== left ? right : other);
+    replaceOptions(rightSelect, releases, right);
     await refreshModules(preferred.module, preferred.name);
   } catch (error) {
     if (currentToken === listToken)
@@ -579,7 +594,7 @@ const refreshReleases = async (preferred: Selection) => {
 };
 
 const currentFiles = () => {
-  const name = nameSelect.value.trim();
+  const name = nameSelect.value;
   return { leftFile: leftFiles.get(name), rightFile: rightFiles.get(name) };
 };
 
@@ -676,7 +691,10 @@ kindButtons.forEach((button) => {
   button.addEventListener('click', async () => {
     const kind = toKind(button.dataset.kind);
     if (kind === activeKind) {
-      if (activeSource) kindRequest += 1;
+      if (activeSource) {
+        kindRequest += 1;
+        settingsButton.disabled = false;
+      }
       return;
     }
     rememberSelection();
@@ -687,29 +705,31 @@ kindButtons.forEach((button) => {
       await refreshReleases(selectionMemory.get(kind) || {});
       updateUrl();
     } catch (error) {
-      if (request === kindRequest)
+      if (request === kindRequest) {
+        settingsButton.disabled = !activeSource;
         showError('Couldn’t load this source. Please try again.', error);
+      }
     } finally {
       setBusy(false);
     }
   });
 });
 
-[leftSelect, rightSelect].forEach((select) =>
-  select.addEventListener('change', () => {
+[leftSelect, rightSelect, moduleSelect].forEach((select) =>
+  select.addEventListener('change', async () => {
     clearResult();
-    refreshModules(moduleSelect.value, nameSelect.value);
+    const loaded =
+      select === moduleSelect
+        ? await refreshNames()
+        : await refreshModules(moduleSelect.value);
+    if (loaded) updateUrl();
   }),
 );
-moduleSelect.addEventListener('change', () => {
-  clearResult();
-  refreshNames(nameSelect.value);
-});
 nameSelect.addEventListener('change', () => {
   token += 1;
   runButton.disabled = !rightFiles.has(nameSelect.value);
   sourceRequest?.abort();
-  setBusy(false);
+  if (leftFiles.size) setBusy(false);
   clearResult();
   rememberSelection();
   updateUrl();
@@ -722,16 +742,21 @@ fontDecreaseButton.addEventListener('click', () =>
 fontIncreaseButton.addEventListener('click', () =>
   setFontStep(currentFontStep + 1),
 );
-swapButton.addEventListener('click', () => {
+swapButton.addEventListener('click', async () => {
   [leftSelect.value, rightSelect.value] = [rightSelect.value, leftSelect.value];
   for (const select of [leftSelect, rightSelect])
     select.dispatchEvent(new Event('value-updated'));
-  refreshModules(moduleSelect.value, nameSelect.value, { autoRun: true });
+  if (await refreshModules(moduleSelect.value)) {
+    updateUrl();
+    if (runButton.disabled) clearResult();
+    else await runCompare();
+  }
 });
 viewButtons.forEach((button) => {
   button.addEventListener('click', () => {
     if (button.dataset.mode === currentViewMode) return;
     setViewMode(button.dataset.mode);
+    updateUrl();
     rerender();
   });
 });

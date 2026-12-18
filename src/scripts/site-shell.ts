@@ -13,7 +13,11 @@ const resizer = document.querySelector<HTMLElement>('.sidebar-resizer');
 const toggles = document.querySelectorAll<HTMLButtonElement>(
   '[data-sidebar-toggle]',
 );
-let width = Number(storageGet('sidebar-width'));
+const savedWidth = Number(storageGet('sidebar-width'));
+let width =
+  Number.isFinite(savedWidth) && savedWidth > 0
+    ? savedWidth
+    : SIDEBAR_DEFAULT_WIDTH;
 let collapsed = root.hasAttribute('data-sidebar-collapsed');
 
 const updateSidebar = () => {
@@ -42,6 +46,19 @@ const setWidth = (value: number) => {
 };
 updateSidebar();
 window.addEventListener('resize', updateSidebar);
+matchMedia('(min-width: 50em)').addEventListener('change', ({ matches }) => {
+  if (matches)
+    document
+      .querySelectorAll('.main-frame[inert], .sl-skip-link[inert]')
+      .forEach((element) => element.removeAttribute('inert'));
+});
+const mobileToc = document.querySelector<HTMLDetailsElement>(
+  '#starlight__mobile-toc',
+);
+mobileToc?.addEventListener('focusout', ({ relatedTarget }) => {
+  if (relatedTarget instanceof Node && !mobileToc.contains(relatedTarget))
+    mobileToc.open = false;
+});
 toggles.forEach((button) =>
   button.addEventListener('click', () => setCollapsed(!collapsed)),
 );

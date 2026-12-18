@@ -76,6 +76,7 @@ document.addEventListener('focusin', (event) => {
 });
 for (const type of ['pointerout', 'focusout'])
   document.addEventListener(type, (event) => {
+    if (event instanceof PointerEvent && event.pointerType === 'touch') return;
     if (type === 'focusout') focusTarget = null;
     if (
       !target ||
@@ -102,9 +103,15 @@ for (const type of ['pointerout', 'focusout'])
 for (const type of ['pointerdown', 'click'])
   document.addEventListener(
     type,
-    () => {
+    (event) => {
       tabbing = false;
       focusTarget = null;
+      const element = hintTarget(event);
+      if (element?.hasAttribute('data-tip-toggle')) {
+        if (type === 'pointerdown') return;
+        if (element !== target || !tip.matches(':popover-open'))
+          return show(element, 0);
+      }
       hide();
     },
     true,

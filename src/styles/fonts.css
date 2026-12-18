@@ -50,14 +50,14 @@
 }
 
 :root {
-  --font-family: 'Red Hat Text', system-ui, sans-serif;
+  --font-family: 'Noverse Text', monospace;
   --font-weight-body: 400;
   --font-scale: 1;
   --font-family-mono: 'JetBrains Mono', monospace;
   --font-weight-code: 400;
   --text-size: 1;
-  --font-step: 2rem;
-  --font-step-caps: 0.5rem;
+  --font-step: 0rem;
+  --font-step-caps: 0rem;
   --text-scale: calc(var(--text-size) * var(--font-scale));
   --font-size-meta: calc(
     (11rem + var(--font-step-caps)) / 16 * var(--text-scale)
@@ -86,10 +86,10 @@
   }
 }
 
-:root[data-typeface='juliamono'] {
-  --font-family: 'Noverse Text', monospace;
-  --font-step: 0rem;
-  --font-step-caps: 0rem;
+:root[data-typeface='redhat'] {
+  --font-family: 'Red Hat Text', system-ui, sans-serif;
+  --font-step: 2rem;
+  --font-step-caps: 0.5rem;
 }
 
 :root[data-code-font='juliamono'] {

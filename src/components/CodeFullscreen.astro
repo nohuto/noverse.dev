@@ -29,6 +29,8 @@ import '../styles/code-blocks.css';
     '#code-expand-button',
   )!;
   const placeholder = document.createElement('div');
+  const content = document.createElement('div');
+  content.className = 'expressive-code';
   let trigger: HTMLButtonElement | null = null;
 
   for (const frame of document.querySelectorAll<HTMLElement>(
@@ -60,20 +62,23 @@ import '../styles/code-blocks.css';
       dialog.close();
       return;
     }
-    const block = button.closest<HTMLElement>('.expressive-code')!;
-    placeholder.style.height = `${block.offsetHeight}px`;
-    placeholder.style.margin = getComputedStyle(block).margin;
-    block.replaceWith(placeholder);
-    dialog.append(block);
+    const frame = button.closest<HTMLElement>('.frame')!;
+    placeholder.style.height = `${frame.offsetHeight}px`;
+    frame.replaceWith(placeholder);
+    content.append(frame);
+    dialog.append(content);
     trigger = button;
     setExpanded(button, true);
     dialog.showModal();
+    dialog.scrollTo(0, 0);
     button.focus({ preventScroll: true });
   });
 
   dialog.addEventListener('close', () => {
-    placeholder.replaceWith(dialog.firstElementChild!);
+    content.remove();
+    placeholder.replaceWith(content.firstElementChild!);
     setExpanded(trigger!, false);
+    trigger!.scrollIntoView({ block: 'nearest' });
     trigger!.focus({ preventScroll: true });
     trigger = null;
   });

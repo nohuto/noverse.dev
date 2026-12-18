@@ -31,16 +31,17 @@ const { hasSidebar } = Astro.locals.starlightRoute;
   <span class="header-divider mobile-divider" aria-hidden="true"></span>
   <div class="search-wrapper sl-flex print:hidden">
     <Search />
-    <div class="sl-flex md:sl-hidden">
-      <AppearanceToggle />
-    </div>
   </div>
-  <div class="sl-hidden md:sl-flex print:hidden right-group">
-    <IconLinks />
-    <KeyboardShortcuts />
-    <span class="header-divider" aria-hidden="true"></span>
+  <div class="right-group sl-flex print:hidden">
+    <div class="desktop-links sl-hidden md:sl-flex">
+      <IconLinks />
+      <KeyboardShortcuts />
+      <span class="header-divider" aria-hidden="true"></span>
+    </div>
     <AppearanceToggle />
-    <ThemeControls />
+    <div class="sl-hidden md:sl-flex">
+      <ThemeControls />
+    </div>
   </div>
 </div>
 
@@ -84,10 +85,6 @@ const { hasSidebar } = Astro.locals.starlightRoute;
       .header :global(.mobile-section-links) {
         margin-inline-start: auto;
       }
-      .search-wrapper {
-        align-items: center;
-        gap: 4px;
-      }
       .mobile-divider {
         margin-inline: 5px;
       }
@@ -96,9 +93,6 @@ const { hasSidebar } = Astro.locals.starlightRoute;
       .mobile-divider {
         display: none;
       }
-    }
-
-    @media (min-width: 50rem) {
       .header {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -112,14 +106,13 @@ const { hasSidebar } = Astro.locals.starlightRoute;
       }
       .right-group {
         justify-self: end;
+        padding-inline-end: 0.5rem;
       }
-    }
-
-    .right-group {
-      --header-control-gap: 0.75rem;
-      align-items: center;
-      gap: var(--header-control-gap);
-      padding-inline-end: 0.5rem;
+      .right-group,
+      .desktop-links {
+        align-items: center;
+        gap: 0.75rem;
+      }
     }
 
     .header :global(.icon-button) {

@@ -435,20 +435,6 @@ export const getPolicyStorageGroups = (policy: RawPolicy) => {
   });
 };
 
-const getPolicyValueGroups = (policy: RawPolicy) =>
-  getPolicyStorageGroups(policy).flatMap((group) =>
-    group.entries.map((entry) => ({
-      valueName: entry.valueName,
-      keyPaths: group.keyPaths,
-      meta: entry.meta,
-      rows: entry.rows.map((row) => ({
-        type: row.type,
-        registryType: row.registryType,
-        text: [row.label, row.value].filter((value) => value !== '').join(': '),
-      })),
-    })),
-  );
-
 export const splitSearchTerms = (value: string) => {
   const terms: string[] = [];
   String(value || '').replace(/"([^"]+)"|(\S+)/g, (_, quoted, bare) => {
@@ -470,29 +456,23 @@ export const categoryMatches = (policy: Policy, categoryKey: string) => {
 export const preparePolicySearchFields = (policy: Policy) => {
   if (policy.searchFields.registry) return;
   const elements = Array.isArray(policy.Elements) ? policy.Elements : [];
-  const valueGroups = getPolicyValueGroups(policy);
-  const keyText = [
-    ...(policy.KeyPath || []),
-    ...valueGroups.flatMap((group) => group.keyPaths),
-  ].join(' ');
-  policy.searchFields.registry = [
-    keyText,
-    policy.ValueName,
-    getPolicyValue(policy),
-  ]
-    .filter((value) => value !== null && value !== undefined && value !== '')
-    .map(String);
+  const registry = new Set(policy.KeyPath);
+  registry.add(getPolicyValue(policy));
+  const details: string[] = [];
+  for (const { keyPaths, entries } of getPolicyStorageGroups(policy)) {
+    for (const path of keyPaths) registry.add(path);
+    for (const { valueName, meta, rows } of entries) {
+      registry.add(valueName);
+      for (const item of meta) details.push(item.label, ...item.values);
+      for (const { type, registryType, label, value } of rows)
+        details.push(type, registryType, value ? `${label}: ${value}` : label);
+    }
+  }
+  policy.searchFields.registry = [...registry];
   policy.searchFields.details = [
     policy.Supported,
     policy.ExplainText,
-    valueGroups
-      .flatMap((group) => [
-        group.valueName,
-        ...group.keyPaths,
-        ...group.meta.flatMap((item) => [item.label, ...item.values]),
-        ...group.rows.flatMap((row) => [row.type, row.registryType, row.text]),
-      ])
-      .join(' '),
+    details.join(' '),
     elements
       .map(
         (element) => `${element.Type || ''} ${getElementRegistryType(element)}`,

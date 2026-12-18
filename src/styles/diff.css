@@ -89,6 +89,8 @@
 
 .diff-kind-field {
   flex: 0 0 auto;
+  align-self: end;
+  justify-content: flex-end;
 }
 
 .diff-name-field {
@@ -137,14 +139,9 @@
   border-radius: var(--ui-radius);
 }
 
-.diff-kind-field {
-  align-self: end;
-  justify-content: flex-end;
-}
-
 .diff-kind-toggle button {
   min-height: var(--control-height-sm);
-  padding: 2px 12px;
+  padding: 2px min(12px, 2.5cqi);
   border: 0;
   border-right: 1px solid var(--border);
   border-radius: 0;
@@ -170,13 +167,13 @@
 
 .bindiff-field .select-menu-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
 .bindiff-field .select-menu-meta-text {
-  min-width: 0;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -637,6 +634,9 @@
 
 body.bindiff-maximized
   :is(
+    #_top,
+    .sl-skip-link,
+    .scroll-to-top-button,
     .header,
     .sidebar,
     .sidebar-resizer,

@@ -20,7 +20,6 @@ body:has(.main-terminal) {
   min-height: 100vh;
   min-height: 100lvh;
   overflow-x: hidden;
-  overflow-y: auto;
 }
 
 .window-surface {
@@ -55,7 +54,6 @@ body:has(.main-terminal) {
 }
 
 .console-window {
-  container: terminal / inline-size;
   position: absolute;
   inset: 0;
   margin: auto;
@@ -155,48 +153,6 @@ body:has(.main-terminal) {
   min-height: 220px;
 }
 
-.bitmask-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 24px;
-  padding: 0 10px;
-  border-bottom: 1px solid var(--border);
-  background: var(--panel-alt);
-  cursor: move;
-  -webkit-user-select: none;
-  user-select: none;
-  touch-action: none;
-}
-
-.bitmask-header h2 {
-  margin: 0;
-  color: var(--muted);
-  font-size: var(--font-size-meta);
-  font-weight: 400;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  pointer-events: none;
-}
-
-.bitmask-close {
-  --icon-size: 14px;
-  width: 20px;
-  height: 20px;
-  min-width: 20px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--ui-radius-small);
-  background: transparent;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
-
-.bitmask-close:hover {
-  color: var(--accent);
-}
-
 .bitmask-body {
   min-height: 0;
   padding: 10px;
@@ -244,10 +200,6 @@ body:has(.main-terminal) {
   place-items: center;
   cursor: pointer;
   border-radius: var(--ui-radius-small);
-}
-
-.bitmask-bit:focus-visible {
-  outline: none;
 }
 
 .bitmask-bit strong {
@@ -332,6 +284,7 @@ body:has(.main-terminal) {
 }
 
 .console-output {
+  container: log / inline-size;
   padding: 12px;
   min-height: 0;
   overflow-y: auto;
@@ -386,6 +339,7 @@ body:has(.main-terminal) {
 
 .console-input {
   --console-prompt-indent: 0px;
+  scroll-margin-block-end: 12px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: flex-start;
@@ -399,7 +353,7 @@ body:has(.main-terminal) {
   grid-row: 1;
   color: var(--accent);
   line-height: 1.5;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   pointer-events: none;
   justify-self: start;
   z-index: 3;
@@ -408,24 +362,24 @@ body:has(.main-terminal) {
 .console-edit {
   grid-column: 1;
   grid-row: 1;
-  position: relative;
-  line-height: 1.5;
   min-width: 0;
-  display: flex;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.console-preview {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 3;
+.console-preview,
+.console-input textarea {
+  grid-area: 1 / 1;
   width: 100%;
   min-height: 1.5em;
-  color: var(--text);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   text-indent: var(--console-prompt-indent);
+}
+
+.console-preview {
+  z-index: 3;
+  color: var(--text);
   pointer-events: none;
 }
 
@@ -435,8 +389,6 @@ body:has(.main-terminal) {
 
 .console-input textarea {
   field-sizing: content;
-  width: 100%;
-  min-height: 1.5em;
   appearance: none;
   background: transparent;
   border: none;
@@ -448,13 +400,9 @@ body:has(.main-terminal) {
   font: inherit;
   caret-color: transparent;
   line-height: inherit;
-  position: relative;
   z-index: 2;
   resize: none;
   overflow: hidden;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  text-indent: var(--console-prompt-indent);
 }
 
 .console-block-cursor {
@@ -489,13 +437,20 @@ body:has(.main-terminal) {
   line-height: 1.75;
 }
 
-@container terminal (max-width: 560px) {
+@container log (width <= max(536px, 58ch)) {
   .console-input {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .console-timestamp {
     display: none;
+  }
+}
+
+@container log (width < 32ch) {
+  .console-edit {
+    grid-row: 2;
+    --console-prompt-indent: 0px;
   }
 }
 

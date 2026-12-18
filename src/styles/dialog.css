@@ -12,10 +12,44 @@
   background: color-mix(in srgb, var(--bg) 74%, transparent);
 }
 
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 24px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel-alt);
+  cursor: move;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+}
+
+.dialog-close {
+  height: 20px;
+  width: 20px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: var(--ui-radius-small);
+  color: var(--text);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  --icon-size: 14px;
+}
+
+.dialog-close:is(:hover, :focus-visible) {
+  color: var(--accent);
+  outline: none;
+}
+
 .modal::backdrop {
   background: none;
 }
 
-html:has(body.bindiff-maximized, .modal[open], .image-viewer[open]) {
+html:has(body.bindiff-maximized, .modal[open]) {
   overflow: hidden;
 }

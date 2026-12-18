@@ -8,6 +8,14 @@
 }
 
 @media (pointer: coarse) {
+  .page > :is(.header, .sidebar) {
+    --touch-width: 30px;
+  }
+
+  .work-preview summary {
+    min-width: var(--touch);
+  }
+
   .icon-button,
   .theme-toggle,
   button[data-open-modal],
@@ -29,7 +37,7 @@
     position: absolute;
     top: 50%;
     left: 50%;
-    width: max(100%, var(--touch));
+    width: max(100%, var(--touch-width, var(--touch)));
     height: max(100%, var(--touch));
     translate: -50% -50%;
   }

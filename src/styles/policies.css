@@ -189,7 +189,7 @@
 #policy-explorer.policy-hide-table .policy-layout {
   grid-template-columns: minmax(180px, var(--policy-tree-width)) 8px minmax(
       300px,
-      var(--policy-detail-width)
+      7fr
     );
 }
 
@@ -355,6 +355,7 @@
 
 .policy-table-wrap {
   flex: 1;
+  scroll-padding-block-start: calc(var(--control-height) + 4px);
 }
 
 .policy-table {
@@ -502,12 +503,13 @@ body.policy-column-resizing * {
   position: fixed;
   z-index: var(--z-menu);
   min-width: 150px;
+  max-height: calc(100dvh - var(--sl-nav-height) - 8px);
   border: 1px solid var(--border-strong);
   background: var(--panel);
   font-size: var(--font-size-ui);
   padding: 0;
   border-radius: var(--ui-radius);
-  overflow: hidden;
+  overflow: auto;
 }
 
 .policy-table th.has-filter {

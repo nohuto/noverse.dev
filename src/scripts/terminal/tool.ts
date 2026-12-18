@@ -1,27 +1,10 @@
-import { createDraggableDialog } from '../dialogs/draggable';
-
-export const initFloatingTool = ({
-  layer,
-  dialog,
-  handle,
-  hash,
-  focusTarget,
-}: {
-  layer: HTMLDialogElement;
-  dialog: HTMLElement;
-  handle: HTMLElement;
-  hash: string;
-  focusTarget: () => HTMLElement | undefined;
-}) => {
-  const openDialog = createDraggableDialog({
-    layer,
-    dialog,
-    handle,
-    resizeHandle: dialog.querySelector<HTMLElement>('.tool-resize-handle'),
-    margin: 12,
-    topBiased: true,
-  });
-  const targetHash = `#${hash}`;
+export const initFloatingTool = (
+  name: string,
+  load: (layer: HTMLDialogElement) => Promise<() => void>,
+  onError: () => void,
+) => {
+  const layer = document.getElementById(`${name}-layer`) as HTMLDialogElement;
+  const targetHash = `#${name}`;
   const isHashActive = () => location.hash.toLowerCase() === targetHash;
   const syncHash = (active: boolean) => {
     if (active === isHashActive()) return;
@@ -31,14 +14,26 @@ export const initFloatingTool = ({
       `${location.pathname}${location.search}${active ? targetHash : ''}`,
     );
   };
-  const open = () => {
-    syncHash(true);
-    if (!layer.open) openDialog({ initialFocus: focusTarget() });
+  let ready: Promise<() => void> | undefined;
+  const open = async (fromHash: boolean) => {
+    try {
+      ready ??= load(layer);
+      const show = await ready;
+      if (fromHash && !isHashActive()) return;
+      syncHash(true);
+      if (!layer.open) show();
+    } catch (error) {
+      console.error(error);
+      ready = undefined;
+      onError();
+    }
+  };
+  const syncDialog = () => {
+    if (isHashActive()) open(true);
+    else if (layer.open) layer.close();
   };
   layer.addEventListener('close', () => syncHash(false));
-  window.addEventListener('hashchange', () => {
-    if (isHashActive()) open();
-    else layer.close();
-  });
-  return open;
+  window.addEventListener('hashchange', syncDialog);
+  syncDialog();
+  return () => open(false);
 };

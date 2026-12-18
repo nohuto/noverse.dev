@@ -24,6 +24,7 @@
 .expressive-code .code-expand {
   position: relative;
   align-self: flex-end;
+  scroll-margin-block: 4px;
   margin: 0;
   padding: 0;
   border: 0;

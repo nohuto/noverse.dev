@@ -39,6 +39,7 @@
 
 html {
   background: var(--bg);
+  scroll-padding-block-start: calc(3rem + 3 * var(--font-size-lead));
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }

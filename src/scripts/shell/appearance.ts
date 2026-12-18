@@ -13,7 +13,7 @@ const dialog = layer.querySelector<HTMLElement>('#appearance-settings-dialog')!;
 const openDialog = createDraggableDialog({
   layer,
   dialog,
-  handle: dialog.querySelector<HTMLElement>('.settings-header')!,
+  handle: dialog.querySelector<HTMLElement>('.dialog-header')!,
 });
 const theme = dialog.querySelector<HTMLSelectElement>('#appearance-theme')!;
 const settings = appearanceSettings.map((setting) => ({
@@ -49,16 +49,15 @@ function applyStored() {
 
 const showTheme = () => show(theme, root.dataset.themeSetting || THEME_SYSTEM);
 
-document
-  .querySelectorAll<HTMLButtonElement>('[data-appearance-open]')
-  .forEach((button) => {
-    button.addEventListener('click', () => {
-      for (const { data, select } of settings)
-        show(select, root.dataset[data] || initialValue(select));
-      showTheme();
-      openDialog({ recenter: true, from: button });
-    });
-  });
+const button = document.querySelector<HTMLButtonElement>(
+  '[data-appearance-open]',
+)!;
+button.addEventListener('click', () => {
+  for (const { data, select } of settings)
+    show(select, root.dataset[data] || initialValue(select));
+  showTheme();
+  openDialog({ recenter: true, from: button });
+});
 
 for (const { key, data, values, select } of settings)
   select.addEventListener('change', () => {

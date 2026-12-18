@@ -76,8 +76,17 @@ const previews = await Promise.all([
               </li>
               <li>
                 Presets for the
-                <span data-tip={presetSections} tabindex="0" set:text="main" />
-                <span class="sr-only">({presetSections})</span>
+                <button
+                  type="button"
+                  aria-describedby="preset-sections"
+                  data-tip={presetSections}
+                  data-tip-toggle
+                >
+                  main
+                </button>
+                <span id="preset-sections" class="sr-only">
+                  ({presetSections})
+                </span>
                 sections
               </li>
               <li>Includes app & content updates</li>
@@ -91,15 +100,13 @@ const previews = await Promise.all([
               </div>
               <div class="product-buttons">
                 <a class="product-button" href="/product/buy">
-                  <Icon name="shopping-cart-simple" />
-                  <span set:text="Buy" />
+                  Buy
                 </a>
                 <a
                   class="product-button secondary"
                   href="https://github.com/nohuto/win-config/releases/latest"
                 >
-                  <Icon name="github-logo" />
-                  <span set:text="Download" />
+                  Download
                 </a>
               </div>
               <ul class="payment-methods" aria-label="Payment methods">

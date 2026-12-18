@@ -39,6 +39,7 @@ const { pagination } = Astro.locals.starlightRoute;
       };
 
       const focusFilter = (event: KeyboardEvent) => {
+        if (document.documentElement.hasAttribute('data-zen')) return;
         document.dispatchEvent(new Event('sidebar-expand'));
         const pane = document.getElementById('starlight__sidebar');
         if (pane instanceof HTMLElement && pane.popover) pane.showPopover();
@@ -59,6 +60,7 @@ const { pagination } = Astro.locals.starlightRoute;
           if (
             event.repeat ||
             event.isComposing ||
+            document.body.classList.contains('bindiff-maximized') ||
             isTypingTarget(event.composedPath()[0] ?? event.target)
           )
             return;

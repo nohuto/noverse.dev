@@ -20,7 +20,7 @@
     "@astrojs/check": "^0.9.12",
     "@eslint/js": "^10.0.1",
     "@phosphor-icons/core": "^2.1.1",
-    "astro": "^7.4.14",
+    "astro": "^7.5.0",
     "eslint": "^10.16.0",
     "eslint-plugin-astro": "^3.2.3",
     "globals": "^17.15.0",
@@ -33,6 +33,6 @@
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
     "@astrojs/starlight": "0.43.2",
-    "starlight-links-validator": "0.27.1"
+    "starlight-links-validator": "0.27.2"
   }
 }

@@ -5,7 +5,14 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  globalIgnores(['dist/', '.astro/', '.cache/', 'public/', 'sources/']),
+  globalIgnores([
+    'dist/',
+    '.astro/',
+    '.cache/',
+    'public/',
+    'sources/',
+    'todo/',
+  ]),
   js.configs.recommended,
   tseslint.configs.recommended,
   astro.configs.recommended,
@@ -13,11 +20,11 @@ export default defineConfig(
     rules: { 'no-empty': ['error', { allowEmptyCatch: true }] },
   },
   {
-    files: ['**/*.astro'],
-    rules: { 'no-undef': 'off' },
+    files: ['**/*.{astro,ts}'],
+    rules: { '@typescript-eslint/consistent-type-imports': 'error' },
   },
   {
     files: ['**/*.mjs'],
-    languageOptions: { globals: globals.node },
+    languageOptions: { globals: globals.nodeBuiltin },
   },
 );

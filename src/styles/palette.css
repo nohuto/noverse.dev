@@ -16,6 +16,11 @@
   --success: #44d388;
   --warning: #e4c07a;
   --danger: #ff6b6b;
+  --quiet: color-mix(in srgb, var(--text) 60%, var(--bg));
+  --separator: color-mix(in srgb, var(--muted) 30%, transparent);
+  --row-hover: color-mix(in srgb, var(--text) 6%, transparent);
+  --row-selected: color-mix(in srgb, var(--accent) 18%, transparent);
+  --row-selected-hover: color-mix(in srgb, var(--accent) 24%, transparent);
 }
 
 :root[data-theme='light'],
@@ -396,15 +401,6 @@
   --success: #addb67;
   --warning: #ecc48d;
   --danger: #ef5350;
-}
-
-:root,
-::backdrop {
-  --quiet: color-mix(in srgb, var(--text) 60%, var(--bg));
-  --separator: color-mix(in srgb, var(--muted) 30%, transparent);
-  --row-hover: color-mix(in srgb, var(--text) 6%, transparent);
-  --row-selected: color-mix(in srgb, var(--accent) 18%, transparent);
-  --row-selected-hover: color-mix(in srgb, var(--accent) 24%, transparent);
 }
 
 ::selection {

@@ -1107,24 +1107,41 @@ function writeEntries() {
     fs.writeFileSync(targetPath, buildMarkdown(entry), 'utf8');
   }
 
-  const previousDir = path.join(SITE_DIR, '.cache', 'docs-previous');
-  fs.rmSync(previousDir, { recursive: true, force: true });
-  fs.mkdirSync(previousDir, { recursive: true });
+  const previousDir = fs.mkdtempSync(
+    path.join(SITE_DIR, '.cache', 'docs-previous-'),
+  );
   fs.mkdirSync(CONTENT_DIR, { recursive: true });
-  for (const name of [...DOC_REPO_ORDER, 'index.md']) {
-    const target = path.resolve(CONTENT_DIR, name);
-    if (path.dirname(target) !== CONTENT_DIR) {
-      throw new Error(`Unsafe generated content path: ${target}`);
-    }
-    const previous = path.join(previousDir, name);
-    if (fs.existsSync(target)) fs.renameSync(target, previous);
-    const staged = path.join(stagingDir, name);
-    try {
+  const swaps = [];
+  try {
+    for (const name of [...DOC_REPO_ORDER, 'index.md']) {
+      const target = path.resolve(CONTENT_DIR, name);
+      if (path.dirname(target) !== CONTENT_DIR) {
+        throw new Error(`Unsafe generated content path: ${target}`);
+      }
+      const previous = path.join(previousDir, name);
+      const staged = path.join(stagingDir, name);
+      if (fs.existsSync(target)) fs.renameSync(target, previous);
+      swaps.push({ target, previous, staged });
       if (fs.existsSync(staged)) fs.renameSync(staged, target);
-    } catch (error) {
-      if (fs.existsSync(previous)) fs.renameSync(previous, target);
-      throw error;
     }
+  } catch (error) {
+    const failures = [];
+    for (const { target, previous, staged } of swaps.reverse()) {
+      try {
+        if (fs.existsSync(target)) fs.renameSync(target, staged);
+        if (fs.existsSync(previous)) fs.renameSync(previous, target);
+      } catch (rollbackError) {
+        failures.push(rollbackError);
+      }
+    }
+    if (failures.length)
+      throw new AggregateError(
+        failures,
+        `Could not restore all docs. Backups in ${previousDir}`,
+        { cause: error },
+      );
+    fs.rmdirSync(previousDir);
+    throw error;
   }
   fs.rmSync(previousDir, { recursive: true, force: true });
   fs.rmSync(stagingDir, { recursive: true, force: true });

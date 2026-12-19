@@ -13,7 +13,7 @@ const commandFor = (path: string, entry: StorageEntry, row?: StorageRow) => {
     entry.copyValue === null && entry.valueName === DEFAULT_VALUE_NAME
       ? '/ve'
       : `/v ${quote(entry.valueName, /[\s"]/)}`;
-  if (row?.value === 'Delete') return `reg delete "${path}" ${name} /f`;
+  if (row?.registryType === 'Delete') return `reg delete "${path}" ${name} /f`;
   const rowType = row?.registryType.split(',')[0]!.trim();
   const type = !row
     ? '<type>'

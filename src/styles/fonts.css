@@ -75,6 +75,7 @@
   --font-size-h2: calc((21rem + var(--font-step)) / 16 * var(--text-scale));
   --font-size-h1: calc((27rem + var(--font-step)) / 16 * var(--text-scale));
   --font-size-code: calc(13rem / 16 * var(--text-size));
+  --font-size-action: calc(14rem / 16 * var(--text-scale));
   --font-size-shortcut: calc(12rem / 16 * var(--text-size));
   --control-height: round(26px * var(--text-size), 1px);
   --control-height-sm: round(24px * var(--text-size), 1px);

@@ -102,7 +102,7 @@
   color: var(--accent-contrast);
   border: 1px solid var(--accent);
   font-weight: 600;
-  font-size: calc(0.875rem * var(--text-scale));
+  font-size: var(--font-size-action);
   line-height: 1.3;
   text-decoration: none;
   padding: 6px 12px;
@@ -131,12 +131,6 @@
 
 .product-button:hover {
   filter: brightness(0.95);
-}
-
-.product-button.disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-  filter: none;
 }
 
 .product-gallery {
@@ -214,16 +208,13 @@
 
 .product-gallery-arrow:focus-visible {
   background: color-mix(in srgb, var(--bg-alt) 90%, transparent);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 @media (hover: hover) {
   .product-gallery-arrow:hover {
     background: color-mix(in srgb, var(--bg-alt) 90%, transparent);
   }
-}
-
-.product-gallery-arrow:focus-visible {
-  box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 .product-gallery-arrow .icon {

@@ -32,10 +32,7 @@
     --header-control-height: 26px;
     --sl-content-width: 80rem;
     --sl-content-pad-x: 1.375rem;
-  }
 
-  :root,
-  ::backdrop {
     --sl-color-white: var(--text);
     --sl-color-gray-1: color-mix(in srgb, var(--text) 92%, var(--muted));
     --sl-color-gray-2: var(--text);

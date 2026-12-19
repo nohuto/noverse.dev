@@ -17,9 +17,16 @@ if (gallery) {
     gallery.scrollTo({ left: index * width, behavior: 'instant' });
   };
   const move = (direction: number) => {
-    const index = (current + direction + count) % count;
-    show(index);
-    return index;
+    show((current + direction + count) % count);
+  };
+
+  const focusCurrent = (preventScroll: boolean) => {
+    const slide = gallery.children[current];
+    if (
+      slide instanceof HTMLElement &&
+      gallery.contains(document.activeElement)
+    )
+      slide.focus({ preventScroll });
   };
 
   document
@@ -34,14 +41,8 @@ if (gallery) {
   gallery.parentElement?.addEventListener('keydown', (event) => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
-    const index = move(event.key === 'ArrowLeft' ? -1 : 1);
-    const slide = gallery.children[index];
-    if (
-      event.target instanceof Node &&
-      gallery.contains(event.target) &&
-      slide instanceof HTMLElement
-    )
-      slide.focus();
+    move(event.key === 'ArrowLeft' ? -1 : 1);
+    focusCurrent(false);
   });
 
   gallery.addEventListener('focusin', (event) => {
@@ -54,8 +55,14 @@ if (gallery) {
   const sync = () => {
     const nextWidth = gallery.clientWidth;
     if (!nextWidth) return;
-    if (width === nextWidth)
-      return setCurrent(Math.round(gallery.scrollLeft / width));
+    if (width === nextWidth) {
+      const index = Math.round(gallery.scrollLeft / width);
+      if (index !== current) {
+        setCurrent(index);
+        focusCurrent(true);
+      }
+      return;
+    }
     width = nextWidth;
     show(current);
   };

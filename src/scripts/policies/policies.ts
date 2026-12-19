@@ -131,6 +131,7 @@ function initPolicyExplorer() {
   let categoryMap = new Map<string, PolicyCategory>();
   let categoryTree: CategoryNode | null = null;
   let tableRenderId = 0;
+  let resumeTable: (() => void) | null = null;
   const expandedTreeNodes = new Set(['__admin__']);
   const defaultRowLimit = 350;
   let rowLimit = defaultRowLimit;
@@ -178,9 +179,11 @@ function initPolicyExplorer() {
   const setBusy = (busy: boolean) => {
     root.setAttribute('aria-busy', busy ? 'true' : 'false');
   };
+  const getCategoryId = (policy: RawPolicy) =>
+    policy.CategoryKey || getCategory(policy);
   const getCategoryPath = (policy: RawPolicy): CategorySegment[] => {
     const categoryName = getCategory(policy);
-    const categoryKey = policy.CategoryKey || categoryName;
+    const categoryKey = getCategoryId(policy);
     const meta = categoryMap.get(categoryKey);
     if (meta?.path?.length) return meta.path;
     return [
@@ -196,8 +199,9 @@ function initPolicyExplorer() {
     const url = new URL(location.href);
     const policy = selectedId ? policyById.get(selectedId) : undefined;
     const keepPath =
-      policyLoadWarning &&
-      policy?.shareId === url.searchParams.get(POLICY_QUERY_PARAM);
+      policy &&
+      !categoryMap.get(getCategoryId(policy))?.path?.length &&
+      policy === getPolicyFromUrl(url.searchParams);
     setQueryParam(url, POLICY_QUERY_PARAM, policy?.shareId || '');
     const query = searchInput.value.trim();
     setQueryParam(url, SEARCH_QUERY_PARAM, query);
@@ -223,14 +227,24 @@ function initPolicyExplorer() {
     });
     replaceUrl(url);
   };
-  const getCategoryKeyFromUrl = () =>
-    (initialParams.get(CATEGORY_QUERY_PARAM) || '')
+  const getCategoryKeyFromUrl = () => {
+    const key = (initialParams.get(CATEGORY_QUERY_PARAM) || '')
       .split(CATEGORY_URL_SEPARATOR)
       .map(normalizeCategorySegment)
       .filter(Boolean)
       .join('\u001f');
-  const getPolicyFromUrl = () => {
-    const rawId = initialParams.get(POLICY_QUERY_PARAM);
+    if (!key || key.includes('\u001f') || categoryTree?.children.has(key))
+      return key;
+    let path = '';
+    for (const policy of policies) {
+      if (normalizeCategorySegment(getCategoryId(policy)) !== key) continue;
+      if (path && path !== policy.categoryPathKey) return key;
+      path = policy.categoryPathKey;
+    }
+    return path || key;
+  };
+  const getPolicyFromUrl = (params: URLSearchParams) => {
+    const rawId = params.get(POLICY_QUERY_PARAM);
     if (!rawId) return null;
     const normalized = normalizePolicyShareId(rawId);
     return (
@@ -615,7 +629,7 @@ function initPolicyExplorer() {
   };
 
   const applyTableColumnWidths = () => {
-    if (!tableEl || !tableCols) return;
+    if (!paneState.table || !tableEl || !tableCols) return;
     const visible = getVisibleColumns();
     const baseTotal = visible.reduce((sum, column) => sum + column.width, 0);
     const available = Math.max(
@@ -766,6 +780,11 @@ function initPolicyExplorer() {
 
   const renderTable = () => {
     const renderId = ++tableRenderId;
+    resumeTable = null;
+    if (!paneState.table) {
+      resumeTable = renderTable;
+      return;
+    }
     const previouslyFocusedRow =
       document.activeElement instanceof Element
         ? document.activeElement.closest<HTMLElement>('tr[data-id]')
@@ -788,6 +807,11 @@ function initPolicyExplorer() {
     }
     const appendRows = (start: number) => {
       if (renderId !== tableRenderId) return;
+      if (!paneState.table) {
+        restoreTableFocus = false;
+        resumeTable = () => appendRows(start);
+        return;
+      }
       const end = Math.min(start + 50, visible.length);
       const fragment = document.createDocumentFragment();
       let focusRow: HTMLElement | null = null;
@@ -808,7 +832,11 @@ function initPolicyExplorer() {
       }
 
       tableBody.appendChild(fragment);
-      if (restoreTableFocus && focusRow) {
+      if (
+        restoreTableFocus &&
+        focusRow &&
+        document.activeElement === document.body
+      ) {
         focusRow.focus();
         restoreTableFocus = false;
       }
@@ -1461,6 +1489,11 @@ function initPolicyExplorer() {
       }
       paneState[pane as keyof typeof paneState] = button.checked;
       updatePaneLayout();
+      if (paneState.table && resumeTable) {
+        const resume = resumeTable;
+        resumeTable = null;
+        resume();
+      }
       renderDetail(selectedId ? policyById.get(selectedId) : undefined);
     });
   });
@@ -1563,7 +1596,8 @@ function initPolicyExplorer() {
           policyByShareId.set(shareKey, policy);
         }
       });
-      const linkedPolicy = getPolicyFromUrl();
+      categoryTree = buildCategoryTree();
+      const linkedPolicy = getPolicyFromUrl(initialParams);
       const linkedCategoryKey = getCategoryKeyFromUrl();
       if (linkedCategoryKey && !linkedPolicy) {
         selectedCategoryKey = linkedCategoryKey;
@@ -1579,7 +1613,6 @@ function initPolicyExplorer() {
             : linkedPolicy.categoryPathKey || '';
         expandTreeForPolicy(linkedPolicy);
       }
-      categoryTree = buildCategoryTree();
       updatePaneLayout();
       renderTree();
       renderTableHeader();

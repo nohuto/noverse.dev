@@ -22,11 +22,9 @@ const SOURCES: Record<Kind, () => Promise<{ source: DiffSource }>> = {
   pseudocode: () => import('./pseudocode-source'),
 };
 const KINDS = Object.keys(SOURCES) as Kind[];
-const DIFF_STYLES = [
+const DIFF_ASSETS = [
   '/main/vendor/highlight-github-dark.min.css',
   '/main/vendor/diff2html.min.css',
-];
-const DIFF_SCRIPTS = [
   '/main/vendor/highlight.common.min.js',
   '/main/vendor/diff.min.js',
   '/main/vendor/diff2html-ui-base.min.js',
@@ -61,33 +59,40 @@ const compareReleaseNames = (left: string, right: string) =>
   estimateReleaseRank(right) - estimateReleaseRank(left) ||
   COLLATOR.compare(right, left);
 
-const loadAsset = (element: HTMLScriptElement | HTMLLinkElement) =>
-  new Promise<void>((resolve, reject) => {
-    element.onload = () => resolve();
-    element.onerror = () => reject(new Error('Couldn’t load diff assets'));
-    document.head.append(element);
-  });
+const assets = new Map<
+  string,
+  { element: HTMLElement; loading: Promise<void> }
+>();
 
-let diffAssets: Promise<unknown> | undefined;
-const ensureDiffAssets = () =>
-  (diffAssets ||= Promise.all([
-    ...DIFF_STYLES.map((href) =>
-      loadAsset(
-        Object.assign(document.createElement('link'), {
-          rel: 'stylesheet',
-          href,
-        }),
-      ),
-    ),
-    ...DIFF_SCRIPTS.map((src) =>
-      loadAsset(
-        Object.assign(document.createElement('script'), { src, async: false }),
-      ),
-    ),
-  ]).catch((error) => {
-    diffAssets = undefined;
-    throw error;
-  }));
+const loadAsset = (url: string, index: number) => {
+  const cached = assets.get(url);
+  if (cached) return cached.loading;
+  const element = url.endsWith('.css')
+    ? Object.assign(document.createElement('link'), {
+        rel: 'stylesheet',
+        href: url,
+      })
+    : Object.assign(document.createElement('script'), {
+        src: url,
+        async: false,
+      });
+  const next = DIFF_ASSETS.slice(index + 1)
+    .map((path) => assets.get(path)?.element)
+    .find(Boolean);
+  const loading = new Promise<void>((resolve, reject) => {
+    element.onload = () => resolve();
+    element.onerror = () => {
+      assets.delete(url);
+      element.remove();
+      reject(new Error('Couldn’t load diff assets'));
+    };
+    document.head.insertBefore(element, next ?? null);
+  });
+  assets.set(url, { element, loading });
+  return loading;
+};
+
+const ensureDiffAssets = () => Promise.all(DIFF_ASSETS.map(loadAsset));
 
 const replaceOptions = (
   select: HTMLSelectElement,
@@ -176,7 +181,9 @@ let activeKind: Kind = 'type';
 let activeSource: DiffSource = null!;
 let leftFiles = new Map<string, DiffFile>();
 let rightFiles = new Map<string, DiffFile>();
-let token = 0;
+let pendingKind: { kind: Kind } | undefined;
+let sourceRequest: AbortController | undefined;
+let loadingList = false;
 let listToken = 0;
 let currentViewMode = 'side-by-side';
 let currentFontStep = 0;
@@ -199,17 +206,30 @@ const openSettingsDialog = createDraggableDialog({
   handle: byId('diff-settings-header'),
 });
 
-const setBusy = (busy: boolean) => {
+const updateBusy = () => {
+  const busy = Boolean(pendingKind || loadingList || sourceRequest);
   root.setAttribute('aria-busy', String(busy));
 };
 
+const cancelSource = () => {
+  sourceRequest?.abort();
+  sourceRequest = undefined;
+};
+
 const startListLoad = () => {
-  token += 1;
+  cancelSource();
+  loadingList = true;
   leftFiles = new Map();
   rightFiles = new Map();
-  setBusy(true);
+  updateBusy();
   displayButton.disabled = runButton.disabled = true;
   return ++listToken;
+};
+
+const finishListLoad = (currentToken: number) => {
+  if (currentToken !== listToken) return;
+  loadingList = false;
+  updateBusy();
 };
 
 const setMaximized = (maximized: boolean) => {
@@ -287,41 +307,30 @@ const readUrlState = () => {
   };
 };
 
-const updateUrl = () => {
+const currentSelection = () => ({
+  left: leftSelect.value,
+  right: rightSelect.value,
+  module: moduleSelect.value,
+  name: nameSelect.value,
+});
+
+const updateUrl = ({ modeOnly = false } = {}) => {
   const url = new URL(location.href);
-  Object.entries({
-    kind: activeKind,
-    left: leftSelect.value,
-    right: rightSelect.value,
-    module: moduleSelect.value,
-    name: nameSelect.value,
-    mode: currentViewMode,
-  }).forEach(([key, value]) => url.searchParams.set(key, value));
+  if (!modeOnly) {
+    url.searchParams.set('kind', activeKind);
+    for (const [key, value] of Object.entries(currentSelection()))
+      url.searchParams.set(key, value);
+  }
+  url.searchParams.set('mode', currentViewMode);
   history.replaceState(history.state, '', url);
 };
 
 const rememberSelection = () => {
-  selectionMemory.set(activeKind, {
-    left: leftSelect.value,
-    right: rightSelect.value,
-    module: moduleSelect.value,
-    name: nameSelect.value,
-  });
+  selectionMemory.set(activeKind, currentSelection());
 };
 
-let kindRequest = 0;
-let sourceRequest: AbortController | undefined;
-
-const nextSourceSignal = () => {
-  sourceRequest?.abort();
-  sourceRequest = new AbortController();
-  return sourceRequest.signal;
-};
-
-const setKind = async (kind: Kind, request: number) => {
-  settingsButton.disabled = true;
-  const { source } = await SOURCES[kind]();
-  if (request !== kindRequest) return false;
+const setKind = (kind: Kind, source: DiffSource) => {
+  if (nameSelect.value) rememberSelection();
   activeSource = source;
   activeKind = kind;
   settingsButton.disabled = false;
@@ -333,7 +342,6 @@ const setKind = async (kind: Kind, request: number) => {
     button.classList.toggle('is-active', active);
     button.setAttribute('aria-pressed', String(active));
   });
-  return true;
 };
 
 const setViewMode = (mode: string | undefined) => {
@@ -517,12 +525,16 @@ const refreshNames = async (preferredName = '') => {
   } catch (error) {
     if (currentToken === listToken) {
       clearNames();
+      selectionMemory.set(activeKind, {
+        ...currentSelection(),
+        name: preferredName,
+      });
       if (!preferredName) updateUrl();
       showError('Couldn’t load file names. Please try again.', error);
     }
     return false;
   } finally {
-    if (currentToken === listToken) setBusy(false);
+    finishListLoad(currentToken);
   }
 };
 
@@ -559,7 +571,7 @@ const refreshModules = async (preferredModule = '', preferredName = '') => {
     }
     return false;
   } finally {
-    if (currentToken === listToken) setBusy(false);
+    finishListLoad(currentToken);
   }
 };
 
@@ -589,83 +601,59 @@ const refreshReleases = async (preferred: Selection) => {
     if (currentToken === listToken)
       showError('Couldn’t load builds. Please try again.', error);
   } finally {
-    if (currentToken === listToken) setBusy(false);
+    finishListLoad(currentToken);
   }
 };
 
-const currentFiles = () => {
+async function runSource(mode: 'display' | 'compare') {
   const name = nameSelect.value;
-  return { leftFile: leftFiles.get(name), rightFile: rightFiles.get(name) };
-};
-
-async function runDisplay() {
-  const { leftFile } = currentFiles();
-  if (!leftFile) return;
+  const leftFile = leftFiles.get(name);
+  const rightFile = mode === 'compare' ? rightFiles.get(name) : undefined;
+  if (!leftFile || (mode === 'compare' && !rightFile)) return;
   const options = {
     leftRelease: leftSelect.value,
     module: moduleSelect.value,
     leftFile,
   };
-  const currentToken = ++token;
-  const signal = nextSourceSignal();
-  setBusy(true);
-  try {
-    const [leftSource] = await Promise.all([
-      fetchText(leftFile.downloadUrl, signal),
-      ensureDiffAssets(),
-    ]);
-    if (currentToken !== token) return;
-    renderDisplay(leftSource, options);
-    setLinks(leftFile);
-    setResultUi(true, false);
-    lastRender = { kind: activeKind, single: true, leftSource, options };
-    rememberSelection();
-    updateUrl();
-  } catch (error) {
-    if (currentToken === token)
-      showError('Couldn’t display this file. Please try again.', error);
-  } finally {
-    if (currentToken === token) setBusy(false);
-  }
-}
-
-async function runCompare() {
-  const { leftFile, rightFile } = currentFiles();
-  if (!leftFile || !rightFile) return;
-  const options = {
-    leftRelease: leftSelect.value,
-    rightRelease: rightSelect.value,
-    module: moduleSelect.value,
-    leftFile,
-    rightFile,
-  };
-  const currentToken = ++token;
-  const signal = nextSourceSignal();
-  setBusy(true);
+  cancelSource();
+  const request = new AbortController();
+  sourceRequest = request;
+  updateBusy();
   try {
     const [leftSource, rightSource] = await Promise.all([
-      fetchText(leftFile.downloadUrl, signal),
-      fetchText(rightFile.downloadUrl, signal),
+      fetchText(leftFile.downloadUrl, request.signal),
+      rightFile && fetchText(rightFile.downloadUrl, request.signal),
       ensureDiffAssets(),
     ]);
-    if (currentToken !== token) return;
-    renderCompare(leftSource, rightSource, options);
+    if (request !== sourceRequest) return;
+    lastRender =
+      rightFile && rightSource !== undefined
+        ? {
+            kind: activeKind,
+            single: false,
+            leftSource,
+            rightSource,
+            options: { ...options, rightRelease: rightSelect.value, rightFile },
+          }
+        : { kind: activeKind, single: true, leftSource, options };
+    rerender();
     setLinks(leftFile, rightFile);
-    setResultUi(true, true);
-    lastRender = {
-      kind: activeKind,
-      single: false,
-      leftSource,
-      rightSource,
-      options,
-    };
     rememberSelection();
     updateUrl();
   } catch (error) {
-    if (currentToken === token)
-      showError('Couldn’t compare these files. Please try again.', error);
+    if (request !== sourceRequest) return;
+    request.abort();
+    showError(
+      mode === 'compare'
+        ? 'Couldn’t compare these files. Please try again.'
+        : 'Couldn’t display this file. Please try again.',
+      error,
+    );
   } finally {
-    if (currentToken === token) setBusy(false);
+    if (request === sourceRequest) {
+      sourceRequest = undefined;
+      updateBusy();
+    }
   }
 }
 
@@ -687,32 +675,48 @@ const renderSettings = () => {
   );
 };
 
+const selectKind = async (kind: Kind, initial = false) => {
+  if (pendingKind?.kind === kind) return;
+  if (
+    activeSource &&
+    kind === activeKind &&
+    (nameSelect.value || loadingList)
+  ) {
+    pendingKind = undefined;
+    settingsButton.disabled = false;
+    updateBusy();
+    return;
+  }
+  const request = { kind };
+  pendingKind = request;
+  settingsButton.disabled = true;
+  updateBusy();
+  try {
+    const { source } = await SOURCES[kind]();
+    if (pendingKind !== request) return;
+    setKind(kind, source);
+  } catch (error) {
+    if (pendingKind !== request) return;
+    pendingKind = undefined;
+    settingsButton.disabled = !activeSource;
+    updateBusy();
+    showError(
+      initial
+        ? 'Couldn’t load the diff explorer. Please reload the page.'
+        : 'Couldn’t load this source. Please try again.',
+      error,
+    );
+    return;
+  }
+  pendingKind = undefined;
+  await refreshReleases(selectionMemory.get(kind) || {});
+  if (!initial && kind === activeKind && !loadingList) updateUrl();
+};
+
 kindButtons.forEach((button) => {
-  button.addEventListener('click', async () => {
-    const kind = toKind(button.dataset.kind);
-    if (kind === activeKind) {
-      if (activeSource) {
-        kindRequest += 1;
-        settingsButton.disabled = false;
-      }
-      return;
-    }
-    rememberSelection();
-    setBusy(true);
-    const request = ++kindRequest;
-    try {
-      if (!(await setKind(kind, request))) return;
-      await refreshReleases(selectionMemory.get(kind) || {});
-      updateUrl();
-    } catch (error) {
-      if (request === kindRequest) {
-        settingsButton.disabled = !activeSource;
-        showError('Couldn’t load this source. Please try again.', error);
-      }
-    } finally {
-      setBusy(false);
-    }
-  });
+  button.addEventListener('click', () =>
+    selectKind(toKind(button.dataset.kind)),
+  );
 });
 
 [leftSelect, rightSelect, moduleSelect].forEach((select) =>
@@ -726,16 +730,15 @@ kindButtons.forEach((button) => {
   }),
 );
 nameSelect.addEventListener('change', () => {
-  token += 1;
+  cancelSource();
   runButton.disabled = !rightFiles.has(nameSelect.value);
-  sourceRequest?.abort();
-  if (leftFiles.size) setBusy(false);
+  updateBusy();
   clearResult();
   rememberSelection();
   updateUrl();
 });
-displayButton.addEventListener('click', runDisplay);
-runButton.addEventListener('click', runCompare);
+displayButton.addEventListener('click', () => runSource('display'));
+runButton.addEventListener('click', () => runSource('compare'));
 fontDecreaseButton.addEventListener('click', () =>
   setFontStep(currentFontStep - 1),
 );
@@ -749,14 +752,14 @@ swapButton.addEventListener('click', async () => {
   if (await refreshModules(moduleSelect.value)) {
     updateUrl();
     if (runButton.disabled) clearResult();
-    else await runCompare();
+    else await runSource('compare');
   }
 });
 viewButtons.forEach((button) => {
   button.addEventListener('click', () => {
     if (button.dataset.mode === currentViewMode) return;
     setViewMode(button.dataset.mode);
-    updateUrl();
+    updateUrl({ modeOnly: !activeSource || loadingList });
     rerender();
   });
 });
@@ -801,21 +804,7 @@ document.addEventListener('theme-change', () => {
 });
 
 setFontStep(storageGet(FONT_STEP_KEY) ?? 0, { persist: false });
-(async () => {
-  setBusy(true);
-  const request = ++kindRequest;
-  try {
-    const state = readUrlState();
-    if (!(await setKind(state.kind, request))) return;
-    setViewMode(state.mode);
-    await refreshReleases(state);
-  } catch (error) {
-    if (request === kindRequest)
-      showError(
-        'Couldn’t load the diff explorer. Please reload the page.',
-        error,
-      );
-  } finally {
-    setBusy(false);
-  }
-})();
+const initialState = readUrlState();
+selectionMemory.set(initialState.kind, initialState);
+setViewMode(initialState.mode);
+void selectKind(initialState.kind, true);

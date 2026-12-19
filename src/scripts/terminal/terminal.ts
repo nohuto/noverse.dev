@@ -515,8 +515,9 @@ function initConsole() {
   };
 
   const revealPrompt = () => {
-    if (document.activeElement === input)
-      form.scrollIntoView({ block: 'nearest' });
+    if (document.activeElement !== input) return;
+    form.scrollIntoView({ block: 'nearest' });
+    if (input.value) caret.scrollIntoView({ block: 'nearest' });
   };
   document
     .getElementById('bitmask-layer')!
@@ -577,7 +578,7 @@ function initConsole() {
       if (consoleHistoryIndex === consoleHistory.length) draft = input.value;
       consoleHistoryIndex = next;
       input.value = consoleHistory[next] ?? draft;
-      scheduleCaretUpdate();
+      updateCaret();
       revealPrompt();
     }
   });

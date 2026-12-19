@@ -110,6 +110,8 @@ body:has(.main-terminal) {
 
 .bitmask-window {
   position: absolute;
+  width: min(910px, calc(100vw - 24px));
+  min-height: 220px;
   min-width: min(340px, calc(100vw - 24px));
   max-width: calc(100vw - 24px);
   max-height: calc(100vh - 24px);
@@ -146,11 +148,6 @@ body:has(.main-terminal) {
   );
   clip-path: polygon(100% 0, 100% 100%, 0 100%);
   pointer-events: none;
-}
-
-.bitmask-window {
-  width: min(910px, calc(100vw - 24px));
-  min-height: 220px;
 }
 
 .bitmask-body {

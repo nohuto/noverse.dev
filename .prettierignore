@@ -6,3 +6,4 @@
 /src/data/*.json
 /.cache/
 /src/content/docs/
+*.md

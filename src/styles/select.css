@@ -103,6 +103,53 @@ select.select-enhanced.select-native {
   padding: 0;
 }
 
+.select-menu-meta {
+  padding: 3px 8px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: var(--font-size-meta);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.select-menu-meta button {
+  min-width: 24px;
+  height: 24px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+
+.select-menu-meta button:hover,
+.select-menu-meta button[aria-pressed='true'] {
+  color: var(--text);
+}
+
+.select-menu-meta button:focus-visible {
+  outline: 1px solid var(--accent);
+}
+
+.select-menu-meta input {
+  box-sizing: border-box;
+  width: calc(var(--result-limit-digits) * 1ch + 10px);
+  height: 24px;
+  padding: 0 4px;
+  font: inherit;
+  text-align: left;
+  appearance: textfield;
+}
+
+.select-menu-meta input::-webkit-inner-spin-button,
+.select-menu-meta input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
 .select-list {
   max-height: 240px;
   overflow-x: hidden;

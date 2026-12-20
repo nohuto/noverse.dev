@@ -60,11 +60,10 @@ document
     wrapper.classList.toggle('is-searchable', isSearchable);
     let searchValue = '';
     let limit = DEFAULT_LIMIT;
+    let showAll = false;
 
     let searchInput: HTMLInputElement | null = null;
-    let menuMetaText: HTMLSpanElement | null = null;
-    let limitInput: HTMLInputElement | null = null;
-    let unlimitedInput: HTMLInputElement | null = null;
+    let updateResultCount: ((shown: number, total: number) => void) | undefined;
     const list = document.createElement('div');
     list.className = 'select-list';
     list.id = `${select.id}-listbox`;
@@ -89,28 +88,83 @@ document
 
       const menuMeta = document.createElement('div');
       menuMeta.className = 'select-menu-meta';
-      menuMetaText = document.createElement('span');
-      menuMetaText.className = 'select-menu-meta-text';
 
-      const limitControls = document.createElement('div');
-      limitControls.className = 'select-limit-controls';
-      const limitLabel = document.createElement('label');
-      limitLabel.className = 'select-limit-label';
-      limitLabel.textContent = 'Limit';
-      limitInput = document.createElement('input');
+      const limitInput = document.createElement('input');
       limitInput.type = 'number';
-      limitInput.className = 'select-limit-input';
+      limitInput.inputMode = 'numeric';
       limitInput.min = '1';
       limitInput.step = '1';
-      limitInput.value = String(DEFAULT_LIMIT);
-      limitLabel.append(limitInput);
-      const unlimitedLabel = document.createElement('label');
-      unlimitedLabel.className = 'select-limit-toggle';
-      unlimitedInput = document.createElement('input');
-      unlimitedInput.type = 'checkbox';
-      unlimitedLabel.append(unlimitedInput, 'Unlimited');
-      limitControls.append(limitLabel, unlimitedLabel);
-      menuMeta.append(menuMetaText, limitControls);
+      limitInput.setAttribute('aria-label', 'Result limit');
+
+      const toggleAll = document.createElement('button');
+      toggleAll.type = 'button';
+      toggleAll.title = 'Show all';
+      toggleAll.setAttribute('aria-label', 'Show all');
+
+      let shownCount = 0;
+      let limitDraft = '';
+      let limitEdited = false;
+      updateResultCount = (shown, total) => {
+        shownCount = shown;
+        if (document.activeElement !== limitInput)
+          limitInput.value = String(shown);
+        limitInput.max = String(Math.max(1, total));
+        menuMeta.style.setProperty(
+          '--result-limit-digits',
+          String(limitInput.max.length),
+        );
+        toggleAll.textContent = String(total);
+        toggleAll.setAttribute('aria-pressed', String(showAll));
+      };
+
+      limitInput.addEventListener('focus', () => {
+        limitDraft = String(Math.min(limit, Number(limitInput.max)));
+        limitInput.value = limitDraft;
+        limitInput.select();
+      });
+      limitInput.addEventListener('beforeinput', (event) => {
+        const text = event.data ?? event.dataTransfer?.getData('text/plain');
+        if (text && /\D/.test(text)) event.preventDefault();
+      });
+      limitInput.addEventListener('input', () => {
+        const { max, value, valueAsNumber } = limitInput;
+        if (limitInput.validity.badInput || /\D/.test(value)) {
+          limitInput.value = limitDraft;
+          return;
+        }
+        if (valueAsNumber > Number(max)) limitInput.value = max;
+        else if (value.length > max.length)
+          limitInput.value = String(valueAsNumber);
+        limitDraft = limitInput.value;
+        limitEdited = true;
+      });
+      limitInput.addEventListener('blur', () => {
+        const value = limitInput.valueAsNumber;
+        if (
+          limitEdited &&
+          Number.isSafeInteger(value) &&
+          limitInput.validity.valid &&
+          (value !== limit || showAll)
+        ) {
+          limit = value;
+          showAll = false;
+          refresh();
+        }
+        limitEdited = false;
+        limitInput.value = String(shownCount);
+      });
+      limitInput.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== 'Escape') return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.key === 'Escape') limitEdited = false;
+        searchInput?.focus({ preventScroll: true });
+      });
+      toggleAll.addEventListener('click', () => {
+        showAll = !showAll;
+        refresh();
+      });
+      menuMeta.append(limitInput, ' / ', toggleAll);
       menu.append(searchInput, list, menuMeta);
     } else {
       menu.append(list);
@@ -136,7 +190,8 @@ document
     const buildOptions = () => {
       const matcher = buildMatcher(searchValue);
       const filtered = matcher ? items.filter(matcher) : items;
-      const shown = isSearchable ? filtered.slice(0, limit) : filtered;
+      const shown =
+        isSearchable && !showAll ? filtered.slice(0, limit) : filtered;
       list.replaceChildren(
         ...shown.map((item) => {
           const button = document.createElement('button');
@@ -156,12 +211,7 @@ document
           return button;
         }),
       );
-      if (menuMetaText)
-        menuMetaText.textContent = !filtered.length
-          ? 'No matches'
-          : Number.isFinite(limit)
-            ? `${shown.length} / ${filtered.length}`
-            : `${filtered.length} option${filtered.length === 1 ? '' : 's'}`;
+      updateResultCount?.(shown.length, filtered.length);
       optionsDirty = false;
     };
 
@@ -185,15 +235,6 @@ document
     const syncMenuOptions = () => {
       if (wrapper.classList.contains('open') && optionsDirty) buildOptions();
       updateActive();
-    };
-
-    const setLimit = (value: number) => {
-      limit = value;
-      if (limitInput && unlimitedInput) {
-        unlimitedInput.checked = !Number.isFinite(value);
-        limitInput.disabled = unlimitedInput.checked;
-      }
-      refresh();
     };
 
     const positionMenu = () => {
@@ -291,7 +332,7 @@ document
         else (searchInput ?? trigger).focus({ preventScroll: true });
       }
     });
-    if (menu.popover)
+    if (menu.popover || isSearchable)
       list.addEventListener('mousedown', (event) => event.preventDefault());
     list.addEventListener('click', (event) => {
       const option = (event.target as Element).closest<HTMLButtonElement>(
@@ -381,16 +422,6 @@ document
     searchInput?.addEventListener('input', () => {
       searchValue = searchInput!.value;
       refresh();
-    });
-    limitInput?.addEventListener('input', () => {
-      const value = Math.trunc(limitInput!.valueAsNumber);
-      if (value > 0) setLimit(value);
-    });
-    unlimitedInput?.addEventListener('change', () => {
-      const value = Math.trunc(limitInput!.valueAsNumber);
-      setLimit(
-        unlimitedInput!.checked ? Infinity : value > 0 ? value : DEFAULT_LIMIT,
-      );
     });
 
     select.before(wrapper);

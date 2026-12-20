@@ -10,11 +10,11 @@ import { storageGet, storageSet } from './storage';
 
 const root = document.documentElement;
 const system = matchMedia('(prefers-color-scheme: light)');
+const themeOptions =
+  root.dataset.themeOptions?.split(' ') ?? themes.map(([value]) => value);
 
 function applyTheme(setting: string) {
-  const selected = themes.some(([value]) => value === setting)
-    ? setting
-    : THEME_SYSTEM;
+  const selected = themeOptions.includes(setting) ? setting : THEME_SYSTEM;
   const palette =
     selected === THEME_SYSTEM
       ? system.matches

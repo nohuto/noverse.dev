@@ -81,8 +81,9 @@ const themeColors = Object.fromEntries(
       }
     };
     const root = document.documentElement;
+    const allowedThemes = root.dataset.themeOptions?.split(' ') ?? themeOptions;
     const saved = read(themeKey);
-    const setting = themeOptions.includes(saved) ? saved : systemTheme;
+    const setting = allowedThemes.includes(saved) ? saved : systemTheme;
     const palette =
       setting === systemTheme
         ? matchMedia('(prefers-color-scheme: light)').matches

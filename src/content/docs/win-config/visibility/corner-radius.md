@@ -9,9 +9,13 @@ sidebar:
 
 Uses [dwm-radius](https://github.com/nohuto/dwm-radius), inspired by [Win11DisableRoundedCorners](https://github.com/valinet/Win11DisableRoundedCorners). 
 
+### 0px
+
+<img src="https://raw.githubusercontent.com/nohuto/dwm-radius/main/assets/0px.png" alt="" width="1047" height="557" decoding="async">
+
 ### 2px
 
-<img src="https://raw.githubusercontent.com/nohuto/dwm-radius/main/assets/2px.png" alt="" width="733" height="423" decoding="async">
+<img src="https://raw.githubusercontent.com/nohuto/dwm-radius/main/assets/2px.png" alt="" width="733" height="423" loading="lazy" decoding="async">
 
 ### 8px (default)
 
@@ -24,6 +28,10 @@ Uses [dwm-radius](https://github.com/nohuto/dwm-radius), inspired by [Win11Disab
 ### 32px
 
 <img src="https://raw.githubusercontent.com/nohuto/dwm-radius/main/assets/32px.png" alt="" width="741" height="427" loading="lazy" decoding="async">
+
+### 64px (max)
+
+<img src="https://raw.githubusercontent.com/nohuto/dwm-radius/main/assets/64px.png" alt="" width="1065" height="555" loading="lazy" decoding="async">
 
 ## [`GetEffectiveCornerStyle`](https://github.com/nohuto/pseudocode/blob/main/11-25H2/uDWM.dll/CTopLevelWindow.GetEffectiveCornerStyle.c)
 

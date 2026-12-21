@@ -19,17 +19,15 @@ If you want a full custom cursor pack instead of Windows built in white, black, 
 2. Copy the pack files into `%SystemRoot%\Cursors\<Pack Name>` if you want to keep them in the standard system cursor location
 3. Open `main.cpl`, go to the `Pointers` tab, select a cursor role, click `Browse`, and pick the downloaded `.cur` or `.ani` file
 
-#### Cursor Previews
+#### Pointer Previews
 
 | Name | Preview |
 | --- | --- |
-| Custom colors + dark/light/invert | <img src="https://raw.githubusercontent.com/nohuto/win-config/main/visibility/images/cursors/defaults.png" alt="" width="1000" height="389" decoding="async"> |
-| [Simplify Dot](https://vsthemes.org/en/cursors/static/47356-simplify-dot-2.html) (Dark/Light) | <img src="https://raw.githubusercontent.com/nohuto/win-config/main/visibility/images/cursors/simplify-dot.webp" alt="" width="1024" height="678" loading="lazy" decoding="async"> |
-| [Colloid Dark](https://vsthemes.org/en/cursors/black/68372-colloid-dark.html) | <img src="https://raw.githubusercontent.com/nohuto/win-config/main/visibility/images/cursors/colloid-dark.webp" alt="" width="1024" height="576" loading="lazy" decoding="async"> |
-| [Colloid Light](https://vsthemes.org/en/cursors/white/68371-colloid-light.html) | <img src="https://raw.githubusercontent.com/nohuto/win-config/main/visibility/images/cursors/colloid-light.webp" alt="" width="1024" height="576" loading="lazy" decoding="async"> |
-| [Monolith](https://vsthemes.org/en/cursors/black/70650-monolith.html) (Dark/Light) | <img src="https://raw.githubusercontent.com/nohuto/win-config/main/visibility/images/cursors/monolith.webp" alt="" width="1024" height="576" loading="lazy" decoding="async"> |
-| [Capitaine](https://vsthemes.org/en/cursors/black/27320-capitaine.html) (Dark, White, Gruvbox, Gruvbox White, Nord, Nord White, Palenight, Palenight White) | <img src="https://raw.githubusercontent.com/nohuto/win-config/main/visibility/images/cursors/capitaine.webp" alt="" width="916" height="360" loading="lazy" decoding="async"> |
-| [Skyrim](https://vsthemes.org/en/cursors/games/45588-the-elder-scrolls-5-skyrim.html) | <img src="https://raw.githubusercontent.com/nohuto/win-config/main/visibility/images/cursors/skyrim.webp" alt="" width="500" height="281" loading="lazy" decoding="async"> |
+| Windows | <img src="https://raw.githubusercontent.com/nohuto/win-config/main/visibility/images/cursors/defaults.png" alt="" width="1000" height="389" decoding="async"> |
+| [Simplify Dot 2](https://vsthemes.org/en/cursors/static/47356-simplify-dot-2.html) | <img src="https://raw.githubusercontent.com/nohuto/win-config/main/visibility/images/cursors/simplify-dot-2.png" alt="" width="1200" height="794" loading="lazy" decoding="async"> |
+| [Simplify Crosshair](https://vsthemes.org/en/cursors/static/67932-simplify-crosshair.html) | <img src="https://raw.githubusercontent.com/nohuto/win-config/main/visibility/images/cursors/simplify-crosshair.png" alt="" width="1800" height="1191" loading="lazy" decoding="async"> |
+| [Simplify Circle](https://vsthemes.org/en/cursors/colored/51619-simplify-circle-windows-cursors.html) | <img src="https://raw.githubusercontent.com/nohuto/win-config/main/visibility/images/cursors/simplify-circle.png" alt="" width="1800" height="1191" loading="lazy" decoding="async"> |
+| [Simplify Cross](https://vsthemes.org/en/cursors/static/45967-simplify-cross.html) | <img src="https://raw.githubusercontent.com/nohuto/win-config/main/visibility/images/cursors/simplify-cross.png" alt="" width="1200" height="794" loading="lazy" decoding="async"> |
 
 ### Pointer Style Captures
 

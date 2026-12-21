@@ -55,5 +55,19 @@ for (const line of (await readFile(headersFile, 'utf8')).split(/\r?\n/)) {
       `style-src 'self'; style-src-attr 'unsafe-hashes' ${styles.join(' ')};`,
     );
   lines.push(next);
+  if (route === '/404') {
+    const file = path.join(dist, '404.html');
+    const html = await readFile(file, 'utf8');
+    const policy = next
+      .replace(/^\s+Content-Security-Policy:\s*/i, '')
+      .replace(/\s*frame-ancestors [^;]*;/i, '');
+    const output = html.replace(
+      /<meta charset="[^"]*"\s*\/?>/i,
+      (charset) =>
+        `${charset}<meta http-equiv="Content-Security-Policy" content="${policy}"/>`,
+    );
+    if (output === html) throw new Error('Couldnt add the CSP to 404.html');
+    await writeFile(file, output);
+  }
 }
 await writeFile(headersFile, lines.join('\n'));

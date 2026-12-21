@@ -29,10 +29,12 @@ const preview = async (name: string, label: string) => {
   return { label, image, avif };
 };
 const previews = await Promise.all([
-  preview('winconfig-dark-system', 'dark theme'),
-  preview('winconfig-light-system', 'light theme'),
-  preview('winconfig-dark-activity', 'dark theme with the Activity list'),
-  preview('winconfig-dark-power', 'dark theme, Power section'),
+  preview('winconfig-dark-system', 'dark theme, System section'),
+  preview('winconfig-light-visibility', 'light theme, Visibility section'),
+  preview('winconfig-dark-activity', 'dark theme, System with Activity open'),
+  preview('winconfig-light-activity', 'light theme, System with Activity open'),
+  preview('winconfig-dark-policies', 'dark theme, Policies section'),
+  preview('winconfig-dark-security', 'dark theme, Security section'),
 ]);
 ---
 

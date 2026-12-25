@@ -1,4 +1,4 @@
-name: site-update
+name: update-site
 
 on:
   schedule:
@@ -15,7 +15,7 @@ jobs:
   update-and-build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout site repository
+      - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
@@ -71,16 +71,13 @@ jobs:
           node-version: 24
           cache: npm
 
-      - name: Install deps
-        run: npm ci
+      - name: Build
+        run: |
+          npm ci
+          npm run docs:sync
+          npm run build
 
-      - name: Sync docs
-        run: npm run docs:sync
-
-      - name: Build complete site
-        run: npm run build
-
-      - name: Commit generated site changes
+      - name: Commit changes
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

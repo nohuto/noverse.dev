@@ -5,7 +5,6 @@ description: 'Auto-generated overview for Win Config.'
 editUrl: false
 sidebar:
   hidden: true
-  order: 1
 ---
 
 - [System](/docs/win-config/system/)

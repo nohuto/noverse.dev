@@ -5,7 +5,6 @@ description: 'Auto-generated overview for Privacy.'
 editUrl: false
 sidebar:
   hidden: true
-  order: 5
 ---
 
 - [App Configuration](/docs/win-config/privacy/app-configuration/)

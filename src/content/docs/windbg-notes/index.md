@@ -5,7 +5,6 @@ description: 'Auto-generated overview for Windbg Notes.'
 editUrl: false
 sidebar:
   hidden: true
-  order: 1
 ---
 
 - [WinDbg Init](/docs/windbg-notes/windbg-init/)

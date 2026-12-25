@@ -5,7 +5,6 @@ description: 'Auto-generated overview for NVIDIA.'
 editUrl: false
 sidebar:
   hidden: true
-  order: 8
 ---
 
 - [NVCPL Settings](/docs/win-config/nvidia/nvcpl-settings/)

@@ -5,7 +5,6 @@ description: 'Auto-generated overview for System.'
 editUrl: false
 sidebar:
   hidden: true
-  order: 1
 ---
 
 - [Priority Separation](/docs/win-config/system/priority-separation/)

@@ -5,7 +5,6 @@ description: 'Auto-generated overview for Power.'
 editUrl: false
 sidebar:
   hidden: true
-  order: 4
 ---
 
 - [xHCI IMOD](/docs/win-config/power/xhci-imod/)

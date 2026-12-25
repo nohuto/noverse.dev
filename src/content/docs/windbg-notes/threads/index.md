@@ -5,7 +5,6 @@ description: 'Auto-generated overview for Threads.'
 editUrl: false
 sidebar:
   hidden: true
-  order: 6
 ---
 
 - [Thread Internals](/docs/windbg-notes/threads/thread-internals/)

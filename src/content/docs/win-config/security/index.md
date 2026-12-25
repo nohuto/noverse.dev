@@ -5,7 +5,6 @@ description: 'Auto-generated overview for Security.'
 editUrl: false
 sidebar:
   hidden: true
-  order: 7
 ---
 
 - [Windows Firewall](/docs/win-config/security/windows-firewall/)

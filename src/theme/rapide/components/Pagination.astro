@@ -1,13 +1,11 @@
 ---
 import Icon from '../../../components/ui/Icon.astro';
 
-const { dir, pagination } = Astro.locals.starlightRoute;
-const { prev, next } = pagination;
-const isRtl = dir === 'rtl';
+const { prev, next } = Astro.locals.starlightRoute.pagination;
 ---
 
 {(prev || next) && (
-  <div class="pagination-links print:hidden" dir={dir}>
+  <div class="pagination-links print:hidden">
     {prev && (
       <a
         href={prev.href}
@@ -16,7 +14,7 @@ const isRtl = dir === 'rtl';
         data-tip="Ctrl+Left"
       >
         <span class="link-label sl-flex">
-          <Icon name={isRtl ? 'arrow-right' : 'arrow-left'} />
+          <Icon name="arrow-left" />
           {Astro.locals.t('page.previousLink')}
         </span>
         <span class="link-title">{prev.label}</span>
@@ -31,7 +29,7 @@ const isRtl = dir === 'rtl';
       >
         <span class="link-label sl-flex">
           {Astro.locals.t('page.nextLink')}
-          <Icon name={isRtl ? 'arrow-left' : 'arrow-right'} />
+          <Icon name="arrow-right" />
         </span>
         <span class="link-title">{next.label}</span>
       </a>
@@ -64,10 +62,6 @@ const isRtl = dir === 'rtl';
       &:is(:hover, :focus-visible) {
         .link-label {
           color: var(--sl-color-gray-2);
-        }
-
-        .link-title {
-          color: var(--sl-color-white);
         }
       }
 

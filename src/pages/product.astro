@@ -156,7 +156,7 @@ const previews = await Promise.all([
                     />
                     <img
                       decoding="async"
-                      src={image.byWidth[640]}
+                      src={image.src}
                       srcset={image.srcset}
                       sizes={gallerySizes}
                       width={image.source.width}
@@ -221,7 +221,7 @@ const previews = await Promise.all([
         </div>
       </div>
 
-      <div class="product-steps-section" id="getting-started">
+      <div id="getting-started">
         <div class="section-heading">
           <h2>Getting started</h2>
         </div>

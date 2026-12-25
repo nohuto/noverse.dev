@@ -3,6 +3,7 @@
 @import './fonts.css';
 @import './stacking.css';
 @import './radius.css';
+@import './controls.css';
 @import './widgets.css';
 @import './scrollbar.css';
 @import './links.css';
@@ -25,9 +26,8 @@
 }
 
 :root {
-  --font-family: 'Manrope', system-ui, sans-serif;
+  --font-family: 'Manrope', 'Manrope Fallback', system-ui, sans-serif;
   --font-weight-body: 450;
-  --font-step: 0rem;
   --font-scale: calc(15 / 14);
   --font-size-h1: calc(27rem / 16 * var(--text-scale));
   --page-width: min(41rem, 100%);
@@ -102,7 +102,6 @@ h3 {
   border: 1px solid var(--accent);
   background: var(--panel);
   color: var(--text);
-  text-decoration: none;
   transform: translateY(calc(-100% - 16px));
   border-radius: var(--ui-radius);
 }
@@ -133,8 +132,7 @@ h3 {
   gap: 1.2rem;
 }
 
-.site-nav > :is(a, button),
-.site-nav .theme-toggle {
+.site-nav > :is(a, button) {
   --icon-size: 1.2rem;
   display: inline-flex;
   align-items: center;
@@ -144,12 +142,9 @@ h3 {
   border: 0;
   background: none;
   color: var(--quiet);
-  cursor: pointer;
-  text-decoration: none;
 }
 
-.site-nav > :is(a, button):is(:hover, :focus-visible),
-.site-nav .theme-toggle:is(:hover, :focus-visible) {
+.site-nav > :is(a, button):is(:hover, :focus-visible) {
   color: var(--text);
 }
 

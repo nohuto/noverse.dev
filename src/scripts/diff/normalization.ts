@@ -17,30 +17,15 @@ const KEYWORDS_BEFORE_PAREN = new Set([
   'case',
 ]);
 
-const isWhitespace = (char: string) =>
-  char === ' ' ||
-  char === '\t' ||
-  char === '\n' ||
-  char === '\r' ||
-  char === '\f' ||
-  char === '\v';
 const isIdentifierStart = (char: string) => /[A-Za-z_]/.test(char);
 const isIdentifierPart = (char: string) => /[A-Za-z0-9_]/.test(char);
 
-const parseIntegerLiteral = (token: string) => {
-  const digits = token.match(/^(0[xX][0-9A-Fa-f]+|\d+)([uUlL]{0,3})$/)?.[1];
-  if (!digits) return null;
-  try {
-    return BigInt(digits);
-  } catch {
-    return null;
-  }
-};
+const NUMBER_RE =
+  /0[xX][0-9A-Fa-f]*[uUlL]*|\d*\.\d+(?:[eE][+-]?\d*)?|\d+(?:[eE][+-]?\d+|[uUlL]*)/y;
 
 const canonicalizeIntegerLiteral = (token: string) => {
-  const parsed = parseIntegerLiteral(token);
-  if (parsed === null) return token;
-  return parsed.toString(10);
+  const digits = token.match(/^(0[xX][0-9A-Fa-f]+|\d+)[uUlL]{0,3}$/)?.[1];
+  return digits ? BigInt(digits).toString() : token;
 };
 
 const stripXrefBlocks = (source: string) => {
@@ -64,14 +49,12 @@ const stripXrefBlocks = (source: string) => {
 
 const transformCodeTokens = (source: string, settings: Settings) => {
   let output = '';
-  let braceDepth = 0;
-  let previousSignificant = '';
 
   const identifierMap = new Map<string, string>();
   let argCount = 0;
   let varCount = 0;
 
-  let labelMap = new Map<string, string>();
+  const labelMap = new Map<string, string>();
   let labelCount = 0;
 
   const mapIdentifier = (identifier: string) => {
@@ -108,7 +91,6 @@ const transformCodeTokens = (source: string, settings: Settings) => {
       continue;
     }
     const char = source.charAt(i);
-    const next = i + 1 < source.length ? source[i + 1] : '';
 
     if (isIdentifierStart(char)) {
       let j = i + 1;
@@ -129,101 +111,22 @@ const transformCodeTokens = (source: string, settings: Settings) => {
       identifier = mapGeneratedLabel(identifier);
 
       output += identifier;
-      previousSignificant = identifier;
       i = j - 1;
       continue;
     }
 
-    if (
-      /\d/.test(char) ||
-      (char === '.' &&
-        source.charAt(i - 1) !== '.' &&
-        /\d/.test(source.charAt(i + 1)))
-    ) {
-      let j = i;
-      if (char === '0' && (next === 'x' || next === 'X')) {
-        j += 2;
-        while (j < source.length && /[0-9A-Fa-f]/.test(source.charAt(j))) {
-          j += 1;
-        }
-        while (j < source.length && /[uUlL]/.test(source.charAt(j))) {
-          j += 1;
-        }
-      } else {
-        while (j < source.length && /\d/.test(source.charAt(j))) {
-          j += 1;
-        }
-        if (j < source.length && source[j] === '.') {
-          let k = j + 1;
-          if (k < source.length && /\d/.test(source.charAt(k))) {
-            while (k < source.length && /\d/.test(source.charAt(k))) {
-              k += 1;
-            }
-            if (k < source.length && /[eE]/.test(source.charAt(k))) {
-              k += 1;
-              if (k < source.length && /[+-]/.test(source.charAt(k))) k += 1;
-              while (k < source.length && /\d/.test(source.charAt(k))) {
-                k += 1;
-              }
-            }
-            output += source.slice(i, k);
-            previousSignificant = source.slice(i, k);
-            i = k - 1;
-            continue;
-          }
-        }
-        if (j < source.length && /[eE]/.test(source.charAt(j))) {
-          let k = j + 1;
-          if (k < source.length && /[+-]/.test(source.charAt(k))) k += 1;
-          let hasExponentDigits = false;
-          while (k < source.length && /\d/.test(source.charAt(k))) {
-            hasExponentDigits = true;
-            k += 1;
-          }
-          if (hasExponentDigits) {
-            output += source.slice(i, k);
-            previousSignificant = source.slice(i, k);
-            i = k - 1;
-            continue;
-          }
-        }
-        while (j < source.length && /[uUlL]/.test(source.charAt(j))) {
-          j += 1;
-        }
+    if (/\d/.test(char) || (char === '.' && source[i - 1] !== '.')) {
+      NUMBER_RE.lastIndex = i;
+      const number = NUMBER_RE.exec(source)?.[0];
+      if (number) {
+        output += settings.normalizeNumericNotation
+          ? canonicalizeIntegerLiteral(number)
+          : number;
+        i += number.length - 1;
+        continue;
       }
-
-      const numberToken = source.slice(i, j);
-      const transformedNumber = settings.normalizeNumericNotation
-        ? canonicalizeIntegerLiteral(numberToken)
-        : numberToken;
-
-      output += transformedNumber;
-      previousSignificant = transformedNumber;
-      i = j - 1;
-      continue;
     }
 
-    if (char === '{') {
-      if (braceDepth === 0 && previousSignificant === ')') {
-        labelMap = new Map();
-        labelCount = 0;
-      }
-      braceDepth += 1;
-      output += char;
-      previousSignificant = char;
-      continue;
-    }
-
-    if (char === '}') {
-      braceDepth = Math.max(0, braceDepth - 1);
-      output += char;
-      previousSignificant = char;
-      continue;
-    }
-
-    if (!isWhitespace(char)) {
-      previousSignificant = char;
-    }
     output += char;
   }
 
@@ -233,9 +136,7 @@ const transformCodeTokens = (source: string, settings: Settings) => {
 const splitTopLevelArgs = (text: string) => {
   const args: string[] = [];
   let start = 0;
-  let parenDepth = 0;
-  let bracketDepth = 0;
-  let braceDepth = 0;
+  let depth = 0;
 
   for (let i = 0; i < text.length; i += 1) {
     const literal = literalAt(text, i);
@@ -243,19 +144,10 @@ const splitTopLevelArgs = (text: string) => {
       i = literal.end - 1;
       continue;
     }
-    const char = text[i];
-    if (char === '(') parenDepth += 1;
-    else if (char === ')') parenDepth = Math.max(0, parenDepth - 1);
-    else if (char === '[') bracketDepth += 1;
-    else if (char === ']') bracketDepth = Math.max(0, bracketDepth - 1);
-    else if (char === '{') braceDepth += 1;
-    else if (char === '}') braceDepth = Math.max(0, braceDepth - 1);
-    else if (
-      char === ',' &&
-      parenDepth === 0 &&
-      bracketDepth === 0 &&
-      braceDepth === 0
-    ) {
+    const char = text.charAt(i);
+    if (/[([{]/.test(char)) depth += 1;
+    else if (/[)\]}]/.test(char)) depth = Math.max(0, depth - 1);
+    else if (char === ',' && depth === 0) {
       args.push(text.slice(start, i));
       start = i + 1;
     }
@@ -265,16 +157,10 @@ const splitTopLevelArgs = (text: string) => {
   return args;
 };
 
-const isDefaultPrototypeArg = (value: string) => {
-  const compact = value.replace(/\s+/g, '').toLowerCase();
-  if (!compact) return false;
-  if (compact === '0' || compact === 'null' || compact === 'nullptr')
-    return true;
-  if (/^0[x]0+[uUlL]*$/.test(compact)) return true;
-  if (/^0+[uUlL]+$/.test(compact)) return true;
-  if (/^\(void\*\)0+$/.test(compact)) return true;
-  return false;
-};
+const isDefaultPrototypeArg = (value: string) =>
+  /^(?:0|0x0+[ul]*|0+[ul]+|null|nullptr|\(void\*\)0+)$/i.test(
+    value.replace(/\s+/g, ''),
+  );
 
 const normalizePrototypeExpansionArgsPass = (
   source: string,
@@ -369,7 +255,7 @@ const stripStorageLocationCommentsPass = (
   return source
     .split('\n')
     .map((line) => {
-      const next = line
+      return line
         .replace(
           /\s*\/\/\s*\[(?:rsp|rbp|esp|ebp)[^\]]*\](?:\s*\[(?:rsp|rbp|esp|ebp)[^\]]*\])*(?:\s*BYREF)?\s*$/i,
           '',
@@ -378,7 +264,6 @@ const stripStorageLocationCommentsPass = (
           /\s*\/\/\s*(?:[re]?[abcd]x|[re]?(?:si|di|sp|bp|ip)|r\d+[bwd]?|xmm\d+|ymm\d+|zmm\d+)\s*$/i,
           '',
         );
-      return next;
     })
     .join('\n');
 };
@@ -389,15 +274,10 @@ const stripAutoIdentifierDeclarationsPass = (
 ) => {
   if (!settings.normalizeDecompilerIdentifiers) return source;
 
-  const lines = source.split('\n');
-  const kept: string[] = [];
-  lines.forEach((line) => {
-    if (AUTO_IDENTIFIER_DECLARATION_RE.test(line.trim())) {
-      return;
-    }
-    kept.push(line);
-  });
-  return kept.join('\n');
+  return source
+    .split('\n')
+    .filter((line) => !AUTO_IDENTIFIER_DECLARATION_RE.test(line.trim()))
+    .join('\n');
 };
 
 const trimTrailingWhitespacePass = (source: string, settings: Settings) => {

@@ -17,7 +17,6 @@
 }
 
 body:has(.main-terminal) {
-  min-height: 100vh;
   min-height: 100lvh;
   overflow-x: hidden;
 }
@@ -32,32 +31,23 @@ body:has(.main-terminal) {
 }
 
 .main-terminal {
-  width: 100%;
-  min-height: 0;
   overflow: hidden;
 }
 
 .main-terminal .terminal-shell {
-  flex: 1;
   display: flex;
-  min-height: 0;
   overflow: hidden;
 }
 
 .terminal-shell {
   position: relative;
   z-index: 2;
-  width: 100%;
-  background: transparent;
-  border: none;
-  box-shadow: none;
 }
 
 .console-window {
   position: absolute;
   inset: 0;
   margin: auto;
-  transform: none;
   width: min(950px, 92%);
   height: min(665px, 86%);
   min-width: min(365px, 100%);
@@ -73,22 +63,12 @@ body:has(.main-terminal) {
   border-radius: var(--ui-radius);
 }
 
-.console-window-header {
-  display: flex;
-  align-items: center;
+.dialog-header.console-window-header {
   justify-content: space-between;
   gap: 8px;
-  min-height: 24px;
-  padding: 0 10px;
-  background: var(--panel-alt);
-  border-bottom: 1px solid var(--border);
   text-transform: uppercase;
   font-size: var(--font-size-meta);
   letter-spacing: 0.18em;
-  cursor: move;
-  -webkit-user-select: none;
-  user-select: none;
-  touch-action: none;
 }
 
 .console-window-title {
@@ -188,19 +168,16 @@ body:has(.main-terminal) {
 }
 
 .bitmask-bit {
-  width: 24px;
   height: 24px;
   min-width: 24px;
   padding: 0;
   background: var(--panel-alt);
   display: grid;
   place-items: center;
-  cursor: pointer;
   border-radius: var(--ui-radius-small);
 }
 
 .bitmask-bit strong {
-  font-size: var(--font-size-ui);
   font-weight: 400;
   line-height: 1;
 }
@@ -236,14 +213,11 @@ body:has(.main-terminal) {
   max-width: 100%;
   height: var(--control-height-sm);
   padding: 0 6px;
-  overflow-x: auto;
   border: 1px solid var(--border);
   background: var(--panel-alt);
-  color: var(--text);
   line-height: 22px;
   scrollbar-width: none;
   white-space: nowrap;
-  border-radius: var(--ui-radius);
 }
 
 .bitmask-values input[aria-invalid='true'] {
@@ -261,7 +235,6 @@ body:has(.main-terminal) {
   height: var(--control-height-sm);
   min-width: 72px;
   padding: 0 8px;
-  cursor: pointer;
 }
 
 .bitmask-actions button:hover {
@@ -307,7 +280,6 @@ body:has(.main-terminal) {
 
 .console-line {
   white-space: pre-wrap;
-  color: var(--text);
 }
 
 .console-line.art {
@@ -349,7 +321,6 @@ body:has(.main-terminal) {
   grid-column: 1;
   grid-row: 1;
   color: var(--accent);
-  line-height: 1.5;
   overflow-wrap: anywhere;
   pointer-events: none;
   justify-self: start;
@@ -376,7 +347,6 @@ body:has(.main-terminal) {
 
 .console-preview {
   z-index: 3;
-  color: var(--text);
   pointer-events: none;
 }
 
@@ -389,14 +359,11 @@ body:has(.main-terminal) {
   appearance: none;
   background: transparent;
   border: none;
-  border-radius: 0;
   outline: none;
   padding: 0;
   color: transparent;
-  -webkit-text-fill-color: transparent;
   font: inherit;
   caret-color: transparent;
-  line-height: inherit;
   z-index: 2;
   resize: none;
   overflow: hidden;
@@ -465,27 +432,20 @@ body:has(.main-terminal) {
 
 @container page (max-width: 720px) {
   .main-terminal .terminal-shell {
-    flex: 1 0 auto;
     overflow: visible;
   }
 
   .window-surface {
     display: flex;
     align-self: stretch;
-    width: 100%;
-    min-height: 0;
     height: auto;
-    overflow: hidden;
     padding: 12px 0;
   }
 
   .console-window {
     position: static;
-    inset: auto;
     margin: 0;
-    transform: none;
     flex: 1 1 0;
-    width: 100%;
     height: auto;
     min-width: 0;
     min-height: 0;
@@ -495,12 +455,8 @@ body:has(.main-terminal) {
     resize: none;
   }
 
-  .console-window-header {
+  .dialog-header.console-window-header {
     cursor: default;
     touch-action: auto;
-  }
-
-  .console-window-body {
-    height: auto;
   }
 }

@@ -5,23 +5,12 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  globalIgnores([
-    'dist/',
-    '.astro/',
-    '.cache/',
-    'public/',
-    'sources/',
-    'todo/',
-  ]),
+  globalIgnores(['dist/', '.astro/', 'public/', 'sources/']),
   js.configs.recommended,
   tseslint.configs.recommended,
   astro.configs.recommended,
   {
     rules: { 'no-empty': ['error', { allowEmptyCatch: true }] },
-  },
-  {
-    files: ['**/*.{astro,ts}'],
-    rules: { '@typescript-eslint/consistent-type-imports': 'error' },
   },
   {
     files: ['**/*.mjs'],

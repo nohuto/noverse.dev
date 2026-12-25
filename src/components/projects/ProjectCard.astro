@@ -10,7 +10,7 @@ interface Props {
 const { project, level: Heading = 'h3' } = Astro.props;
 ---
 
-<article class="project-card" data-repo={project.repo}>
+<article class="project-card">
   <div class="project-body">
     <Heading class="project-title">
       <ProjectLink project={project} />

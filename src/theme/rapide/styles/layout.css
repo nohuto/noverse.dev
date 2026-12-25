@@ -197,7 +197,6 @@
   }
   :root[data-zen] .main-frame {
     padding-top: 1rem;
-    padding-inline-start: 0;
   }
   :root[data-zen] .main-frame > .lg\:sl-flex {
     display: block;

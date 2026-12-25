@@ -11,111 +11,62 @@ import { loadPolicyPayload } from './data';
 import {
   categoryMatches,
   getCategory,
-  getPolicyScope,
   getPolicyShareId,
   getPolicyValue,
   getPrimaryPath,
   makeCategoryKey,
   normalizeCategorySegment,
   normalizePolicyShareId,
-  preparePolicySearchFields,
   splitSearchTerms,
 } from './model';
 import { closeOnFocusLeave, createNode } from './dom';
-import { replaceUrl, setQueryParam } from './url';
 import { renderPolicyDetail } from './detail';
 import { compileSearchTerm } from './search';
 
-const IDLE_TIMEOUT_MS = 300;
-const IDLE_FALLBACK_MS = 16;
-const yieldToMain = () => new Promise((resolve) => setTimeout(resolve, 0));
-const yieldUntilIdle = () =>
-  new Promise((resolve) => {
-    if ('requestIdleCallback' in window) {
-      window.requestIdleCallback(resolve, { timeout: IDLE_TIMEOUT_MS });
-      return;
-    }
-    setTimeout(resolve, IDLE_FALLBACK_MS);
-  });
+const byId = <T extends HTMLElement>(id: string) =>
+  document.getElementById(id) as T;
 
 function initPolicyExplorer() {
-  const root = document.getElementById('policy-explorer');
-  if (!root) return;
-
-  const searchInput = root.querySelector<HTMLInputElement>('#policy-search');
-  const limitInput = root.querySelector<HTMLInputElement>('#policy-limit');
-  const unlimitedInput = root.querySelector<HTMLInputElement>(
-    '#policy-limit-unlimited',
-  );
+  const root = byId('policy-explorer');
+  const searchInput = byId<HTMLInputElement>('policy-search');
+  const limitInput = byId<HTMLInputElement>('policy-limit');
+  const unlimitedInput = byId<HTMLInputElement>('policy-limit-unlimited');
   const paneToggles = Array.from(
     root.querySelectorAll<HTMLInputElement>('[data-policy-pane]'),
   );
-  const viewDropdown = root.querySelector<HTMLElement>('#policy-view-dropdown');
-  const viewTrigger = root.querySelector<HTMLElement>('#policy-view-trigger');
-  const viewMenu = root.querySelector<HTMLElement>('#policy-view-menu');
-  const columnDropdown = root.querySelector<HTMLElement>(
-    '#policy-column-dropdown',
-  );
-  const columnTrigger = root.querySelector<HTMLElement>(
-    '#policy-column-trigger',
-  );
-  const treeEl = root.querySelector<HTMLElement>('#policy-tree');
-  const tablePanel = root.querySelector<HTMLElement>('.policy-table-panel');
-  const tableWrap = root.querySelector<HTMLElement>('.policy-table-wrap');
-  const tableEl = root.querySelector<HTMLElement>('.policy-table');
-  const detailPanel = root.querySelector<HTMLElement>('#policy-detail');
-  const tableHead = root.querySelector<HTMLElement>('#policy-table-head');
-  const tableCols = root.querySelector<HTMLElement>('#policy-table-cols');
-  const tableBody = root.querySelector<HTMLElement>('#policy-table-body');
-  const tableNote = root.querySelector<HTMLElement>('#policy-table-note');
-  const columnMenu = root.querySelector<HTMLElement>('#policy-column-menu');
-  const filterMenu = root.querySelector<HTMLElement>('#policy-filter-menu');
-  const pageHeader = document.querySelector<HTMLElement>('header.header');
-  const detailBody = root.querySelector<HTMLElement>('#policy-detail-body');
-  const settingsButton = root.querySelector<HTMLElement>('#policy-settings');
-  const settingsModal = root.querySelector<HTMLDialogElement>(
-    '#policy-settings-modal',
-  );
-  const settingsDialog = root.querySelector<HTMLElement>(
-    '#policy-settings-dialog',
-  );
-  const settingsHeader = root.querySelector<HTMLElement>(
-    '#policy-settings-header',
-  );
-  const settingsCloseButton = root.querySelector<HTMLElement>(
-    '#policy-settings-close',
-  );
-  const settingsResetButton = root.querySelector<HTMLElement>(
-    '#policy-settings-reset',
-  );
-  const searchDelayInput = root.querySelector<HTMLInputElement>(
-    '#policy-search-delay',
-  );
+  const viewDropdown = byId('policy-view-dropdown');
+  const viewTrigger = byId('policy-view-trigger');
+  const viewMenu = byId('policy-view-menu');
+  const columnDropdown = byId('policy-column-dropdown');
+  const columnTrigger = byId('policy-column-trigger');
+  const treeEl = byId('policy-tree');
+  const treePanel = root.querySelector<HTMLElement>('.policy-tree-panel')!;
+  const tablePanel = root.querySelector<HTMLElement>('.policy-table-panel')!;
+  const tableWrap = root.querySelector<HTMLElement>('.policy-table-wrap')!;
+  const tableEl = root.querySelector<HTMLElement>('.policy-table')!;
+  const detailPanel = byId('policy-detail');
+  const tableHead = byId('policy-table-head');
+  const tableCols = byId('policy-table-cols');
+  const tableBody = byId('policy-table-body');
+  const tableNote = byId('policy-table-note');
+  const columnMenu = byId('policy-column-menu');
+  const filterMenu = byId('policy-filter-menu');
+  const pageHeader = document.querySelector<HTMLElement>('header.header')!;
+  const detailBody = byId('policy-detail-body');
+  const settingsButton = byId('policy-settings');
   const searchOptionInputs = {
-    wildcards: root.querySelector<HTMLInputElement>('#policy-search-wildcards'),
-    whole: root.querySelector<HTMLInputElement>('#policy-search-whole'),
-    caseSensitive: root.querySelector<HTMLInputElement>('#policy-search-case'),
-    matchAny: root.querySelector<HTMLInputElement>('#policy-search-any'),
-    currentPath: root.querySelector<HTMLInputElement>(
-      '#policy-search-current-path',
-    ),
-    names: root.querySelector<HTMLInputElement>('#policy-search-names'),
-    registry: root.querySelector<HTMLInputElement>('#policy-search-registry'),
-    details: root.querySelector<HTMLInputElement>('#policy-search-details'),
+    wildcards: byId<HTMLInputElement>('policy-search-wildcards'),
+    whole: byId<HTMLInputElement>('policy-search-whole'),
+    caseSensitive: byId<HTMLInputElement>('policy-search-case'),
+    matchAny: byId<HTMLInputElement>('policy-search-any'),
+    currentPath: byId<HTMLInputElement>('policy-search-current-path'),
+    names: byId<HTMLInputElement>('policy-search-names'),
+    registry: byId<HTMLInputElement>('policy-search-registry'),
+    details: byId<HTMLInputElement>('policy-search-details'),
   };
   const splitters = Array.from(
     root.querySelectorAll<HTMLElement>('[data-policy-splitter]'),
   );
-
-  if (
-    !searchInput ||
-    !treeEl ||
-    !tableBody ||
-    !detailBody ||
-    !tableHead ||
-    !tableCols
-  )
-    return;
 
   let policies: Policy[] = [];
   let policyById = new Map<string, Policy>();
@@ -131,25 +82,20 @@ function initPolicyExplorer() {
   let categoryMap = new Map<string, PolicyCategory>();
   let categoryTree: CategoryNode | null = null;
   let tableRenderId = 0;
-  let resumeTable: (() => void) | null = null;
   const expandedTreeNodes = new Set(['__admin__']);
   const defaultRowLimit = 350;
   let rowLimit = defaultRowLimit;
   let unlimitedRows = false;
-  const defaultSearchDelayMs = 200;
-  let searchDelayMs = defaultSearchDelayMs;
+  const searchDelayMs = 200;
   let searchDelayTimer = 0;
   let tableFocusId: string | null = null;
   let policyLoadWarning = '';
   let policyLoadError = '';
-  const openSettingsDialog =
-    settingsModal && settingsDialog && settingsHeader
-      ? createDraggableDialog({
-          layer: settingsModal,
-          dialog: settingsDialog,
-          handle: settingsHeader,
-        })
-      : null;
+  const openSettingsDialog = createDraggableDialog({
+    layer: byId<HTMLDialogElement>('policy-settings-modal'),
+    dialog: byId('policy-settings-dialog'),
+    handle: byId('policy-settings-header'),
+  });
   const paneState = {
     tree: true,
     table: true,
@@ -168,7 +114,7 @@ function initPolicyExplorer() {
   const searchOptions = { ...defaultSearchOptions };
   const searchOptionEntries = Object.entries(searchOptionInputs) as [
     keyof typeof searchOptions,
-    HTMLInputElement | null,
+    HTMLInputElement,
   ][];
   const sortState = {
     id: 'setting',
@@ -195,6 +141,10 @@ function initPolicyExplorer() {
   const CATEGORY_QUERY_PARAM = 'category';
   const CATEGORY_URL_SEPARATOR = '>';
   const initialParams = new URLSearchParams(location.search);
+  const setQueryParam = (url: URL, name: string, value: string) => {
+    if (value) url.searchParams.set(name, value);
+    else url.searchParams.delete(name);
+  };
   const updateUrl = () => {
     const url = new URL(location.href);
     const policy = selectedId ? policyById.get(selectedId) : undefined;
@@ -225,7 +175,7 @@ function initPolicyExplorer() {
         .get(column.id)
         ?.forEach((value) => url.searchParams.append(column.id, value));
     });
-    replaceUrl(url);
+    history.replaceState(history.state, '', url);
   };
   const getCategoryKeyFromUrl = () => {
     const key = (initialParams.get(CATEGORY_QUERY_PARAM) || '')
@@ -261,13 +211,6 @@ function initPolicyExplorer() {
       expandedTreeNodes.add(parts.slice(0, index + 1).join('\u001f'));
     });
   };
-  const expandTreeForPolicy = (policy: Policy) => {
-    expandedTreeNodes.add('__admin__');
-    const path = Array.isArray(policy?.categoryPath) ? policy.categoryPath : [];
-    path.forEach((_, index) => {
-      expandedTreeNodes.add(makeCategoryKey(path.slice(0, index + 1)));
-    });
-  };
 
   const columns: [PolicyColumn, ...PolicyColumn[]] = [
     {
@@ -290,7 +233,7 @@ function initPolicyExplorer() {
       width: 120,
       minWidth: 58,
       filterable: true,
-      value: (policy) => policy.scope || '',
+      value: (policy) => policy.Class,
     },
     {
       id: 'supported',
@@ -342,7 +285,6 @@ function initPolicyExplorer() {
 
   const getVisibleColumns = () =>
     columns.filter((column) => visibleColumns.has(column.id));
-  const getColumnMinWidth = (column: PolicyColumn) => column.minWidth || 80;
 
   const updatePaneLayout = () => {
     if (!paneState.tree && !paneState.table && !paneState.detail)
@@ -350,10 +292,9 @@ function initPolicyExplorer() {
     root.classList.toggle('policy-hide-tree', !paneState.tree);
     root.classList.toggle('policy-hide-table', !paneState.table);
     root.classList.toggle('policy-hide-detail', !paneState.detail);
-    const treePanel = root.querySelector<HTMLElement>('.policy-tree-panel');
-    if (treePanel) treePanel.hidden = !paneState.tree;
-    if (tablePanel) tablePanel.hidden = !paneState.table;
-    if (detailPanel) detailPanel.hidden = !paneState.detail;
+    treePanel.hidden = !paneState.tree;
+    tablePanel.hidden = !paneState.table;
+    detailPanel.hidden = !paneState.detail;
     splitters.forEach((splitter) => {
       const type = splitter.dataset.policySplitter;
       splitter.hidden =
@@ -363,17 +304,13 @@ function initPolicyExplorer() {
     });
     paneToggles.forEach((button) => {
       const pane = button.dataset.policyPane as keyof typeof paneState;
-      const active = Boolean(paneState[pane]);
-      button.checked = active;
-      button
-        .closest('.policy-view-option')
-        ?.setAttribute('aria-checked', active ? 'true' : 'false');
+      button.checked = paneState[pane];
+      button.disabled = pane === 'detail' && !selectedId;
     });
     requestAnimationFrame(applyTableColumnWidths);
   };
 
   const setViewMenu = (open: boolean) => {
-    if (!viewMenu || !viewTrigger) return;
     viewMenu.hidden = !open;
     viewTrigger.setAttribute('aria-expanded', String(open));
   };
@@ -403,7 +340,6 @@ function initPolicyExplorer() {
   };
 
   const renderColumnMenu = () => {
-    if (!columnMenu) return;
     columnMenu.replaceChildren();
     columns.forEach((column) => {
       const label = createNode('label', 'policy-column-choice');
@@ -437,7 +373,6 @@ function initPolicyExplorer() {
     y: number,
     { fromTrigger = false } = {},
   ) => {
-    if (!columnMenu) return;
     closeFilterMenu();
     renderColumnMenu();
     columnMenu.hidden = false;
@@ -446,12 +381,12 @@ function initPolicyExplorer() {
     const top = Math.min(y, innerHeight - columnMenu.offsetHeight - 4);
     columnMenu.style.left = `${Math.max(4, left)}px`;
     columnMenu.style.top = `${Math.max(4, top)}px`;
-    columnTrigger?.setAttribute('aria-expanded', String(fromTrigger));
+    columnTrigger.setAttribute('aria-expanded', String(fromTrigger));
   };
 
   const closeColumnMenu = () => {
-    if (columnMenu) columnMenu.hidden = true;
-    columnTrigger?.setAttribute('aria-expanded', 'false');
+    columnMenu.hidden = true;
+    columnTrigger.setAttribute('aria-expanded', 'false');
   };
 
   const passesColumnFilters = (policy: Policy, skipId = '') => {
@@ -475,12 +410,12 @@ function initPolicyExplorer() {
   };
 
   const positionFilterMenu = () => {
-    if (!filterMenu || filterMenu.hidden || !filterMenuTrigger) return;
+    if (filterMenu.hidden || !filterMenuTrigger) return;
     const header = filterMenuTrigger.closest('th') || filterMenuTrigger;
     const rect = header.getBoundingClientRect();
     const width = filterMenu.offsetWidth;
     const below = window.innerHeight - rect.bottom - 8;
-    const top = pageHeader?.offsetHeight ?? 0;
+    const top = pageHeader.offsetHeight;
     const above = rect.top - top - 8;
     const openAbove = below < 200 && above > below;
     filterMenu.style.maxHeight = `${Math.max(120, openAbove ? above : below)}px`;
@@ -491,7 +426,7 @@ function initPolicyExplorer() {
   };
 
   const closeFilterMenu = ({ restoreFocus = false } = {}) => {
-    if (!filterMenu || filterMenu.hidden) return;
+    if (filterMenu.hidden) return;
     filterMenu.hidden = true;
     filterMenu.replaceChildren();
     filterMenuTrigger?.setAttribute('aria-expanded', 'false');
@@ -501,20 +436,17 @@ function initPolicyExplorer() {
   };
 
   const getFilterChoices = () =>
-    filterMenu
-      ? Array.from(
-          filterMenu.querySelectorAll<HTMLInputElement>(
-            '.policy-filter-choice:not([hidden]) input',
-          ),
-        )
-      : [];
+    Array.from(
+      filterMenu.querySelectorAll<HTMLInputElement>(
+        '.policy-filter-choice:not([hidden]) input',
+      ),
+    );
 
   const openFilterMenu = (
     column: PolicyColumn,
     trigger: HTMLElement,
     { focus = true } = {},
   ) => {
-    if (!filterMenu) return;
     closeColumnMenu();
     closeViewMenu();
     const counts = new Map<string, number>();
@@ -629,31 +561,27 @@ function initPolicyExplorer() {
   };
 
   const applyTableColumnWidths = () => {
-    if (!paneState.table || !tableEl || !tableCols) return;
+    if (!paneState.table) return;
     const visible = getVisibleColumns();
     const baseTotal = visible.reduce((sum, column) => sum + column.width, 0);
     const available = Math.max(
       0,
-      Math.floor(tableWrap?.clientWidth || tablePanel?.clientWidth || 0) - 2,
+      (tableWrap.clientWidth || tablePanel.clientWidth) - 2,
     );
     const renderedTotal = Math.max(baseTotal, available);
     const filler = Math.max(0, renderedTotal - baseTotal);
     const overflowX = baseTotal > available ? 'auto' : 'hidden';
     const widths = visible.map((column, index) => {
       const width = column.width + (index === visible.length - 1 ? filler : 0);
-      return Math.max(getColumnMinWidth(column), width);
+      return Math.max(column.minWidth, width);
     });
     const signature = `${renderedTotal}|${available}|${overflowX}|${widths.join(',')}`;
     if (signature === tableWidthSignature) return;
     tableWidthSignature = signature;
 
-    const tableWidth = renderedTotal ? `${renderedTotal}px` : '';
-    const tableMinWidth = available ? `${available}px` : '100%';
-    if (tableWrap && tableWrap.style.overflowX !== overflowX)
-      tableWrap.style.overflowX = overflowX;
-    if (tableEl.style.width !== tableWidth) tableEl.style.width = tableWidth;
-    if (tableEl.style.minWidth !== tableMinWidth)
-      tableEl.style.minWidth = tableMinWidth;
+    tableWrap.style.overflowX = overflowX;
+    tableEl.style.width = `${renderedTotal}px`;
+    tableEl.style.minWidth = `${available}px`;
     tableCols.replaceChildren();
 
     widths.forEach((width) => {
@@ -674,14 +602,13 @@ function initPolicyExplorer() {
 
     const startX = event.clientX;
     const startWidth = column.width;
-    const minWidth = getColumnMinWidth(column);
     document.body.classList.add('policy-column-resizing');
     trackPointer(
       event.currentTarget as HTMLElement,
       event,
       (current) => {
         column.width = Math.max(
-          minWidth,
+          column.minWidth,
           startWidth + current.clientX - startX,
         );
         applyTableColumnWidths();
@@ -693,7 +620,6 @@ function initPolicyExplorer() {
   const renderTableHeader = () => {
     closeFilterMenu();
     tableHead.replaceChildren();
-    tableHead.hidden = false;
     getVisibleColumns().forEach((column) => {
       const th = document.createElement('th');
       th.scope = 'col';
@@ -775,16 +701,8 @@ function initPolicyExplorer() {
     applyTableColumnWidths();
   };
 
-  const getEffectiveLimit = () =>
-    unlimitedRows ? filtered.length : Math.max(1, rowLimit);
-
   const renderTable = () => {
     const renderId = ++tableRenderId;
-    resumeTable = null;
-    if (!paneState.table) {
-      resumeTable = renderTable;
-      return;
-    }
     const previouslyFocusedRow =
       document.activeElement instanceof Element
         ? document.activeElement.closest<HTMLElement>('tr[data-id]')
@@ -795,9 +713,9 @@ function initPolicyExplorer() {
     if (restoreTableFocus && previouslyFocusedRow)
       tableFocusId = previouslyFocusedRow.dataset.id || tableFocusId;
     tableBody.replaceChildren();
-    if (tableNote) tableNote.textContent = '';
+    tableNote.textContent = '';
     const sorted = sortPolicies(filtered);
-    const visible = sorted.slice(0, getEffectiveLimit());
+    const visible = unlimitedRows ? sorted : sorted.slice(0, rowLimit);
     const columns = getVisibleColumns();
     if (!visible.some((policy) => policy.id === tableFocusId)) {
       tableFocusId =
@@ -807,11 +725,6 @@ function initPolicyExplorer() {
     }
     const appendRows = (start: number) => {
       if (renderId !== tableRenderId) return;
-      if (!paneState.table) {
-        restoreTableFocus = false;
-        resumeTable = () => appendRows(start);
-        return;
-      }
       const end = Math.min(start + 50, visible.length);
       const fragment = document.createDocumentFragment();
       let focusRow: HTMLElement | null = null;
@@ -842,7 +755,7 @@ function initPolicyExplorer() {
       }
       if (end < visible.length) {
         setTimeout(() => appendRows(end), 0);
-      } else if (tableNote) {
+      } else {
         const countNote =
           policyLoadError ||
           (filtered.length > visible.length
@@ -866,9 +779,10 @@ function initPolicyExplorer() {
             'Clear filters',
           );
           clear.type = 'button';
-          clear.addEventListener('click', () => {
+          clear.addEventListener('click', (event) => {
             columnFilters.clear();
             applyFilters();
+            if (event.detail === 0) searchInput.focus();
           });
           tableNote.appendChild(clear);
         }
@@ -886,7 +800,7 @@ function initPolicyExplorer() {
     updatePaneLayout();
     if (splitSearchTerms(searchInput.value).length) {
       selectedCategoryKey = policy.categoryPathKey || '';
-      expandTreeForPolicy(policy);
+      expandTreeForCategory(policy.categoryPathKey);
       renderTree();
       if (searchOptions.currentPath || searchDelayTimer) return applyFilters();
     }
@@ -926,42 +840,36 @@ function initPolicyExplorer() {
     item.focus({ preventScroll: true });
   };
 
-  const toggleTreeNode = (nodeKey: string, { restoreFocus = false } = {}) => {
+  const toggleTreeNode = (nodeKey: string) => {
     if (expandedTreeNodes.has(nodeKey)) {
       expandedTreeNodes.delete(nodeKey);
     } else {
       expandedTreeNodes.add(nodeKey);
     }
     renderTree();
-    if (restoreFocus) requestAnimationFrame(() => focusTreeNode(nodeKey));
+    requestAnimationFrame(() => focusTreeNode(nodeKey));
   };
 
   const createTreeButton = ({
     label,
     count,
     categoryKey = '',
-    depth = 0,
-    nodeKey = '',
-    selectionKey = '',
+    depth,
+    nodeKey = categoryKey,
     hasChildren = false,
   }: {
     label: string;
     count: number;
     categoryKey?: string;
-    depth?: number;
+    depth: number;
     nodeKey?: string;
-    selectionKey?: string;
     hasChildren?: boolean;
   }) => {
     const button = document.createElement('button');
-    const treeNodeKey = nodeKey || categoryKey;
-    const treeSelectionKey = selectionKey || categoryKey;
-    const expanded = hasChildren && expandedTreeNodes.has(treeNodeKey);
+    const expanded = hasChildren && expandedTreeNodes.has(nodeKey);
     button.type = 'button';
     button.className = 'policy-tree-item';
-    button.dataset.categoryKey = categoryKey;
-    button.dataset.selectionKey = treeSelectionKey;
-    button.dataset.nodeKey = treeNodeKey;
+    button.dataset.nodeKey = nodeKey;
     button.dataset.depth = String(depth);
     button.tabIndex = -1;
     button.style.setProperty('--policy-tree-depth', String(depth));
@@ -974,11 +882,11 @@ function initPolicyExplorer() {
       chevron.addEventListener('click', (event) => {
         event.preventDefault();
         event.stopPropagation();
-        toggleTreeNode(treeNodeKey);
+        toggleTreeNode(nodeKey);
       });
       button.appendChild(chevron);
     } else {
-      button.appendChild(createNode('span', 'policy-tree-spacer'));
+      button.appendChild(createNode('span'));
     }
     button.appendChild(createNode('span', 'policy-tree-label', label));
     button.appendChild(createNode('span', 'policy-tree-count', String(count)));
@@ -986,7 +894,7 @@ function initPolicyExplorer() {
     if (hasChildren) {
       button.addEventListener('dblclick', (event) => {
         event.preventDefault();
-        toggleTreeNode(treeNodeKey);
+        toggleTreeNode(nodeKey);
       });
     }
     return button;
@@ -999,16 +907,12 @@ function initPolicyExplorer() {
     );
     let activeItem: HTMLElement | null = null;
     items.forEach((item) => {
-      const selectionKey = item.dataset.selectionKey || '';
-      const categoryKey = item.dataset.categoryKey || '';
-      const isActive = selectionKey === activeKey;
+      const nodeKey = item.dataset.nodeKey || '';
+      const isActive = nodeKey === activeKey;
       const isActivePath =
         isActive ||
-        (Boolean(activeKey) &&
-          Boolean(categoryKey) &&
-          (activeKey === categoryKey ||
-            activeKey.startsWith(`${categoryKey}\u001f`))) ||
-        (item.dataset.nodeKey === '__admin__' && Boolean(activeKey));
+        activeKey.startsWith(`${nodeKey}\u001f`) ||
+        (nodeKey === '__admin__' && Boolean(activeKey));
       item.classList.toggle('is-active', isActive);
       item.classList.toggle('is-active-path', isActivePath);
       item.setAttribute('aria-selected', isActive ? 'true' : 'false');
@@ -1028,10 +932,6 @@ function initPolicyExplorer() {
 
   const scheduleSearch = () => {
     clearPendingSearch();
-    if (searchDelayMs <= 0) {
-      applyFilters();
-      return;
-    }
     searchDelayTimer = window.setTimeout(() => {
       searchDelayTimer = 0;
       applyFilters();
@@ -1040,7 +940,6 @@ function initPolicyExplorer() {
 
   const buildCategoryTree = () => {
     const rootNode: CategoryNode = {
-      key: '',
       label: '',
       categoryKey: '',
       count: 0,
@@ -1052,9 +951,10 @@ function initPolicyExplorer() {
         const key = normalizeCategorySegment(segment.key);
         if (!cursor.children.has(key)) {
           cursor.children.set(key, {
-            key: segment.key,
             label: segment.displayName || segment.name,
-            categoryKey: '',
+            categoryKey: cursor.categoryKey
+              ? `${cursor.categoryKey}\u001f${key}`
+              : key,
             count: 0,
             children: new Map(),
           });
@@ -1063,17 +963,6 @@ function initPolicyExplorer() {
         cursor.count += 1;
       });
     });
-    const applyKeys = (
-      node: CategoryNode,
-      prefix: Pick<CategorySegment, 'key'>[] = [],
-    ) => {
-      [...node.children.values()].forEach((child) => {
-        const path = [...prefix, { key: child.key }];
-        child.categoryKey = makeCategoryKey(path);
-        applyKeys(child, path);
-      });
-    };
-    applyKeys(rootNode);
     return rootNode;
   };
 
@@ -1087,17 +976,15 @@ function initPolicyExplorer() {
       .sort((left, right) => collator.compare(left.label, right.label))
       .forEach((child) => {
         const hasChildren = child.children.size > 0;
-        const nodeKey = child.categoryKey;
         const treeButton = createTreeButton({
           label: child.label,
           count: child.count,
           categoryKey: child.categoryKey,
           depth,
-          nodeKey,
           hasChildren,
         });
         parent.appendChild(treeButton);
-        if (expandedTreeNodes.has(nodeKey)) {
+        if (expandedTreeNodes.has(child.categoryKey)) {
           const childLevel = createNode('div', 'policy-tree-level');
           childLevel.setAttribute('role', 'group');
           childLevel.id = `policy-tree-group-${++treeGroupId}`;
@@ -1120,7 +1007,6 @@ function initPolicyExplorer() {
         count,
         depth: 0,
         nodeKey: '__admin__',
-        selectionKey: '__admin__',
         hasChildren: true,
       }),
     );
@@ -1180,7 +1066,7 @@ function initPolicyExplorer() {
       filterMenuTrigger
     )
       openFilterMenu(filterMenuColumn, filterMenuTrigger, {
-        focus: Boolean(filterMenu?.contains(document.activeElement)),
+        focus: filterMenu.contains(document.activeElement),
       });
     filterSearchState = searchState;
 
@@ -1202,7 +1088,6 @@ function initPolicyExplorer() {
       categoryPath
         .map((segment) => segment.displayName || segment.name)
         .join(' / ') || getCategory(policy);
-    const scope = getPolicyScope(policy);
     const shareId = getPolicyShareId(policy);
     const nameFields = [
       policy.DisplayName,
@@ -1211,7 +1096,7 @@ function initPolicyExplorer() {
       categoryDisplayPath,
       policy.File,
       policy.NameSpace,
-      scope,
+      policy.Class,
     ]
       .filter((value) => value !== null && value !== undefined && value !== '')
       .map(String);
@@ -1219,7 +1104,6 @@ function initPolicyExplorer() {
       ...policy,
       id: `policy-${index}`,
       shareId,
-      scope,
       categoryPath,
       categoryPathKey: makeCategoryKey(categoryPath),
       categoryDisplayPath,
@@ -1232,46 +1116,28 @@ function initPolicyExplorer() {
     };
   };
 
-  const warmPolicySearchFields = async () => {
-    for (let start = 0; start < policies.length; start += 50) {
-      await yieldUntilIdle();
-      policies.slice(start, start + 50).forEach(preparePolicySearchFields);
-    }
-  };
-
-  const normalizePolicies = async (data: RawPolicy[]) => {
-    const normalized: Policy[] = [];
-    for (let start = 0; start < data.length; start += 250) {
-      data
-        .slice(start, start + 250)
-        .forEach((raw, offset) =>
-          normalized.push(normalizePolicy(raw, start + offset)),
-        );
-      await yieldToMain();
-    }
-    return normalized.sort((left, right) =>
-      collator.compare(
-        left.DisplayName || left.PolicyName || '',
-        right.DisplayName || right.PolicyName || '',
-      ),
-    );
-  };
+  const normalizePolicies = (data: RawPolicy[]) =>
+    data
+      .map(normalizePolicy)
+      .sort((left, right) =>
+        collator.compare(
+          left.DisplayName || left.PolicyName || '',
+          right.DisplayName || right.PolicyName || '',
+        ),
+      );
 
   const syncSettingsUi = () => {
     searchOptionEntries.forEach(([key, input]) => {
-      if (input) input.checked = searchOptions[key];
+      input.checked = searchOptions[key];
     });
-    if (searchDelayInput) searchDelayInput.value = String(searchDelayMs);
-    if (limitInput) {
-      limitInput.value = String(rowLimit);
-      limitInput.disabled = unlimitedRows;
-    }
-    if (unlimitedInput) unlimitedInput.checked = unlimitedRows;
+    limitInput.value = String(rowLimit);
+    limitInput.disabled = unlimitedRows;
+    unlimitedInput.checked = unlimitedRows;
   };
 
   const openSettingsModal = () =>
-    openSettingsDialog?.({
-      initialFocus: settingsCloseButton || undefined,
+    openSettingsDialog({
+      initialFocus: byId('policy-settings-close'),
       recenter: true,
       from: settingsButton,
     });
@@ -1283,8 +1149,7 @@ function initPolicyExplorer() {
       splitterType === 'tree' || splitterType === 'detail'
         ? splitterType
         : null;
-    const treePanel = root.querySelector('.policy-tree-panel');
-    if (!type || !tablePanel || !treePanel || !detailPanel) return;
+    if (!type) return;
     event.preventDefault();
 
     const startX = event.clientX;
@@ -1333,6 +1198,7 @@ function initPolicyExplorer() {
 
   searchInput.addEventListener('input', scheduleSearch);
   treeEl.addEventListener('keydown', (event) => {
+    if (event.altKey || event.metaKey) return;
     const current =
       event.target instanceof Element
         ? event.target.closest<HTMLElement>('.policy-tree-item')
@@ -1352,7 +1218,7 @@ function initPolicyExplorer() {
     else if (event.key === 'ArrowRight') {
       if (current.getAttribute('aria-expanded') === 'false') {
         event.preventDefault();
-        toggleTreeNode(current.dataset.nodeKey || '', { restoreFocus: true });
+        toggleTreeNode(current.dataset.nodeKey || '');
         return;
       }
       if (current.getAttribute('aria-expanded') === 'true') {
@@ -1363,7 +1229,7 @@ function initPolicyExplorer() {
     } else if (event.key === 'ArrowLeft') {
       if (current.getAttribute('aria-expanded') === 'true') {
         event.preventDefault();
-        toggleTreeNode(current.dataset.nodeKey || '', { restoreFocus: true });
+        toggleTreeNode(current.dataset.nodeKey || '');
         return;
       }
       const currentDepth = Number(current.dataset.depth);
@@ -1392,6 +1258,7 @@ function initPolicyExplorer() {
     if (policy) selectPolicy(policy);
   });
   tableBody.addEventListener('keydown', (event) => {
+    if (event.altKey || event.metaKey) return;
     const row =
       event.target instanceof Element
         ? event.target.closest<HTMLElement>('tr[data-id]')
@@ -1424,76 +1291,60 @@ function initPolicyExplorer() {
     event.preventDefault();
     selectPolicy(policy);
   });
-  viewTrigger?.addEventListener('click', (event) => {
+  viewTrigger.addEventListener('click', (event) => {
     event.preventDefault();
     closeColumnMenu();
-    setViewMenu(Boolean(viewMenu?.hidden));
+    setViewMenu(Boolean(viewMenu.hidden));
   });
-  columnTrigger?.addEventListener('click', (event) => {
+  columnTrigger.addEventListener('click', (event) => {
     event.preventDefault();
     event.stopPropagation();
     closeViewMenu();
-    if (columnMenu && !columnMenu.hidden) {
+    if (!columnMenu.hidden) {
       closeColumnMenu();
     } else {
       const rect = columnTrigger.getBoundingClientRect();
       openColumnMenu(rect.right, rect.bottom + 4, { fromTrigger: true });
     }
   });
-  settingsButton?.addEventListener('click', openSettingsModal);
-  settingsResetButton?.addEventListener('click', () => {
+  settingsButton.addEventListener('click', openSettingsModal);
+  byId('policy-settings-reset').addEventListener('click', () => {
     Object.assign(searchOptions, defaultSearchOptions);
     rowLimit = defaultRowLimit;
     unlimitedRows = false;
-    searchDelayMs = defaultSearchDelayMs;
     syncSettingsUi();
     applyFilters();
   });
   searchOptionEntries.forEach(([key, input]) => {
-    input?.addEventListener('change', () => {
+    input.addEventListener('change', () => {
       searchOptions[key] = input.checked;
       applyFilters();
     });
-  });
-  searchDelayInput?.addEventListener('change', () => {
-    const parsedDelay = Math.trunc(searchDelayInput.valueAsNumber);
-    searchDelayMs = Number.isFinite(parsedDelay)
-      ? Math.min(2000, Math.max(0, parsedDelay))
-      : defaultSearchDelayMs;
-    searchDelayInput.value = String(searchDelayMs);
   });
   splitters.forEach((splitter) => {
     splitter.addEventListener('pointerdown', (event) =>
       startPaneResize(splitter, event),
     );
   });
-  limitInput?.addEventListener('input', () => {
+  limitInput.addEventListener('input', () => {
     const parsed = Math.trunc(limitInput.valueAsNumber);
     rowLimit = Number.isFinite(parsed)
       ? Math.min(5000, Math.max(1, parsed))
       : defaultRowLimit;
     renderTable();
   });
-  unlimitedInput?.addEventListener('change', () => {
+  limitInput.addEventListener('change', syncSettingsUi);
+  unlimitedInput.addEventListener('change', () => {
     unlimitedRows = unlimitedInput.checked;
-    if (limitInput) limitInput.disabled = unlimitedRows;
+    limitInput.disabled = unlimitedRows;
     renderTable();
   });
   paneToggles.forEach((button) => {
     button.addEventListener('change', () => {
       const pane = button.dataset.policyPane;
       if (!pane) return;
-      if (pane === 'detail' && !selectedId && button.checked) {
-        button.checked = false;
-        return;
-      }
       paneState[pane as keyof typeof paneState] = button.checked;
       updatePaneLayout();
-      if (paneState.table && resumeTable) {
-        const resume = resumeTable;
-        resumeTable = null;
-        resume();
-      }
       renderDetail(selectedId ? policyById.get(selectedId) : undefined);
     });
   });
@@ -1504,48 +1355,34 @@ function initPolicyExplorer() {
     const target = event.target;
     if (!(target instanceof Node)) return;
     if (
-      columnMenu &&
       !columnMenu.hidden &&
       !columnMenu.contains(target) &&
-      !columnDropdown?.contains(target)
+      !columnDropdown.contains(target)
     )
       closeColumnMenu();
-    if (
-      viewDropdown &&
-      viewMenu &&
-      !viewMenu.hidden &&
-      !viewDropdown.contains(target)
-    )
-      closeViewMenu();
-    if (
-      filterMenu &&
-      !filterMenu.contains(target) &&
-      !filterMenuTrigger?.contains(target)
-    )
+    if (!viewMenu.hidden && !viewDropdown.contains(target)) closeViewMenu();
+    if (!filterMenu.contains(target) && !filterMenuTrigger?.contains(target))
       closeFilterMenu();
   });
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
     const active = document.activeElement;
-    if (columnMenu?.contains(active)) columnTrigger?.focus();
-    if (viewMenu?.contains(active)) viewTrigger?.focus();
+    if (columnMenu.contains(active)) columnTrigger.focus();
+    if (viewMenu.contains(active)) viewTrigger.focus();
     closeColumnMenu();
     closeViewMenu();
-    closeFilterMenu({
-      restoreFocus: Boolean(filterMenu?.contains(active)),
-    });
+    closeFilterMenu({ restoreFocus: filterMenu.contains(active) });
   });
   document.addEventListener('focusin', (event) => {
     const target = event.target;
     if (
-      filterMenu &&
       target instanceof Node &&
       !filterMenu.contains(target) &&
       !filterMenuTrigger?.contains(target)
     )
       closeFilterMenu();
   });
-  filterMenu?.addEventListener('keydown', (event) => {
+  filterMenu.addEventListener('keydown', (event) => {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
     const choices = getFilterChoices();
     if (!choices.length) return;
@@ -1568,10 +1405,9 @@ function initPolicyExplorer() {
     capture: true,
     passive: true,
   });
-  if (tableWrap)
-    new ResizeObserver(() =>
-      requestAnimationFrame(applyTableColumnWidths),
-    ).observe(tableWrap);
+  new ResizeObserver(() =>
+    requestAnimationFrame(applyTableColumnWidths),
+  ).observe(tableWrap);
 
   for (const [key] of searchOptionEntries) {
     const value = initialParams.get(key);
@@ -1584,10 +1420,10 @@ function initPolicyExplorer() {
     initialParams.get(SEARCH_QUERY_PARAM) || searchInput.value;
   setBusy(true);
   loadPolicyPayload()
-    .then(async ({ data, categories, categoryWarning }) => {
+    .then(({ data, categories, categoryWarning }) => {
       policyLoadWarning = categoryWarning;
       categoryMap = new Map(Object.entries(categories));
-      policies = await normalizePolicies(data);
+      policies = normalizePolicies(data);
       policyById = new Map(policies.map((policy) => [policy.id, policy]));
       policyByShareId = new Map();
       policies.forEach((policy) => {
@@ -1611,16 +1447,16 @@ function initPolicyExplorer() {
           categoryMatches(linkedPolicy, linkedCategoryKey)
             ? linkedCategoryKey
             : linkedPolicy.categoryPathKey || '';
-        expandTreeForPolicy(linkedPolicy);
+        expandTreeForCategory(linkedPolicy.categoryPathKey);
       }
       updatePaneLayout();
       renderTree();
       renderTableHeader();
       applyFilters();
-      void warmPolicySearchFields();
     })
     .catch((error) => {
-      policyLoadError = error.message || 'Failed to load policy definitions';
+      console.error(error);
+      policyLoadError = 'Couldn’t load the policies. Please reload the page.';
       renderTree();
       renderTable();
       renderDetail(null);

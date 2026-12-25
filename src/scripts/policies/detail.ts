@@ -10,11 +10,11 @@ const quote = (text: string, special: RegExp) =>
 
 const commandFor = (path: string, entry: StorageEntry, row?: StorageRow) => {
   const name =
-    entry.copyValue === null && entry.valueName === DEFAULT_VALUE_NAME
+    entry.valueName === DEFAULT_VALUE_NAME
       ? '/ve'
       : `/v ${quote(entry.valueName, /[\s"]/)}`;
   if (row?.registryType === 'Delete') return `reg delete "${path}" ${name} /f`;
-  const rowType = row?.registryType.split(',')[0]!.trim();
+  const rowType = row?.registryType;
   const type = !row
     ? '<type>'
     : !rowType || rowType === 'Unknown'
@@ -55,9 +55,13 @@ const renderCommands = (groups: ReturnType<typeof getPolicyStorageGroups>) => {
   const lines: string[] = [];
   groups.forEach((group) =>
     group.keyPaths.forEach((path) =>
-      group.entries.forEach((entry) =>
-        (entry.rows.length ? entry.rows : [undefined]).forEach((row) => {
+      group.entries.forEach((entry) => {
+        const meta = entry.meta
+          .map(({ label, values }) => `${label}: ${values.join(', ')}`)
+          .join(' | ');
+        (entry.rows.length ? entry.rows : [undefined]).forEach((row, index) => {
           if (lines.length) lines.push('');
+          if (meta && !index) lines.push(`:: ${meta}`);
           if (
             row?.label &&
             row.label !== row.value &&
@@ -66,8 +70,8 @@ const renderCommands = (groups: ReturnType<typeof getPolicyStorageGroups>) => {
           )
             lines.push(`:: ${row.label}`);
           lines.push(commandFor(path, entry, row));
-        }),
-      ),
+        });
+      }),
     ),
   );
   const pre = createNode('pre', 'policy-code');
@@ -109,7 +113,7 @@ export const renderPolicyDetail = (detailBody: HTMLElement, policy: Policy) => {
   fields.id = 'policy-detail-fields';
   const detailFields: [string, string | undefined][] = [
     ['Policy', policy.PolicyName],
-    ['Scope', policy.scope],
+    ['Scope', policy.Class],
     ['ADMX', policy.File],
     ['Namespace', policy.NameSpace],
     ['Supported', policy.Supported],

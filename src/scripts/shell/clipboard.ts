@@ -13,19 +13,10 @@ export function emailAddress(): string {
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
-function toastElement(): HTMLElement {
-  const existing = document.querySelector<HTMLElement>('.toast');
-  if (existing) return existing;
-  const toast = document.createElement('div');
-  toast.className = 'toast soft-backdrop';
-  toast.setAttribute('role', 'status');
-  document.body.append(toast);
-  return toast;
-}
-
 function showToast(message: string): void {
-  const toast = toastElement();
-  requestAnimationFrame(() => (toast.textContent = message));
+  const toast = document.querySelector('.toast');
+  if (!toast) return;
+  toast.textContent = message;
   toast.classList.add('show');
   if (toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(
@@ -49,16 +40,8 @@ export function initClipboard(): void {
 
   document.addEventListener('click', async (event) => {
     if (!(event.target instanceof Element)) return;
-    const source = event.target.closest<HTMLElement>(
-      '[data-email], [data-copy]',
-    );
-    if (!source) return;
-    const value = source.hasAttribute('data-email')
-      ? emailAddress()
-      : source.dataset.copy;
-    if (!value) return;
-    event.preventDefault();
-    const copied = await copyText(value);
-    showToast(copied ? source.dataset.toast || 'Copied' : 'Copy failed');
+    if (!event.target.closest('[data-email]')) return;
+    const copied = await copyText(emailAddress());
+    showToast(copied ? 'Email copied' : 'Copy failed');
   });
 }

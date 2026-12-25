@@ -26,6 +26,9 @@ import '../styles/search.css';
   }}
 >
   <div class="site-content not-content policies-main">
+    <noscript>
+      <p>This tool needs JavaScript.</p>
+    </noscript>
     <section class="policy-hide-detail" id="policy-explorer" aria-busy="true">
       <div class="panel-body">
         <div class="policy-toolbar">
@@ -101,9 +104,7 @@ import '../styles/search.css';
             <div class="policy-pane-header">
               <span>Categories</span>
             </div>
-            <div class="policy-tree" id="policy-tree" role="tree">
-              <div class="policy-tree-placeholder"></div>
-            </div>
+            <div class="policy-tree" id="policy-tree" role="tree"></div>
           </aside>
           <div
             class="policy-splitter"
@@ -203,20 +204,6 @@ import '../styles/search.css';
             <label class="settings-row" for="policy-limit-unlimited">
               <input id="policy-limit-unlimited" type="checkbox" />
               <span>Unlimited rows</span>
-            </label>
-            <label
-              class="settings-row settings-number-row"
-              for="policy-search-delay"
-            >
-              <span>Search delay (ms)</span>
-              <input
-                id="policy-search-delay"
-                type="number"
-                min="0"
-                max="2000"
-                step="50"
-                value="200"
-              />
             </label>
             <label class="settings-row" for="policy-search-wildcards">
               <input id="policy-search-wildcards" type="checkbox" />

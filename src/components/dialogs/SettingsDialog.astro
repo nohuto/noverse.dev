@@ -36,12 +36,7 @@ const { prefix, title = 'Settings', class: className } = Astro.props;
       >
         Reset
       </button>
-      <button
-        class="settings-action"
-        id={`${prefix}-settings-done`}
-        type="button"
-        data-dialog-close
-      >
+      <button class="settings-action" type="button" data-dialog-close>
         Close
       </button>
     </div>
@@ -118,7 +113,6 @@ const { prefix, title = 'Settings', class: className } = Astro.props;
     border: 1px solid var(--border);
     background: var(--panel);
     color: var(--text);
-    cursor: pointer;
   }
 
   .settings-action:hover {

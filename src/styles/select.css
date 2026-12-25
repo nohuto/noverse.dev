@@ -156,21 +156,6 @@ select.select-enhanced.select-native {
   overflow-y: auto;
 }
 
-.select-list::-webkit-scrollbar {
-  width: 2px;
-  height: 2px;
-}
-
-.select-list::-webkit-scrollbar-track {
-  background: var(--scrollbar-track);
-  border: 0;
-}
-
-.select-list::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb);
-  border: 0;
-}
-
 .select-option {
   width: 100%;
   min-width: 0;

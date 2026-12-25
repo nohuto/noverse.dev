@@ -49,13 +49,7 @@
   min-width: 0;
 }
 
-.bindiff-field input[type='text'],
 .bindiff-field select {
-  width: 100%;
-  min-height: var(--control-height);
-}
-
-.bindiff-field .select-trigger {
   width: 100%;
   min-height: var(--control-height);
 }
@@ -89,7 +83,6 @@
   color: var(--text);
   font-size: var(--font-size-ui);
   line-height: 1.2;
-  cursor: pointer;
 }
 
 .diff-kind-toggle button:first-child {
@@ -116,7 +109,8 @@
   gap: 8px;
 }
 
-.bindiff-view-button {
+.bindiff-view-button,
+.bindiff-icon-button {
   display: grid;
   place-items: center;
   width: 24px;
@@ -129,7 +123,6 @@
   font-size: var(--font-size-ui);
   padding: 0;
   white-space: nowrap;
-  cursor: pointer;
 }
 
 .bindiff-toolbar {
@@ -148,20 +141,6 @@
 
 .bindiff-font-tools {
   display: flex;
-}
-
-.bindiff-icon-button {
-  width: 24px;
-  height: 24px;
-  min-width: 24px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--ui-radius-small);
-  background: transparent;
-  color: var(--text);
-  cursor: pointer;
-  display: grid;
-  place-items: center;
 }
 
 .bindiff-icon-button:hover:not(:disabled) {
@@ -189,7 +168,6 @@
   padding: 0 8px;
   white-space: nowrap;
   line-height: 1;
-  cursor: pointer;
 }
 
 .bindiff-actions button:hover {
@@ -282,19 +260,18 @@
   max-width: none;
   text-align: left;
   margin: 0;
+  background: var(--panel-alt);
   --d2h-bg-color: var(--panel-alt);
   --d2h-border-color: var(--border);
   --d2h-dim-color: var(--muted);
   --d2h-line-border-color: color-mix(in srgb, var(--border) 80%, transparent);
   --d2h-file-header-bg-color: var(--panel);
-  --d2h-file-header-border-color: var(--border);
   --d2h-empty-placeholder-bg-color: color-mix(
     in srgb,
     var(--panel) 78%,
     var(--bg)
   );
   --d2h-empty-placeholder-border-color: var(--border);
-  --d2h-selected-color: var(--row-selected);
   --d2h-ins-bg-color: color-mix(in srgb, var(--success) 20%, transparent);
   --d2h-ins-border-color: color-mix(in srgb, var(--success) 50%, var(--border));
   --d2h-ins-highlight-bg-color: color-mix(
@@ -315,90 +292,11 @@
   --d2h-change-ins-color: color-mix(in srgb, var(--success) 24%, transparent);
   --d2h-info-bg-color: color-mix(in srgb, var(--accent) 14%, transparent);
   --d2h-info-border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
-  --d2h-change-label-color: color-mix(in srgb, var(--warning) 78%, var(--text));
-  --d2h-moved-label-color: color-mix(in srgb, var(--accent) 78%, var(--text));
-  --d2h-dark-color: var(--text);
-  --d2h-dark-bg-color: var(--panel-alt);
-  --d2h-dark-border-color: var(--border);
-  --d2h-dark-dim-color: var(--muted);
-  --d2h-dark-line-border-color: color-mix(
-    in srgb,
-    var(--border) 80%,
-    transparent
-  );
-  --d2h-dark-file-header-bg-color: var(--panel);
-  --d2h-dark-file-header-border-color: var(--border);
-  --d2h-dark-empty-placeholder-bg-color: color-mix(
-    in srgb,
-    var(--panel) 78%,
-    var(--bg)
-  );
-  --d2h-dark-empty-placeholder-border-color: var(--border);
-  --d2h-dark-selected-color: var(--row-selected);
-  --d2h-dark-ins-bg-color: color-mix(in srgb, var(--success) 20%, transparent);
-  --d2h-dark-ins-border-color: color-mix(
-    in srgb,
-    var(--success) 50%,
-    var(--border)
-  );
-  --d2h-dark-ins-highlight-bg-color: color-mix(
-    in srgb,
-    var(--success) 35%,
-    transparent
-  );
-  --d2h-dark-ins-label-color: color-mix(
-    in srgb,
-    var(--success) 78%,
-    var(--text)
-  );
-  --d2h-dark-del-bg-color: color-mix(in srgb, var(--danger) 20%, transparent);
-  --d2h-dark-del-border-color: color-mix(
-    in srgb,
-    var(--danger) 50%,
-    var(--border)
-  );
-  --d2h-dark-del-highlight-bg-color: color-mix(
-    in srgb,
-    var(--danger) 35%,
-    transparent
-  );
-  --d2h-dark-del-label-color: color-mix(
-    in srgb,
-    var(--danger) 78%,
-    var(--text)
-  );
-  --d2h-dark-change-del-color: color-mix(
-    in srgb,
-    var(--warning) 24%,
-    transparent
-  );
-  --d2h-dark-change-ins-color: color-mix(
-    in srgb,
-    var(--success) 24%,
-    transparent
-  );
-  --d2h-dark-info-bg-color: color-mix(in srgb, var(--accent) 14%, transparent);
-  --d2h-dark-info-border-color: color-mix(
-    in srgb,
-    var(--accent) 40%,
-    var(--border)
-  );
-  --d2h-dark-change-label-color: color-mix(
-    in srgb,
-    var(--warning) 78%,
-    var(--text)
-  );
-  --d2h-dark-moved-label-color: color-mix(
-    in srgb,
-    var(--accent) 78%,
-    var(--text)
-  );
 }
 
 .bindiff-output .d2h-file-header,
 .bindiff-output .d2h-file-name-wrapper,
 .bindiff-output .d2h-file-name,
-.bindiff-output .d2h-file-stats,
 .bindiff-output .d2h-diff-table,
 .bindiff-output .d2h-info,
 .bindiff-output .d2h-code-line,
@@ -419,6 +317,7 @@
   height: 24px;
   padding: 0 204px 0 10px;
   align-items: center;
+  border-bottom: 0;
 }
 
 #diff-app.bindiff-display-result .bindiff-output .d2h-file-header {
@@ -440,14 +339,6 @@
 
 .bindiff-output :is(.d2h-code-line, .d2h-code-side-line) :is(del, ins) {
   border-radius: var(--ui-radius-small);
-}
-
-.bindiff-output .d2h-lines-added {
-  border-radius: var(--ui-radius-small) 0 0 var(--ui-radius-small);
-}
-
-.bindiff-output .d2h-lines-deleted {
-  border-radius: 0 var(--ui-radius-small) var(--ui-radius-small) 0;
 }
 
 .bindiff-output .d2h-diff-table {
@@ -505,8 +396,7 @@
   background: transparent;
 }
 
-.bindiff-output .hljs-comment,
-.bindiff-output .hljs-quote {
+.bindiff-output .hljs-comment {
   color: color-mix(in srgb, var(--muted) 90%, var(--text));
   font-style: italic;
 }
@@ -524,33 +414,14 @@
 }
 
 .bindiff-output .hljs-string,
-.bindiff-output .hljs-meta .hljs-string,
-.bindiff-output .hljs-regexp {
+.bindiff-output .hljs-meta .hljs-string {
   color: color-mix(in srgb, var(--warning) 82%, var(--text));
 }
 
 .bindiff-output .hljs-number,
 .bindiff-output .hljs-literal,
-.bindiff-output .hljs-symbol,
 .bindiff-output .hljs-built_in {
   color: color-mix(in srgb, var(--success) 80%, var(--text));
-}
-
-.bindiff-output .hljs-variable,
-.bindiff-output .hljs-attr,
-.bindiff-output .hljs-attribute,
-.bindiff-output .hljs-operator {
-  color: color-mix(in srgb, var(--accent) 68%, var(--text));
-}
-
-.bindiff-output .hljs-addition {
-  background: color-mix(in srgb, var(--success) 24%, transparent);
-  color: color-mix(in srgb, var(--success) 84%, var(--text));
-}
-
-.bindiff-output .hljs-deletion {
-  background: color-mix(in srgb, var(--danger) 24%, transparent);
-  color: color-mix(in srgb, var(--danger) 84%, var(--text));
 }
 
 .bindiff-output .d2h-code-line-ctn.bindiff-comment-line,
@@ -581,7 +452,6 @@ body.bindiff-maximized
   z-index: var(--z-overlay);
   margin: 0;
   width: 100vw;
-  height: 100vh;
   height: 100dvh;
   max-width: none;
   max-height: none;

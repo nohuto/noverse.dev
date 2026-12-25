@@ -406,5 +406,4 @@
 ::selection {
   background-color: var(--accent);
   color: var(--accent-contrast);
-  text-shadow: none;
 }

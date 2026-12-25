@@ -19,7 +19,6 @@ body::before,
   top: 0;
   z-index: -1;
   width: 100%;
-  height: 100vh;
   height: 100dvh;
   left: 0;
   pointer-events: none;
@@ -168,7 +167,6 @@ html[data-bg='grid'] body::before {
   left: 50%;
   width: 2px;
   height: 2px;
-  pointer-events: none;
 }
 
 html[data-bg='starfield'] .background-star {

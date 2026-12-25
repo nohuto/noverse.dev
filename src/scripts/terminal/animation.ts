@@ -52,21 +52,19 @@ export function startTerminalAnimation(
   let palette: string[] = [];
   let rafId = 0;
   let lastFrame = 0;
-  let stopped = false;
   let visible = true;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   const getThemePalette = () => {
     const rootStyle = getComputedStyle(document.documentElement);
-    const nextPalette = [
-      rootStyle.getPropertyValue('--accent').trim(),
-      rootStyle.getPropertyValue('--accent-2').trim(),
-      rootStyle.getPropertyValue('--text').trim(),
-      rootStyle.getPropertyValue('--muted').trim(),
-      rootStyle.getPropertyValue('--success').trim(),
-      rootStyle.getPropertyValue('--warning').trim(),
-    ].filter(Boolean);
-    return nextPalette.length ? nextPalette : ['#ffffff'];
+    return [
+      '--accent',
+      '--accent-2',
+      '--text',
+      '--muted',
+      '--success',
+      '--warning',
+    ].map((name) => rootStyle.getPropertyValue(name).trim());
   };
 
   const applyRequestedSize = () => {
@@ -111,8 +109,6 @@ export function startTerminalAnimation(
   };
 
   const updateSize = () => {
-    if (stopped) return;
-
     applyRequestedSize();
 
     const rect = gridContainer.getBoundingClientRect();
@@ -181,8 +177,7 @@ export function startTerminalAnimation(
 
   const render = (ticks: number) => {
     rafId = 0;
-    if (stopped || !line.isConnected || !visible || reducedMotion.matches)
-      return;
+    if (!line.isConnected || !visible || reducedMotion.matches) return;
     rafId = requestAnimationFrame(render);
     if (ticks - lastFrame < targetFrameMs) return;
     lastFrame = ticks;
@@ -190,13 +185,12 @@ export function startTerminalAnimation(
   };
 
   function resume() {
-    if (stopped) return;
     if (reducedMotion.matches) draw(lastFrame);
     else if (visible && !rafId) rafId = requestAnimationFrame(render);
   }
 
-  const visibilityObserver = new IntersectionObserver(([entry]) => {
-    visible = entry?.isIntersecting ?? true;
+  const visibilityObserver = new IntersectionObserver((entries) => {
+    visible = entries.at(-1)?.isIntersecting ?? true;
     resume();
   });
   const resizeObserver = new ResizeObserver(updateSize);
@@ -208,7 +202,6 @@ export function startTerminalAnimation(
   applyRequestedSize();
 
   return () => {
-    stopped = true;
     cancelAnimationFrame(rafId);
     visibilityObserver.disconnect();
     resizeObserver.disconnect();

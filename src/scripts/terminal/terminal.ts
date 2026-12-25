@@ -1,18 +1,12 @@
 import { makeDraggable } from '../dialogs/draggable';
 import { copyText, emailAddress } from '../shell/clipboard';
-import { applyBackground } from '../shell/background';
+import { storageSet } from '../shell/storage';
 import { isInteractiveTarget } from '../shell/typing-target';
 import { setTheme } from '../shell/theme';
-import {
-  formatDisplayPath,
-  getNavigationTarget,
-  listDirs,
-  resolvePath,
-  rootPath,
-} from './paths';
+import { directories, resolvePath } from './paths';
 import { completeCommand, parseCommand } from './commands';
 import { initFloatingTool } from './tool';
-import { backgrounds, themes, THEME_SYSTEM } from '../../data/themes';
+import { backgrounds, BG_KEY, themes, THEME_SYSTEM } from '../../data/themes';
 import { withZenMode } from '../../utils/zen-mode';
 
 const TIMESTAMP_REFRESH_MS = 60_000;
@@ -108,14 +102,10 @@ function initConsole() {
 
   const isFloating = initConsoleWindow();
 
-  const promptUser = 'nohuto';
-  const promptHost = 'noverse';
-  let currentPath = rootPath;
-  const promptEl = consoleRoot.querySelector('.console-prompt')!;
-  const timestampEl = document.getElementById('console-timestamp');
-  const URL_PATTERN = /https?:\/\/[^\s<>"'`]+/i;
+  const prompt = consoleRoot.querySelector('.console-prompt')!.textContent;
+  form.style.setProperty('--console-prompt-indent', `${prompt.length + 1}ch`);
+  const timestampEl = document.getElementById('console-timestamp')!;
   let caretRaf = 0;
-  let pendingLineFragment: DocumentFragment | null = null;
   const typedBeforeCaret = document.createTextNode('');
   const typedAfterCaret = document.createTextNode('');
   const caret = document.createElement('span');
@@ -138,17 +128,7 @@ function initConsole() {
     );
   };
 
-  const promptLabel = () =>
-    `${promptUser}@${promptHost}:${formatDisplayPath(currentPath)}$`;
-
-  const updatePrompt = () => {
-    const label = promptLabel();
-    promptEl.textContent = label;
-    form.style.setProperty('--console-prompt-indent', `${label.length + 1}ch`);
-  };
-
   const updateTimestamp = () => {
-    if (!timestampEl) return;
     const now = new Date();
     const day = new Intl.DateTimeFormat('en-US', {
       weekday: 'long',
@@ -166,7 +146,7 @@ function initConsole() {
 
   const getCompletion = () =>
     completeCommand(input.value, {
-      dirs: listDirs(currentPath),
+      dirs: directories,
       commandNames,
       themeNames,
       backgroundNames,
@@ -188,14 +168,7 @@ function initConsole() {
     suggestion.textContent = hint.slice(1);
   };
 
-  const updateCaret = () => {
-    const value = input.value;
-    const pos =
-      typeof input.selectionStart === 'number'
-        ? input.selectionStart
-        : value.length;
-    updatePreview(value, pos);
-  };
+  const updateCaret = () => updatePreview(input.value, input.selectionStart);
 
   const scheduleCaretUpdate = () => {
     if (caretRaf) return;
@@ -205,76 +178,38 @@ function initConsole() {
     });
   };
 
-  const appendConsoleLine = (line: HTMLElement) => {
-    if (pendingLineFragment) {
-      pendingLineFragment.appendChild(line);
-      return;
-    }
-    lines.appendChild(line);
-    scrollToBottom();
-  };
-
-  const withLineBatch = (callback: () => void) => {
-    const previousFragment = pendingLineFragment;
-    const fragment = document.createDocumentFragment();
-    pendingLineFragment = fragment;
-    try {
-      callback();
-    } finally {
-      pendingLineFragment = previousFragment;
-      if (previousFragment) {
-        previousFragment.appendChild(fragment);
-      } else {
-        lines.appendChild(fragment);
-        scrollToBottom();
-      }
-    }
-  };
-
-  const addLine = (text: string, className = '') => {
+  const addLine = (content: string | Node, className = '') => {
     const line = document.createElement('div');
     line.className = className ? `console-line ${className}` : 'console-line';
-    line.textContent = text;
-    appendConsoleLine(line);
-  };
-
-  const addLineParts = (
-    parts: { text: string; className?: string }[],
-    className = '',
-  ) => {
-    const line = document.createElement('div');
-    line.className = className ? `console-line ${className}` : 'console-line';
-    parts.forEach((part) => {
-      const span = document.createElement('span');
-      span.textContent = part.text;
-      if (part.className) span.className = part.className;
-      if (URL_PATTERN.test(part.text || '')) span.classList.add('link');
-      line.appendChild(span);
-    });
-    appendConsoleLine(line);
-  };
-
-  const addNodeLine = (node: Node, className: string) => {
-    const line = document.createElement('div');
-    line.className = className ? `console-line ${className}` : 'console-line';
-    line.appendChild(node);
-    appendConsoleLine(line);
+    line.append(content);
+    lines.append(line);
     return line;
   };
 
-  const addIndentedLines = (items: readonly string[], className = '') =>
-    withLineBatch(() =>
-      items.forEach((item) => addLine(`  ${item}`, className)),
-    );
+  const addLineParts = (parts: { text: string; className?: string }[]) => {
+    const fragment = document.createDocumentFragment();
+    parts.forEach((part) => {
+      const isUrl = part.text.startsWith('https://');
+      const node = document.createElement(isUrl ? 'a' : 'span');
+      node.textContent = part.text;
+      if (part.className) node.className = part.className;
+      if (node instanceof HTMLAnchorElement) {
+        node.href = part.text;
+        node.target = '_blank';
+        node.rel = 'noreferrer';
+        node.classList.add('link');
+      }
+      fragment.append(node);
+    });
+    addLine(fragment);
+  };
+
+  const addIndentedLines = (items: readonly string[]) =>
+    items.forEach((item) => addLine(`  ${item}`));
 
   const parseAnimationDimension = (value: string | undefined) => {
-    if (value == null || value === '') return null;
-    const normalized = String(value).trim().toLowerCase();
-    if (!normalized) return null;
-    const digits = normalized.match(/^(\d{1,5})(?:px)?$/)?.[1];
-    if (!digits) return Number.NaN;
-    const parsed = Number.parseInt(digits, 10);
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : Number.NaN;
+    if (!value) return null;
+    return Number(value.match(/^(\d{1,5})(?:px)?$/i)?.[1]) || Number.NaN;
   };
 
   const startTrippyAnimation = async (
@@ -287,7 +222,7 @@ function initConsole() {
       const { startTerminalAnimation } = await import('./animation');
       if (request !== consoleAnimationRequest) return;
       consoleAnimationCleanup = startTerminalAnimation(
-        { output, form, isFloating, addNodeLine, scrollToBottom },
+        { output, form, isFloating, addNodeLine: addLine, scrollToBottom },
         requestedWidth,
         requestedHeight,
       );
@@ -298,39 +233,9 @@ function initConsole() {
     }
   };
 
-  const extractFirstUrl = (text: string) => {
-    if (!text) return null;
-    const match = text.match(URL_PATTERN);
-    return match ? match[0] : null;
-  };
-
-  const openConsoleUrlFromEvent = (event: MouseEvent) => {
-    if (!(event.ctrlKey || event.metaKey)) return false;
-    const target = event.target instanceof Element ? event.target : null;
-    if (!target) return false;
-
-    const clickable = target.closest('a');
-    if (clickable && clickable.getAttribute('href')) return false;
-
-    const span = target.closest('span');
-    const line = target.closest('.console-line');
-    const url =
-      extractFirstUrl(span?.textContent || '') ||
-      extractFirstUrl(line?.textContent || '');
-    if (!url) return false;
-
-    event.preventDefault();
-    window.open(url, '_blank', 'noopener,noreferrer');
-    return true;
-  };
-
   const addKeyValueLines = (entries: [string, string][]) => {
     const width = entries.reduce((max, [key]) => Math.max(max, key.length), 0);
     entries.forEach(([key, value]) => {
-      if (!value) {
-        addLine(`  ${key}`);
-        return;
-      }
       addLineParts([
         { text: `  ${key.padEnd(width + 2)}` },
         { text: value, className: 'console-comment' },
@@ -344,18 +249,13 @@ function initConsole() {
     () => addLine('Tool unavailable. Please try again.', 'muted'),
   );
 
-  const navigateToPath = (nextPath: string) => {
-    const target = getNavigationTarget(nextPath, location.pathname);
-    if (target) location.href = withZenMode(target, new URL(location.href));
-  };
-
   const themeNames: readonly string[] = themes.map(([value]) => value);
   const backgroundNames: readonly string[] = backgrounds;
 
   const commands: Record<string, (args: string[]) => void | Promise<void>> = {
     help: () => {
       addLine('commands:');
-      const entries = [
+      addKeyValueLines([
         ['help', 'show this command list'],
         ['about', 'about me + links'],
         ['contact', 'email + discord'],
@@ -368,17 +268,7 @@ function initConsole() {
         ['theme <name>', 'set theme'],
         ['ascii', 'print the banner'],
         ['animation [x y]', 'some cool animation (x,y = pixels)'],
-      ] as const;
-      const width = entries.reduce(
-        (max, [cmd]) => Math.max(max, cmd.length),
-        0,
-      );
-      entries.forEach(([cmd, desc]) => {
-        addLineParts([
-          { text: `  ${cmd.padEnd(width + 2)}` },
-          { text: desc, className: 'console-comment' },
-        ]);
-      });
+      ]);
     },
     about: () => {
       addLine('about:');
@@ -413,26 +303,17 @@ function initConsole() {
       ASCII_ART.forEach((line) => addLine(line, 'art'));
     },
     ls: () => {
-      const entries = listDirs(currentPath);
-      if (!entries.length) {
-        addLine('empty', 'muted');
-        return;
-      }
-      addLine(entries.join('  '), 'muted');
+      addLine(directories.join('  '), 'muted');
     },
     pwd: () => {
-      addLine(formatDisplayPath(currentPath));
+      addLine('~/terminal');
     },
     cd: (args) => {
       const target = args.join(' ');
-      const nextPath = resolvePath(target, currentPath);
-      if (!nextPath) {
-        addLine(`cd: no such directory: ${target || ''}`.trim(), 'muted');
-        return;
-      }
-      currentPath = nextPath;
-      updatePrompt();
-      navigateToPath(nextPath);
+      const path = resolvePath(target);
+      if (!path) addLine(`cd: no such directory: ${target}`, 'muted');
+      else if (path !== '/terminal/')
+        location.href = withZenMode(path, new URL(location.href));
     },
     themes: () => {
       addLine('themes:', 'muted');
@@ -450,8 +331,9 @@ function initConsole() {
         addLine(`bg not found: ${next}`, 'muted');
         return;
       }
-      const applied = applyBackground(next, { persist: true });
-      addLine(`bg set: ${applied}`);
+      document.documentElement.dataset.bg = next;
+      storageSet(BG_KEY, next);
+      addLine(`bg set: ${next}`);
     },
     theme: (args) => {
       if (!args.length) {
@@ -486,7 +368,6 @@ function initConsole() {
     clear: () => {
       stopConsoleAnimation();
       lines.replaceChildren();
-      scrollToBottom();
     },
     exit: () => {
       stopConsoleAnimation();
@@ -499,7 +380,7 @@ function initConsole() {
     const trimmed = raw.trim();
     if (!trimmed) return;
     addLineParts([
-      { text: `${promptLabel()} `, className: 'console-prompt-text' },
+      { text: `${prompt} `, className: 'console-prompt-text' },
       { text: trimmed, className: 'console-muted' },
     ]);
     const { command, args } = parseCommand(trimmed);
@@ -532,6 +413,7 @@ function initConsole() {
     input.value = '';
     scheduleCaretUpdate();
     await runCommand(value);
+    scrollToBottom();
     revealPrompt();
   });
 
@@ -541,16 +423,13 @@ function initConsole() {
   new ResizeObserver(() => {
     if (input.value) revealPrompt();
   }).observe(form);
-  input.addEventListener('focus', () => {
-    setInputActive(true);
-    scheduleCaretUpdate();
-  });
+  input.addEventListener('focus', () => setInputActive(true));
   input.addEventListener('blur', () => {
     setInputActive(false);
   });
 
   input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
       e.preventDefault();
       form.requestSubmit();
       return;
@@ -586,11 +465,9 @@ function initConsole() {
   output.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) return;
     input.blur();
-    setInputActive(false);
   });
 
-  output.addEventListener('click', (event) => {
-    if (openConsoleUrlFromEvent(event)) return;
+  output.addEventListener('click', () => {
     if (outputHasSelection()) return;
     input.focus();
   });
@@ -605,7 +482,6 @@ function initConsole() {
     true,
   );
 
-  updatePrompt();
   updateTimestamp();
   setInterval(updateTimestamp, TIMESTAMP_REFRESH_MS);
 
@@ -615,15 +491,14 @@ function initConsole() {
     scheduleCaretUpdate();
   });
 
-  withLineBatch(() => {
-    ASCII_ART.forEach((line) => addLine(line, 'art'));
-    addLine(' ');
-    addLine(
-      'A yet minimal terminal for navigation, customization, and webtools.',
-      'muted',
-    );
-    addLine(' ');
-    commands.help?.([]);
-  });
+  ASCII_ART.forEach((line) => addLine(line, 'art'));
+  addLine(' ');
+  addLine(
+    'A yet minimal terminal for navigation, customization, and webtools.',
+    'muted',
+  );
+  addLine(' ');
+  commands.help?.([]);
+  scrollToBottom();
 }
 initConsole();

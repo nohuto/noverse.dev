@@ -42,7 +42,9 @@ function show(select: HTMLSelectElement, value: string) {
 
 function applyStored() {
   for (const { key, data, values, select } of settings) {
-    apply(data, values, storageGet(key) ?? '');
+    const stored = storageGet(key);
+    if (stored === undefined) return;
+    apply(data, values, stored ?? '');
     show(select, root.dataset[data] || initialValue(select));
   }
 }
@@ -80,4 +82,7 @@ dialog
 window.addEventListener('storage', (event) => {
   if (!event.key || settings.some(({ key }) => key === event.key))
     applyStored();
+});
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) applyStored();
 });

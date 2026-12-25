@@ -13,28 +13,21 @@ function sourceImage(path: string): ImageMetadata {
   return source.default;
 }
 
-export async function webpWidths(path: string, widths: number[]) {
-  return imageWidths(path, widths, 'webp');
-}
-
 export async function imageWidths(
   path: string,
   widths: number[],
-  format: 'webp' | 'avif',
+  format: 'webp' | 'avif' = 'webp',
 ) {
-  const src = sourceImage(path);
-  const images = await Promise.all(
-    widths.map((width) =>
-      getImage({ src, width, format, quality: format === 'avif' ? 60 : 80 }),
-    ),
-  );
+  const source = sourceImage(path);
+  const { srcSet } = await getImage({
+    src: source,
+    widths,
+    format,
+    quality: format === 'avif' ? 60 : 80,
+  });
   return {
-    source: src,
-    byWidth: Object.fromEntries(
-      widths.map((width, index) => [width, images[index]!.src]),
-    ),
-    srcset: images
-      .map((image, index) => `${image.src} ${widths[index]}w`)
-      .join(', '),
+    source,
+    src: srcSet.values.at(-1)!.url,
+    srcset: srcSet.attribute,
   };
 }

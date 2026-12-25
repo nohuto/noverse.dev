@@ -12,7 +12,7 @@ interface Props {
 const { project, level: Heading = 'h3', priority = false } = Astro.props;
 ---
 
-<article class="project-card project-feature" data-repo={project.repo}>
+<article class="project-card project-feature">
   <ProjectMedia
     project={project}
     priority={priority}

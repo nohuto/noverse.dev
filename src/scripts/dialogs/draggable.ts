@@ -138,8 +138,12 @@ export function createDraggableDialog({
     .forEach((button) => {
       button.addEventListener('click', () => layer.close());
     });
-  layer.addEventListener('click', (event) => {
-    if (event.target === layer) layer.close();
+  let pressed: EventTarget | null = null;
+  layer.addEventListener('pointerdown', ({ target }) => (pressed = target), {
+    capture: true,
+  });
+  layer.addEventListener('click', ({ target }) => {
+    if (target === layer && pressed === layer) layer.close();
   });
   let opener: Element | null = null;
   layer.addEventListener('close', () => {

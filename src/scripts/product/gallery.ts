@@ -39,6 +39,7 @@ if (gallery) {
     });
 
   gallery.parentElement?.addEventListener('keydown', (event) => {
+    if (event.altKey || event.metaKey) return;
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
     move(event.key === 'ArrowLeft' ? -1 : 1);

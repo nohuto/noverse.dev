@@ -7,7 +7,6 @@
 
 .home-intro p {
   margin: 0 0 1em;
-  color: var(--muted);
   line-height: 1.75;
 }
 
@@ -26,7 +25,6 @@
   background: transparent;
   font: inherit;
   line-height: normal;
-  cursor: pointer;
 }
 
 .home-email [data-email-text] {
@@ -76,7 +74,6 @@
 
 .work-preview summary .icon {
   --icon-size: 0.85rem;
-  color: var(--muted);
 }
 
 .work-preview[open] summary .icon {

@@ -49,11 +49,40 @@
   font-display: swap;
 }
 
+/* Metric matches, so text keeps its size while the web fonts load. */
+@font-face {
+  font-family: 'JetBrains Mono Fallback';
+  src: local('Courier New');
+  ascent-override: 102.02%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+  unicode-range: U+20-7E;
+}
+
+@font-face {
+  font-family: 'Noverse Text Fallback';
+  src: local('Courier New');
+  ascent-override: 95.02%;
+  descent-override: 22.5%;
+  line-gap-override: 0%;
+  unicode-range: U+20-7E;
+}
+
+@font-face {
+  font-family: 'Manrope Fallback';
+  src: local('Arial');
+  ascent-override: 103.31%;
+  descent-override: 29.07%;
+  line-gap-override: 0%;
+  size-adjust: 103.19%;
+  unicode-range: U+20-7E;
+}
+
 :root {
-  --font-family: 'Noverse Text', monospace;
+  --font-family: 'Noverse Text', 'Noverse Text Fallback', monospace;
   --font-weight-body: 400;
   --font-scale: 1;
-  --font-family-mono: 'JetBrains Mono', monospace;
+  --font-family-mono: 'JetBrains Mono', 'JetBrains Mono Fallback', monospace;
   --font-weight-code: 400;
   --text-size: 1;
   --font-step: 0rem;
@@ -94,7 +123,7 @@
 }
 
 :root[data-code-font='juliamono'] {
-  --font-family-mono: 'Noverse Text', monospace;
+  --font-family-mono: 'Noverse Text', 'Noverse Text Fallback', monospace;
 }
 
 :root[data-text-size='90'] {

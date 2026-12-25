@@ -1,8 +1,4 @@
-import {
-  CATEGORY_LABELS,
-  WIN_CONFIG_CATEGORIES,
-  getDirectoryLabel,
-} from './docs-constants.mjs';
+import { WIN_CONFIG_CATEGORIES, getDirectoryLabel } from './docs-constants.mjs';
 
 export const sidebarRepos = [
   'win-config',
@@ -32,18 +28,9 @@ function createSidebarRepoEntry(repoName) {
     return {
       label: repoName,
       collapsed: true,
-      items: WIN_CONFIG_CATEGORIES.map((category) => ({
-        label: CATEGORY_LABELS[category] || category,
-        collapsed: true,
-        items: [
-          {
-            autogenerate: {
-              directory: `win-config/${category}`,
-              collapsed: true,
-            },
-          },
-        ],
-      })),
+      items: WIN_CONFIG_CATEGORIES.map((category) =>
+        createSidebarDirectory(`win-config/${category}`),
+      ),
     };
   }
 

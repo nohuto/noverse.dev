@@ -1,0 +1,28 @@
+:where(button) {
+  cursor: pointer;
+}
+
+html[data-scrollbar]:has(dialog[open]) {
+  scrollbar-gutter: stable;
+}
+
+@media (scripting: none) {
+  [data-theme-toggle] {
+    display: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  :is(
+    .diff-kind-toggle button.is-active,
+    .bindiff-view-button.is-active,
+    .select-option.is-active,
+    .select-menu-meta button[aria-pressed='true'],
+    .policy-tree-item.is-active,
+    .policy-table tbody tr.is-active,
+    .bitmask-bit[aria-pressed='true']
+  ):not(:focus-visible) {
+    outline: 2px solid Highlight !important;
+    outline-offset: -2px !important;
+  }
+}

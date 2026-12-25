@@ -23,7 +23,6 @@ const SOURCES: Record<Kind, () => Promise<{ source: DiffSource }>> = {
 };
 const KINDS = Object.keys(SOURCES) as Kind[];
 const DIFF_ASSETS = [
-  '/main/vendor/highlight-github-dark.min.css',
   '/main/vendor/diff2html.min.css',
   '/main/vendor/highlight.common.min.js',
   '/main/vendor/diff.min.js',
@@ -42,43 +41,21 @@ const COLLATOR = new Intl.Collator(undefined, {
 const toKind = (value: string | null | undefined): Kind =>
   KINDS.find((kind) => kind === value) || 'type';
 
-const estimateReleaseRank = (release: string) => {
-  const win11 = release.match(/^(\d+)-(\d{2})H([12])$/i);
-  if (win11)
-    return (
-      Number(win11[1]) * 100000 +
-      (2000 + Number(win11[2])) * 10 +
-      Number(win11[3])
-    );
-  const win10 = release.match(/^(\d{2})H([12])$/i);
-  if (win10) return (2000 + Number(win10[1])) * 10 + Number(win10[2]);
-  return /^\d{4}$/.test(release) ? Number(release) : Number.NEGATIVE_INFINITY;
-};
-
+const toFullYear = (release: string) => release.replace(/-(\d\d)H/i, '-20$1H');
 const compareReleaseNames = (left: string, right: string) =>
-  estimateReleaseRank(right) - estimateReleaseRank(left) ||
-  COLLATOR.compare(right, left);
+  COLLATOR.compare(toFullYear(right), toFullYear(left));
 
-const assets = new Map<
-  string,
-  { element: HTMLElement; loading: Promise<void> }
->();
+const assets = new Map<string, Promise<void>>();
 
-const loadAsset = (url: string, index: number) => {
+const loadAsset = (url: string) => {
   const cached = assets.get(url);
-  if (cached) return cached.loading;
+  if (cached) return cached;
   const element = url.endsWith('.css')
     ? Object.assign(document.createElement('link'), {
         rel: 'stylesheet',
         href: url,
       })
-    : Object.assign(document.createElement('script'), {
-        src: url,
-        async: false,
-      });
-  const next = DIFF_ASSETS.slice(index + 1)
-    .map((path) => assets.get(path)?.element)
-    .find(Boolean);
+    : Object.assign(document.createElement('script'), { src: url });
   const loading = new Promise<void>((resolve, reject) => {
     element.onload = () => resolve();
     element.onerror = () => {
@@ -86,9 +63,9 @@ const loadAsset = (url: string, index: number) => {
       element.remove();
       reject(new Error('Couldn’t load diff assets'));
     };
-    document.head.insertBefore(element, next ?? null);
+    document.head.append(element);
   });
-  assets.set(url, { element, loading });
+  assets.set(url, loading);
   return loading;
 };
 
@@ -130,9 +107,6 @@ const buildNoChangePatch = (
     '',
   ].join('\n');
 };
-
-const colorScheme = () =>
-  document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
 
 const clampFontStep = (value: string | number) => {
   const parsed = Math.round(Number.parseFloat(String(value)));
@@ -256,7 +230,7 @@ const setMaximized = (maximized: boolean) => {
   }
 };
 
-const setFontStep = (step: string | number, { persist = true } = {}) => {
+const setFontStep = (step: string | number) => {
   currentFontStep = clampFontStep(step);
   if (currentFontStep)
     output.style.setProperty(
@@ -266,7 +240,6 @@ const setFontStep = (step: string | number, { persist = true } = {}) => {
   else output.style.removeProperty('--bindiff-font-size');
   fontDecreaseButton.disabled = currentFontStep <= MIN_FONT_STEP;
   fontIncreaseButton.disabled = currentFontStep >= MAX_FONT_STEP;
-  if (!persist) return;
   if (currentFontStep) storageSet(FONT_STEP_KEY, String(currentFontStep));
   else storageRemove(FONT_STEP_KEY);
 };
@@ -368,18 +341,6 @@ const setLinks = (leftFile: DiffFile, rightFile: DiffFile | null = null) => {
     );
 };
 
-const applyRenderedTheme = () => {
-  const scheme = `d2h-${colorScheme()}-color-scheme`;
-  output.querySelectorAll('.d2h-wrapper').forEach((wrapper) => {
-    wrapper.classList.remove(
-      'd2h-light-color-scheme',
-      'd2h-dark-color-scheme',
-      'd2h-auto-color-scheme',
-    );
-    wrapper.classList.add(scheme);
-  });
-};
-
 const applyHeaderFormatting = () => {
   output.querySelectorAll('.d2h-file-name').forEach((node) => {
     node.textContent = (node.textContent || '').replace(/→/g, '->');
@@ -411,12 +372,11 @@ const highlightBlockComments = () => {
 const drawPatch = (patch: string, mode: string) => {
   new window.Diff2HtmlUI(
     output,
-    patch.replace(/^(---|\+\+\+) ([^\n\t]+)\t$/gm, '$1 $2'),
+    patch,
     {
       drawFileList: false,
       matching: 'lines',
       outputFormat: mode,
-      colorScheme: colorScheme(),
       synchronisedScroll: true,
       highlight: true,
       fileListToggle: false,
@@ -428,7 +388,6 @@ const drawPatch = (patch: string, mode: string) => {
   ).draw();
   applyHeaderFormatting();
   highlightBlockComments();
-  applyRenderedTheme();
 };
 
 const renderCompare = (
@@ -460,8 +419,8 @@ const renderCompare = (
           rightLabel,
           leftText,
           rightText,
-          '',
-          '',
+          undefined,
+          undefined,
           { context },
         ),
     currentViewMode,
@@ -710,7 +669,16 @@ const selectKind = async (kind: Kind, initial = false) => {
   }
   pendingKind = undefined;
   await refreshReleases(selectionMemory.get(kind) || {});
-  if (!initial && kind === activeKind && !loadingList) updateUrl();
+  if (kind !== activeKind || loadingList) return;
+  if (!initial) return updateUrl();
+  const selected = currentSelection();
+  const missing = (['left', 'right', 'module', 'name'] as const).find(
+    (key) => initialState[key] && initialState[key] !== selected[key],
+  );
+  if (missing && selected.name)
+    showError(
+      `“${initialState[missing]}” wasn’t found, “${selected[missing]}” is selected instead.`,
+    );
 };
 
 kindButtons.forEach((button) => {
@@ -746,12 +714,13 @@ fontIncreaseButton.addEventListener('click', () =>
   setFontStep(currentFontStep + 1),
 );
 swapButton.addEventListener('click', async () => {
+  const name = nameSelect.value;
   [leftSelect.value, rightSelect.value] = [rightSelect.value, leftSelect.value];
   for (const select of [leftSelect, rightSelect])
     select.dispatchEvent(new Event('value-updated'));
   if (await refreshModules(moduleSelect.value)) {
     updateUrl();
-    if (runButton.disabled) clearResult();
+    if (runButton.disabled || nameSelect.value !== name) clearResult();
     else await runSource('compare');
   }
 });
@@ -799,11 +768,8 @@ document.addEventListener('keydown', (event) => {
   event.preventDefault();
   setMaximized(false);
 });
-document.addEventListener('theme-change', () => {
-  if (lastRender) applyRenderedTheme();
-});
 
-setFontStep(storageGet(FONT_STEP_KEY) ?? 0, { persist: false });
+setFontStep(storageGet(FONT_STEP_KEY) ?? 0);
 const initialState = readUrlState();
 selectionMemory.set(initialState.kind, initialState);
 setViewMode(initialState.mode);

@@ -1,5 +1,6 @@
 ---
 import { readFile } from 'node:fs/promises';
+import type { PhosphorIcon } from '@phosphor-icons/core';
 
 const brands = import.meta.glob<string>('../../icons/si-*.svg', {
   query: '?raw',
@@ -7,68 +8,29 @@ const brands = import.meta.glob<string>('../../icons/si-*.svg', {
   eager: true,
 });
 
-export type IconName =
-  | 'arrow-left'
-  | 'arrow-right'
-  | 'arrows-in'
-  | 'arrows-left-right'
-  | 'arrows-out'
-  | 'book-bookmark'
-  | 'books'
-  | 'cards-three'
-  | 'caret-double-up'
-  | 'caret-down'
-  | 'caret-left'
-  | 'caret-right'
-  | 'code-block'
-  | 'columns'
-  | 'copyright'
-  | 'discord-logo'
-  | 'envelope-simple'
-  | 'gear'
-  | 'github-logo'
-  | 'key'
-  | 'list'
-  | 'magnifying-glass'
-  | 'magnifying-glass-minus'
-  | 'magnifying-glass-plus'
-  | 'moon'
-  | 'rows'
-  | 'si-discord'
-  | 'si-tuta'
-  | 'sidebar-simple'
-  | 'squares-four'
-  | 'sun'
-  | 'terminal'
-  | 'text-aa'
-  | 'user-list'
-  | 'x';
+export type IconName = PhosphorIcon['name'] | 'si-discord' | 'si-tuta';
 
 interface Props {
   name: IconName;
-  weight?: 'regular' | 'bold';
-  size?: string;
   class?: string;
 }
 
-const { name, weight = 'regular', size, class: className } = Astro.props;
+const { name, class: className } = Astro.props;
 
-const file = weight === 'regular' ? `${name}.svg` : `${name}-${weight}.svg`;
 const source =
   brands[`../../icons/${name}.svg`] ??
   (await readFile(
     new URL(
-      `../../../node_modules/@phosphor-icons/core/assets/${weight}/${file}`,
+      `../../../node_modules/@phosphor-icons/core/assets/regular/${name}.svg`,
       import.meta.url,
     ),
     'utf8',
   ));
 
 const classes = ['icon', className].filter(Boolean).join(' ');
-const dimensions = size ? ` width="${size}" height="${size}"` : '';
 const markup = source.replace(
   '<svg ',
-  `<svg class="${classes}"${dimensions} aria-hidden="true" focusable="false" `,
+  `<svg class="${classes}" aria-hidden="true" `,
 );
 ---
 

@@ -2,6 +2,7 @@
 @import '../../../styles/palette.css';
 @import '../../../styles/stacking.css';
 @import '../../../styles/radius.css';
+@import '../../../styles/controls.css' layer(starlight.base);
 @import '../../../styles/scrollbar.css' layer(rapide);
 @import '../../../styles/links.css' layer(rapide);
 @import '../../../styles/icons.css' layer(rapide);
@@ -14,7 +15,6 @@
   ::backdrop {
     --sl-font: var(--font-family);
     --sl-font-mono: var(--font-family-mono);
-    --sl-text-2xs: var(--font-size-meta);
     --sl-text-xs: var(--font-size-prose);
     --sl-text-sm: var(--font-size-ui);
     --sl-text-base: var(--font-size-prose);
@@ -34,7 +34,6 @@
     --sl-content-pad-x: 1.375rem;
 
     --sl-color-white: var(--text);
-    --sl-color-gray-1: color-mix(in srgb, var(--text) 92%, var(--muted));
     --sl-color-gray-2: var(--text);
     --sl-color-gray-3: var(--muted);
     --sl-color-gray-4: color-mix(in srgb, var(--muted) 60%, var(--border));
@@ -92,7 +91,6 @@
     --sl-shadow-lg: none;
 
     --sl-rapide-ui-bg-color: var(--panel);
-    --sl-rapide-ui-header-bg-color: var(--bg-alt);
     --sl-rapide-ui-border-color: var(--border);
     --sl-rapide-ec-marker-bg-color: color-mix(
       in srgb,

@@ -1,12 +1,12 @@
 /* Icons: Phosphor (MIT, src/icons/LICENSE-phosphor.txt), brand marks from Simple Icons (CC0). */
 :root {
-  --icon-chevron-down: url('../icons/caret-down.svg');
-  --icon-chevron-right: url('../icons/caret-right.svg');
-  --icon-copy: url('../icons/copy.svg');
-  --icon-file: url('../icons/file-text.svg');
-  --icon-filter: url('../icons/funnel.svg');
-  --icon-search: url('../icons/magnifying-glass.svg');
-  --icon-x: url('../icons/x.svg');
+  --icon-chevron-down: url('@phosphor-icons/core/regular/caret-down.svg');
+  --icon-chevron-right: url('@phosphor-icons/core/regular/caret-right.svg');
+  --icon-copy: url('@phosphor-icons/core/regular/copy.svg');
+  --icon-file: url('@phosphor-icons/core/regular/file-text.svg');
+  --icon-filter: url('@phosphor-icons/core/regular/funnel.svg');
+  --icon-search: url('@phosphor-icons/core/regular/magnifying-glass.svg');
+  --icon-x: url('@phosphor-icons/core/regular/x.svg');
 }
 
 svg.icon {
@@ -30,7 +30,6 @@ svg.icon {
     var(--soft-backdrop-bg, var(--bg)) 60%,
     transparent
   );
-  -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   mask-image:
     linear-gradient(
@@ -42,4 +41,21 @@ svg.icon {
     linear-gradient(transparent, #000 0.5rem calc(100% - 0.5rem), transparent);
   mask-composite: intersect;
   pointer-events: none;
+}
+
+@media (forced-colors: active) {
+  .policy-view-chevron,
+  .policy-tree-chevron,
+  .policy-sort-indicator,
+  .policy-filter-button::before,
+  .policy-detail-toggle::before,
+  .select-trigger::after,
+  .search-button-icon,
+  .sidebar-tree-search-icon,
+  svg.caret,
+  .copy button::after,
+  #starlight__search .pagefind-ui__search-clear::before,
+  #starlight__search .pagefind-ui__result-title::before {
+    background-color: CanvasText !important;
+  }
 }

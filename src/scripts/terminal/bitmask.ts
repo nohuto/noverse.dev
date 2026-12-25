@@ -9,14 +9,12 @@ export const create = (layer: HTMLDialogElement) => {
 
   let value = 0n;
   const maxValue = (1n << 64n) - 1n;
-  type BitControl = {
+  const bitControls: {
     button: HTMLButtonElement;
     strong: HTMLElement;
     bit: number;
     mask: bigint;
-  };
-  const bitControls: BitControl[] = [];
-  const bitControlByButton = new WeakMap<HTMLButtonElement, BitControl>();
+  }[] = [];
 
   for (let byte = 7; byte >= 0; byte -= 1) {
     const group = document.createElement('div');
@@ -36,9 +34,11 @@ export const create = (layer: HTMLDialogElement) => {
       button.setAttribute('aria-pressed', 'false');
       strong.textContent = '0';
       button.appendChild(strong);
-      const control = { button, strong, bit, mask };
-      bitControls.push(control);
-      bitControlByButton.set(button, control);
+      button.addEventListener('click', () => {
+        value ^= mask;
+        render();
+      });
+      bitControls.push({ button, strong, bit, mask });
       cell.append(label, button);
       group.appendChild(cell);
     }
@@ -99,17 +99,6 @@ export const create = (layer: HTMLDialogElement) => {
     render(input);
   };
 
-  field.addEventListener('click', (event) => {
-    const button =
-      event.target instanceof Element
-        ? event.target.closest<HTMLButtonElement>('.bitmask-bit')
-        : null;
-    if (!button) return;
-    const control = bitControlByButton.get(button);
-    if (!control) return;
-    value ^= control.mask;
-    render();
-  });
   [decInput, hexInput, binInput].forEach((input) => {
     input.addEventListener('input', () => updateFromInput(input));
     input.addEventListener('blur', () => render());

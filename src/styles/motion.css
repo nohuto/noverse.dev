@@ -21,11 +21,8 @@
     opacity var(--motion);
 }
 
-input[type='checkbox'],
-input[type='checkbox']::before,
-input[type='checkbox']::after {
+input[type='checkbox'] {
   transition: none;
-  animation: none;
 }
 
 :is(

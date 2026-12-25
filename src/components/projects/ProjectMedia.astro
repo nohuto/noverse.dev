@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import type { Project } from '../../data/projects';
 import Icon from '../ui/Icon.astro';
-import { webpWidths } from '../../utils/images';
+import { imageWidths } from '../../utils/images';
 interface Props {
   project: Project;
   sizes?: string;
@@ -15,7 +15,7 @@ const {
   priority = false,
 } = Astro.props;
 const poster = project.video
-  ? await webpWidths(
+  ? await imageWidths(
       `/main/images/projects/posters/${project.video}.webp`,
       [960],
     )
@@ -34,7 +34,7 @@ const images =
             : []),
         ].map(async ([path, theme]) => ({
           theme,
-          image: await webpWidths(`${path}.png`, [480, 640, 960]),
+          image: await imageWidths(`${path}.png`, [480, 640, 960]),
         })),
       )
     : [];
@@ -43,7 +43,7 @@ const images =
 {poster ? (
   <video
     class="project-media"
-    poster={poster.byWidth[960]}
+    poster={poster.src}
     width={poster.source.width}
     height={poster.source.height}
     controls
@@ -66,7 +66,7 @@ const images =
       <img
         decoding="async"
         class="project-media-img"
-        src={image.byWidth[640]}
+        src={image.src}
         srcset={image.srcset}
         sizes={priority ? sizes : `auto, ${sizes}`}
         width={image.source.width}

@@ -1,17 +1,9 @@
-import itertools, json, os, shutil, subprocess, sys, tempfile
+import itertools, json, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'public' / 'main' / 'data' / 'diff'
 SOURCES = {'type-layouts': '.cpp', 'pseudocode': '.c', 'globals': '.cpp'}
-
-def find_dir(name, ext):
-    env = os.getenv(name.upper().replace('-', '_') + '_DIR')
-    paths = ([Path(env)] if env else []) + [ROOT / 'sources' / name, ROOT.parents[1] / name]
-    return next((p for p in paths if p.is_dir() and next(p.glob(f'*/*/*{ext}'), None)), None)
-
-def dirs(path):
-    return sorted((p for p in path.iterdir() if p.is_dir() and not p.name.startswith('.')), key=lambda p: p.name.lower())
 
 def save(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -29,19 +21,6 @@ def save_names(path, names):
         previous = name
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text('\n'.join(rows), encoding='utf-8', newline='\n')
-
-def build_local(base, src, ext):
-    modules = {}
-    for release in dirs(src):
-        module_names = []
-        for module in dirs(release):
-            files = sorted((p.name for p in module.iterdir() if p.is_file() and p.suffix.lower() == ext), key=str.lower)
-            if files:
-                module_names.append(module.name)
-                save_names(base / 'names' / release.name / f'{module.name}.txt', files)
-        if module_names:
-            modules[release.name] = module_names
-    return {'releases': list(modules), 'modules': modules}
 
 def build_remote(base, name, ext):
     modules = {}
@@ -68,15 +47,12 @@ def build_remote(base, name, ext):
     return {'releases': releases, 'modules': {release: sorted(modules[release], key=str.lower) for release in releases}}
 
 def build(name, ext):
-    src = find_dir(name, ext)
-
     base = OUT / name
     tmp = OUT / f'.{name}.tmp'
     if tmp.is_dir():
         shutil.rmtree(tmp)
 
-    index = build_local(tmp, src, ext) if src else build_remote(tmp, name, ext)
-    save(tmp / 'index.json', index)
+    save(tmp / 'index.json', build_remote(tmp, name, ext))
     if base.is_dir():
         shutil.rmtree(base)
     shutil.move(str(tmp), str(base))

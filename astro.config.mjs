@@ -1,6 +1,5 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import sitemap from '@astrojs/sitemap';
 import starlight from '@astrojs/starlight';
 import starlightLinksValidator from 'starlight-links-validator';
 
@@ -13,7 +12,6 @@ export default defineConfig({
   compressHTML: true,
   scopedStyleStrategy: 'where',
   integrations: [
-    sitemap(),
     starlight({
       plugins: [
         starlightLinksValidator({

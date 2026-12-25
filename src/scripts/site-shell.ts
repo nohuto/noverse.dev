@@ -13,11 +13,11 @@ const resizer = document.querySelector<HTMLElement>('.sidebar-resizer');
 const toggles = document.querySelectorAll<HTMLButtonElement>(
   '[data-sidebar-toggle]',
 );
-const savedWidth = Number(storageGet('sidebar-width'));
-let width =
-  Number.isFinite(savedWidth) && savedWidth > 0
-    ? savedWidth
-    : SIDEBAR_DEFAULT_WIDTH;
+const savedWidth = () => {
+  const saved = Number(storageGet('sidebar-width'));
+  return Number.isFinite(saved) && saved > 0 ? saved : SIDEBAR_DEFAULT_WIDTH;
+};
+let width = savedWidth();
 let collapsed = root.hasAttribute('data-sidebar-collapsed');
 
 const updateSidebar = () => {
@@ -39,10 +39,10 @@ const setCollapsed = (value: boolean) => {
   updateSidebar();
   storageSet('sidebar-collapsed', String(value));
 };
+const saveWidth = () => storageSet('sidebar-width', String(width));
 const setWidth = (value: number) => {
   width = sidebarWidth(value, innerWidth);
   updateSidebar();
-  storageSet('sidebar-width', String(width));
 };
 updateSidebar();
 window.addEventListener('resize', updateSidebar);
@@ -72,15 +72,16 @@ resizer?.addEventListener('pointerdown', (event) => {
 resizer?.addEventListener('pointermove', (event) => {
   if (resizer.hasPointerCapture(event.pointerId)) setWidth(event.clientX);
 });
-resizer?.addEventListener('lostpointercapture', () =>
-  root.removeAttribute('data-sidebar-resizing'),
-);
-resizer?.addEventListener('pointerup', (event) => {
-  if (resizer.hasPointerCapture(event.pointerId))
-    resizer.releasePointerCapture(event.pointerId);
+resizer?.addEventListener('lostpointercapture', () => {
+  root.removeAttribute('data-sidebar-resizing');
+  saveWidth();
 });
-resizer?.addEventListener('dblclick', () => setWidth(SIDEBAR_DEFAULT_WIDTH));
+resizer?.addEventListener('dblclick', () => {
+  setWidth(SIDEBAR_DEFAULT_WIDTH);
+  saveWidth();
+});
 resizer?.addEventListener('keydown', (event) => {
+  if (event.altKey || event.metaKey) return;
   const currentWidth = sidebarWidth(width, innerWidth);
   const widths: Record<string, number> = {
     ArrowLeft: currentWidth - 10,
@@ -93,6 +94,7 @@ resizer?.addEventListener('keydown', (event) => {
   event.preventDefault();
   event.stopPropagation();
   setWidth(nextWidth);
+  saveWidth();
 });
 
 const preserveLinkMode = (link: HTMLAnchorElement) => {
@@ -112,16 +114,10 @@ const updateZen = () => {
         'aria-label',
         `${active ? 'Exit' : 'Enter'} Zen mode`,
       );
-      button.setAttribute('aria-pressed', String(active));
     });
 };
 const toggleZen = () => {
-  if (
-    pane instanceof HTMLElement &&
-    pane.popover &&
-    pane.matches(':popover-open')
-  )
-    pane.hidePopover();
+  if (pane?.matches(':popover-open')) pane.hidePopover();
   const url = new URL(location.href);
   if (url.searchParams.get('view') === 'zen') url.searchParams.delete('view');
   else url.searchParams.set('view', 'zen');
@@ -144,7 +140,13 @@ scrollTop.addEventListener('click', () => window.scrollTo({ top: 0 }));
 
 updateZen();
 window.addEventListener('popstate', updateZen);
-window.addEventListener('pageshow', updateZen);
+window.addEventListener('pageshow', ({ persisted }) => {
+  updateZen();
+  if (!persisted || storageGet('sidebar-collapsed') === undefined) return;
+  width = savedWidth();
+  collapsed = storageGet('sidebar-collapsed') === 'true';
+  updateSidebar();
+});
 document
   .querySelectorAll('[data-zen-toggle]')
   .forEach((button) => button.addEventListener('click', toggleZen));

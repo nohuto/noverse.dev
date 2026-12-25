@@ -45,7 +45,7 @@ export const source = createSource({
     { key: 'showFullFunction', label: 'Show full function', value: true },
     {
       key: 'trimTrailingWhitespace',
-      label: 'Ignore whitespace only changes',
+      label: 'Ignore trailing whitespace',
       value: true,
     },
   ],

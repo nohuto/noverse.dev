@@ -1,4 +1,4 @@
-﻿name: site-update
+name: site-update
 
 on:
   schedule:
@@ -18,7 +18,7 @@ jobs:
       - name: Checkout site repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -36,6 +36,7 @@ jobs:
       - name: Checkout win-config
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          persist-credentials: false
           repository: nohuto/win-config
           ref: main
           path: sources/win-config
@@ -43,6 +44,7 @@ jobs:
       - name: Checkout regkit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          persist-credentials: false
           repository: nohuto/regkit
           ref: main
           path: sources/regkit
@@ -50,6 +52,7 @@ jobs:
       - name: Checkout app-guides
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          persist-credentials: false
           repository: nohuto/app-guides
           ref: main
           path: sources/app-guides
@@ -57,6 +60,7 @@ jobs:
       - name: Checkout windbg-notes
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          persist-credentials: false
           repository: nohuto/windbg-notes
           ref: main
           path: sources/windbg-notes
@@ -66,23 +70,19 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: package-lock.json
 
       - name: Install deps
         run: npm ci
 
       - name: Sync docs
         run: npm run docs:sync
-        env:
-          WIN_CONFIG_REPO_URL: https://github.com/nohuto/win-config
-          REGKIT_REPO_URL: https://github.com/nohuto/regkit
-          APP_GUIDES_REPO_URL: https://github.com/nohuto/app-guides
-          WINDBG_NOTES_REPO_URL: https://github.com/nohuto/windbg-notes
 
       - name: Build complete site
         run: npm run build
 
       - name: Commit generated site changes
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -91,5 +91,7 @@ jobs:
             echo "no changes to commit"
           else
             git commit -m "update docs data"
+            git remote set-url origin "https://x-access-token:$GITHUB_TOKEN@github.com/$GITHUB_REPOSITORY"
+            git pull --rebase --autostash
             git push
           fi

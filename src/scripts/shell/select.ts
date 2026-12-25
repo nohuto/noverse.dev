@@ -4,7 +4,7 @@ import '../../styles/select.css';
 const DEFAULT_LIMIT = 300;
 const pageHeader = document.querySelector<HTMLElement>('header.header');
 
-type Item = { value: string; text: string; lower: string; disabled: boolean };
+type Item = { value: string; text: string; lower: string };
 
 let openSelectUI: HTMLElement | null = null;
 const closeSelectUIs = ({ restoreFocus = false } = {}) => {
@@ -57,7 +57,6 @@ document
     menu.className = 'select-menu';
     if (select.closest('dialog')) menu.popover = 'manual';
     const isSearchable = select.dataset.searchable === 'true';
-    wrapper.classList.toggle('is-searchable', isSearchable);
     let searchValue = '';
     let limit = DEFAULT_LIMIT;
     let showAll = false;
@@ -174,15 +173,14 @@ document
     let items: Item[] = [];
     let typed = '';
     let typedAt = 0;
-    const toItem = (value: string, text = value, disabled = false) => ({
+    const toItem = (value: string, text = value) => ({
       value,
       text,
       lower: text.toLowerCase(),
-      disabled,
     });
     const readItems = () => {
       items = Array.from(select.options, (option) =>
-        toItem(option.value, option.textContent || '', option.disabled),
+        toItem(option.value, option.textContent || ''),
       );
     };
     readItems();
@@ -204,10 +202,6 @@ document
           button.append(text);
           button.dataset.value = item.value;
           button.setAttribute('role', 'option');
-          if (item.disabled) {
-            button.disabled = true;
-            button.classList.add('is-disabled');
-          }
           return button;
         }),
       );
@@ -277,9 +271,7 @@ document
 
     const focusListOption = (target: string) => {
       const options = Array.from(
-        list.querySelectorAll<HTMLButtonElement>(
-          '.select-option:not(:disabled)',
-        ),
+        list.querySelectorAll<HTMLButtonElement>('.select-option'),
       );
       const activeIndex = options.findIndex((option) =>
         option.classList.contains('is-active'),
@@ -338,7 +330,7 @@ document
       const option = (event.target as Element).closest<HTMLButtonElement>(
         '.select-option',
       );
-      if (!option || option.disabled) return;
+      if (!option) return;
       const value = option.dataset.value || '';
       if (!select.querySelector(`option[value="${CSS.escape(value)}"]`))
         select.replaceChildren(new Option(value, value));
@@ -347,13 +339,16 @@ document
       closeSelectUIs();
       trigger.focus({ preventScroll: true });
     });
+    let touched = false;
     trigger.addEventListener('pointerdown', (event) => {
+      touched = event.pointerType === 'touch';
+      if (event.button !== 0 || touched) return;
       event.preventDefault();
       event.stopPropagation();
       toggleOpen();
     });
     trigger.addEventListener('click', (event) => {
-      if (event.detail === 0) toggleOpen();
+      if (event.detail === 0 || touched) toggleOpen();
     });
     trigger.addEventListener('keydown', (event) => {
       if (!['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(event.key)) return;
@@ -367,9 +362,7 @@ document
         return;
       }
       const options = Array.from(
-        list.querySelectorAll<HTMLButtonElement>(
-          '.select-option:not(:disabled)',
-        ),
+        list.querySelectorAll<HTMLButtonElement>('.select-option'),
       );
       const current = (event.target as Element).closest<HTMLButtonElement>(
         '.select-option',
@@ -415,6 +408,11 @@ document
       showOption(options[nextIndex]);
     });
     searchInput?.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.isComposing && searchValue.trim()) {
+        event.preventDefault();
+        list.querySelector<HTMLButtonElement>('.select-option')?.click();
+        return;
+      }
       if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
       event.preventDefault();
       focusListOption(event.key === 'ArrowUp' ? 'last' : 'first');

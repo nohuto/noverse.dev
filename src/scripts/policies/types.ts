@@ -1,7 +1,7 @@
 export type ValueType = 'Decimal' | 'LongDecimal' | 'String' | 'Delete';
 
 export interface PolicyElement {
-  Type?: string;
+  Type: string;
   ValueType?: ValueType;
   Data?: string;
   ValueName?: string | null;
@@ -35,18 +35,18 @@ interface PolicyItem {
 }
 
 export interface RawPolicy {
-  File?: string;
-  CategoryName?: string;
-  CategoryKey?: string;
-  PolicyName?: string;
-  Class?: string;
-  NameSpace?: string;
-  Supported?: string;
-  DisplayName?: string;
+  File: string;
+  CategoryName: string;
+  CategoryKey: string;
+  PolicyName: string;
+  NameSpace: string;
+  Supported: string;
+  DisplayName: string;
   ExplainText?: string;
-  KeyPath?: string[];
+  Class: 'Machine' | 'User' | 'Both';
+  KeyPath: string[];
   ValueName?: string;
-  Elements?: PolicyElement[];
+  Elements: PolicyElement[];
   ClientExtension?: string;
 }
 
@@ -57,12 +57,6 @@ export interface CategorySegment {
 }
 
 export interface PolicyCategory {
-  name: string;
-  displayName: string;
-  parent?: string;
-  file?: string;
-  explainText?: string;
-  missing?: boolean;
   path: CategorySegment[];
 }
 
@@ -75,7 +69,6 @@ interface SearchFields {
 export interface Policy extends RawPolicy {
   id: string;
   shareId: string;
-  scope: string;
   categoryPath: CategorySegment[];
   categoryPathKey: string;
   categoryDisplayPath: string;
@@ -90,7 +83,6 @@ export interface PolicyPayload {
 }
 
 export interface CategoryNode {
-  key: string;
   label: string;
   categoryKey: string;
   count: number;
@@ -110,9 +102,7 @@ export interface StorageRow {
 }
 
 export interface StorageEntry {
-  key: string;
   valueName: string;
-  copyValue: string | null;
   meta: MetaItem[];
   rows: StorageRow[];
 }

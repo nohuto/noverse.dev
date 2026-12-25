@@ -20,7 +20,10 @@
   .theme-toggle,
   button[data-open-modal],
   .site-nav > :is(a, button),
-  .work-preview summary {
+  .work-preview summary,
+  .dialog-close,
+  .feature-source,
+  #policy-settings {
     position: relative;
   }
 
@@ -31,7 +34,11 @@
     .site-nav > :is(a, button),
     .work-preview summary,
     .project-preview summary,
-    .policy-filter-button
+    .policy-filter-button,
+    .dialog-close,
+    .image-viewer-close,
+    .feature-source,
+    #policy-settings
   )::after {
     content: '';
     position: absolute;

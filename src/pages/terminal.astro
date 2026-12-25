@@ -13,6 +13,9 @@ import '../styles/terminal.css';
   }}
 >
   <div class="site-content not-content main-terminal">
+    <noscript>
+      <p>This tool needs JavaScript.</p>
+    </noscript>
     <section class="terminal-shell">
       <div class="window-surface">
         <div
@@ -21,7 +24,7 @@ import '../styles/terminal.css';
           role="region"
           aria-label="Terminal window"
         >
-          <div class="console-window-header" id="console-drag">
+          <div class="dialog-header console-window-header" id="console-drag">
             <span class="console-window-title">
               <Icon name="terminal" class="console-window-icon" />
               <span>terminal</span>
@@ -73,7 +76,6 @@ import '../styles/terminal.css';
             <div class="dialog-header" id="bitmask-drag">
               <button
                 class="dialog-close"
-                id="bitmask-close"
                 data-dialog-close
                 type="button"
                 aria-label="Close bitmask calculator"

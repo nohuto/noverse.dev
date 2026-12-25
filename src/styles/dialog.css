@@ -34,7 +34,6 @@
   border: 0;
   border-radius: var(--ui-radius-small);
   color: var(--text);
-  cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;

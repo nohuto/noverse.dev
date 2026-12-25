@@ -20,9 +20,9 @@ const aliases: Readonly<Record<string, string>> = Object.freeze({
 const aliasNames = Object.keys(aliases).sort((a, b) => a.localeCompare(b));
 
 export const parseCommand = (input: string) => {
-  const [head = '', ...args] = input.trim().split(/\s+/);
-  if (!Object.hasOwn(aliases, head))
-    return { command: head.toLowerCase(), args };
+  const [name = '', ...args] = input.trim().split(/\s+/);
+  const head = name.toLowerCase();
+  if (!Object.hasOwn(aliases, head)) return { command: head, args };
   const [command = '', ...prefix] = aliases[head]!.split(' ');
   return { command, args: prefix.concat(args) };
 };
@@ -38,7 +38,7 @@ export const completeCommand = (
 ) => {
   if (!raw) return '';
   const hasTrailingSpace = /\s$/.test(raw);
-  const parts = raw.trim().split(/\s+/).filter(Boolean);
+  const parts = raw.trim().split(/\s+/);
   const [head] = parts;
   if (!head) return '';
   if (head === 'cd') {

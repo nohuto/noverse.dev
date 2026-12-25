@@ -119,13 +119,7 @@ export function createSource({
       return {
         leftText,
         rightText,
-        context:
-          values.showFullFunction === false
-            ? 4
-            : Math.max(
-                leftText.split('\n').length,
-                rightText.split('\n').length,
-              ) + 2,
+        context: values.showFullFunction === false ? 4 : Infinity,
       };
     },
   };

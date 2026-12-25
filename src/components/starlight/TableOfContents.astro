@@ -67,8 +67,10 @@ const entries = items.map((heading, index) => {
               <svg
                 aria-hidden="true"
                 class="toc-connector"
-                data-toc-x={connector.start}
-                data-toc-w={connector.span}
+                style={{
+                  '--toc-x': connector.start,
+                  '--toc-w': connector.span,
+                }}
                 viewBox="0 0 1 1"
                 preserveAspectRatio="none"
                 fill="none"
@@ -86,7 +88,7 @@ const entries = items.map((heading, index) => {
             <a
               class="toc-link"
               href={`#${heading.slug}`}
-              data-toc-indent={indent}
+              style={{ '--toc-indent': indent }}
             >
               {breakWords(heading.text).map((parts) =>
                 parts.length > 1 ? (
@@ -215,12 +217,9 @@ const entries = items.map((heading, index) => {
       subtree: true,
     });
 
-    new ResizeObserver((entries) => {
-      const entry = entries[entries.length - 1]!;
-      const box = entry.borderBoxSize?.[0];
-      observedSize = box
-        ? `${box.inlineSize} ${box.blockSize}`
-        : `${entry.contentRect.width} ${entry.contentRect.height}`;
+    new ResizeObserver(([entry]) => {
+      const box = entry!.borderBoxSize[0]!;
+      observedSize = `${box.inlineSize} ${box.blockSize}`;
       if (frame || observedSize === builtSize) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
@@ -239,40 +238,6 @@ const entries = items.map((heading, index) => {
 </script>
 
 <style>
-  [data-toc-indent='1'] {
-    --toc-indent: 1;
-  }
-  [data-toc-indent='2'] {
-    --toc-indent: 2;
-  }
-  [data-toc-indent='3'] {
-    --toc-indent: 3;
-  }
-  [data-toc-indent='4'] {
-    --toc-indent: 4;
-  }
-  [data-toc-x='1'] {
-    --toc-x: 1;
-  }
-  [data-toc-x='2'] {
-    --toc-x: 2;
-  }
-  [data-toc-x='3'] {
-    --toc-x: 3;
-  }
-  [data-toc-w='1'] {
-    --toc-w: 1;
-  }
-  [data-toc-w='2'] {
-    --toc-w: 2;
-  }
-  [data-toc-w='3'] {
-    --toc-w: 3;
-  }
-  [data-toc-w='4'] {
-    --toc-w: 4;
-  }
-
   h2 {
     font-size: var(--font-size-nav);
   }

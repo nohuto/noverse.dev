@@ -50,16 +50,12 @@ const pagefindTranslations = {
     const shortcut = openBtn?.querySelector('kbd');
     if (!openBtn || !(shortcut instanceof HTMLElement)) return;
     const platformKey = shortcut.querySelector('kbd');
-    if (platformKey && /(Mac|iPhone|iPod|iPad)/i.test(navigator.platform)) {
+    if (platformKey && /(Mac|iPhone|iPod|iPad)/i.test(navigator.platform))
       platformKey.textContent = '⌘';
-      openBtn.setAttribute('aria-keyshortcuts', 'Meta+K');
-    }
-    shortcut.style.display = '';
   })();
 </script>
 
 <script>
-  import { withZenMode } from '../../utils/zen-mode';
   import { pagefindUserConfig } from 'virtual:starlight/pagefind-config';
 
   class SiteSearch extends HTMLElement {
@@ -156,18 +152,9 @@ const pagefindTranslations = {
             element: '#starlight__search',
             baseUrl: import.meta.env.BASE_URL,
             bundlePath,
-            autofocus: true,
             showImages: false,
             translations,
             showSubResults: false,
-            processResult: (result: {
-              url: string;
-              sub_results: Array<{ url: string }>;
-            }) => {
-              result.url = withZenMode(result.url, new URL(location.href));
-              result.sub_results = [];
-              return result;
-            },
           });
         })().catch((error: unknown) => {
           pagefindReady = undefined;
@@ -219,10 +206,6 @@ const pagefindTranslations = {
       }
     }
 
-    kbd {
-      font-family: var(--__sl-font);
-    }
-
     .search-dev-warning {
       margin: auto;
       text-align: center;
@@ -250,7 +233,6 @@ const pagefindTranslations = {
 
     dialog::backdrop {
       background-color: var(--sl-color-backdrop-overlay);
-      -webkit-backdrop-filter: blur(0.25rem);
       backdrop-filter: blur(0.25rem);
     }
 
@@ -281,12 +263,7 @@ const pagefindTranslations = {
       --pagefind-ui-background: var(--sl-color-black);
       --pagefind-ui-border: var(--sl-color-gray-5);
       --pagefind-ui-border-width: 1px;
-      --pagefind-ui-tag: var(--sl-color-gray-5);
       --sl-search-cancel-space: 5rem;
-    }
-
-    :global(:root[data-theme='light']) #starlight__search {
-      --pagefind-ui-tag: var(--sl-color-gray-6);
     }
 
     @media (min-width: 50rem) {
@@ -297,7 +274,6 @@ const pagefindTranslations = {
       dialog {
         --sl-search-max-height: calc(100dvh - 8rem);
         margin: 4rem auto auto;
-        border-radius: var(--ui-radius);
         width: 90%;
         max-width: 40rem;
       }
@@ -323,7 +299,6 @@ const pagefindTranslations = {
       );
       --sl-search-result-pad-block: calc(0.625rem * var(--pagefind-ui-scale));
       --pagefind-ui-border-radius: var(--ui-radius);
-      --pagefind-ui-image-border-radius: var(--ui-radius);
       --sl-search-page-icon-size: calc(1.875rem * var(--pagefind-ui-scale));
       --sl-search-page-icon-inline-start: calc(
         (
@@ -425,11 +400,6 @@ const pagefindTranslations = {
       background-color: var(--sl-color-accent-low);
     }
 
-    #starlight__search .pagefind-ui__result-thumb,
-    #starlight__search .pagefind-ui__result-inner {
-      margin-top: 0;
-    }
-
     #starlight__search .pagefind-ui__result-inner > .pagefind-ui__result-title {
       display: flex;
       align-items: center;
@@ -449,6 +419,7 @@ const pagefindTranslations = {
     }
 
     #starlight__search .pagefind-ui__result-inner {
+      margin-top: 0;
       align-items: stretch;
       min-width: 0;
     }
@@ -486,17 +457,6 @@ const pagefindTranslations = {
       color: var(--sl-color-accent);
       background-color: transparent;
       font-weight: 600;
-    }
-
-    #starlight__search .pagefind-ui__filter-value::before {
-      border-color: var(--sl-color-text-invert);
-    }
-
-    #starlight__search .pagefind-ui__result-tags {
-      background-color: var(--sl-color-black);
-      margin-top: 0;
-      padding: calc(0.625rem * var(--pagefind-ui-scale))
-        var(--sl-search-result-pad-inline-end);
     }
   }
 </style>

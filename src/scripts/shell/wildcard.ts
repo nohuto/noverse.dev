@@ -1,7 +1,6 @@
 const LINE_BREAK = /[\n\r\p{Zl}\p{Zp}]/u;
 
 const matchesAt = (segment: string, text: string, at: number) => {
-  if (at < 0 || at + segment.length > text.length) return false;
   for (let i = 0; i < segment.length; i++)
     if (segment[i] !== '?' && segment[i] !== text[at + i]) return false;
   return true;

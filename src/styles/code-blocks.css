@@ -157,10 +157,6 @@
   background: var(--bg);
 }
 
-.code-fullscreen .expressive-code {
-  margin: 0;
-}
-
 .code-fullscreen .code-actions {
   position: fixed;
   inset-block-start: 8px;

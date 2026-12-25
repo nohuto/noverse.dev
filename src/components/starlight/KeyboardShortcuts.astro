@@ -1,191 +1,157 @@
----
-const { pagination } = Astro.locals.starlightRoute;
----
-
-<keyboard-shortcuts
-  data-prev-href={pagination.prev?.href}
-  data-next-href={pagination.next?.href}
-></keyboard-shortcuts>
-
 <script>
   import { isTypingTarget } from '../../scripts/shell/typing-target';
-  import { withZenMode } from '../../utils/zen-mode';
 
-  class KeyboardShortcuts extends HTMLElement {
-    #controller = new AbortController();
+  const isApple = /(Mac|iPhone|iPod|iPad)/i.test(navigator.platform);
+  const pageLink = (rel: 'prev' | 'next') =>
+    document.querySelector<HTMLAnchorElement>(
+      `.pagination-links [rel="${rel}"]`,
+    );
+  const prev = pageLink('prev');
+  const next = pageLink('next');
 
-    connectedCallback() {
-      const signal = this.#controller.signal;
-      const isApple = /(Mac|iPhone|iPod|iPad)/i.test(navigator.platform);
-      const { prevHref, nextHref } = this.dataset;
-
-      if (isApple)
-        document
-          .querySelectorAll<HTMLElement>('[aria-keyshortcuts^="Control"]')
-          .forEach((element) => {
-            element.setAttribute(
-              'aria-keyshortcuts',
-              element
-                .getAttribute('aria-keyshortcuts')!
-                .replace('Control', 'Meta'),
-            );
-            if (element.dataset.tip)
-              element.dataset.tip = element.dataset.tip.replace('Ctrl', '⌘');
-          });
-
-      const navigate = (href: string | undefined) => {
-        if (href)
-          window.location.assign(withZenMode(href, new URL(location.href)));
-      };
-
-      const focusFilter = (event: KeyboardEvent) => {
-        if (document.documentElement.hasAttribute('data-zen')) return;
-        document.dispatchEvent(new Event('sidebar-expand'));
-        const pane = document.getElementById('starlight__sidebar');
-        if (pane instanceof HTMLElement && pane.popover) pane.showPopover();
-        const filter = document.getElementById('sidebar-tree-search');
-        if (
-          !(filter instanceof HTMLInputElement) ||
-          filter.getClientRects().length === 0
-        )
+  if (isApple)
+    document
+      .querySelectorAll<HTMLElement>('[aria-keyshortcuts^="Control"]')
+      .forEach((element) => {
+        if (element === prev || element === next) {
+          element.removeAttribute('aria-keyshortcuts');
+          delete element.dataset.tip;
           return;
-        event.preventDefault();
-        filter.focus();
-        filter.select();
-      };
-
-      document.addEventListener(
-        'keydown',
-        (event) => {
-          if (
-            event.repeat ||
-            event.isComposing ||
-            document.body.classList.contains('bindiff-maximized') ||
-            isTypingTarget(event.composedPath()[0] ?? event.target)
-          )
-            return;
-          if (document.querySelector('dialog[open], .select-ui.open')) return;
-
-          if (
-            event.key === '/' &&
-            !event.ctrlKey &&
-            !event.metaKey &&
-            !event.altKey &&
-            !isTypingTarget(document.activeElement)
-          ) {
-            focusFilter(event);
-            return;
-          }
-
-          const primaryKey = isApple ? event.metaKey : event.ctrlKey;
-          const otherPrimaryKey = isApple ? event.ctrlKey : event.metaKey;
-          if (!primaryKey || otherPrimaryKey || event.altKey) return;
-
-          const key = event.key.toLowerCase();
-
-          if (event.shiftKey) {
-            if (key === 's') {
-              const toggle = [
-                ...document.querySelectorAll<HTMLButtonElement>(
-                  '[data-sidebar-toggle], .sl-menu-button',
-                ),
-              ].find((button) => button.getClientRects().length > 0);
-              if (!toggle) return;
-              event.preventDefault();
-              toggle.click();
-              return;
-            }
-            if (key === 'x') {
-              event.preventDefault();
-              document.querySelector<HTMLElement>('[data-zen-toggle]')?.click();
-              return;
-            }
-            if (key === 'f') focusFilter(event);
-            return;
-          }
-
-          if (key === 'arrowleft' && prevHref) {
-            event.preventDefault();
-            navigate(prevHref);
-          } else if (key === 'arrowright' && nextHref) {
-            event.preventDefault();
-            navigate(nextHref);
-          }
-        },
-        { signal },
-      );
-
-      if (prevHref || nextHref)
-        this.#enableSwipeNavigation(navigate, prevHref, nextHref);
-    }
-
-    #enableSwipeNavigation(
-      navigate: (href: string | undefined) => void,
-      prevHref: string | undefined,
-      nextHref: string | undefined,
-    ) {
-      const signal = this.#controller.signal;
-      const minDistance = 75;
-      let startX = 0;
-      let startY = 0;
-      let tracking = false;
-
-      const scrollsHorizontally = (target: EventTarget | null) => {
-        let node = target instanceof Element ? target : null;
-        while (node && node !== document.body) {
-          if (node.scrollWidth > node.clientWidth + 1) {
-            const overflow = getComputedStyle(node).overflowX;
-            if (overflow === 'auto' || overflow === 'scroll') return true;
-          }
-          node = node.parentElement;
         }
-        return false;
-      };
+        element.setAttribute(
+          'aria-keyshortcuts',
+          element.getAttribute('aria-keyshortcuts')!.replace('Control', 'Meta'),
+        );
+        if (element.dataset.tip)
+          element.dataset.tip = element.dataset.tip.replace('Ctrl', '⌘');
+      });
 
-      document.addEventListener(
-        'touchstart',
-        (event) => {
-          if (event.touches.length !== 1 || scrollsHorizontally(event.target)) {
-            tracking = false;
-            return;
-          }
-          tracking = true;
-          startX = event.touches[0]!.screenX;
-          startY = event.touches[0]!.screenY;
-        },
-        { passive: true, signal },
-      );
+  const focusFilter = (event: KeyboardEvent) => {
+    if (document.documentElement.hasAttribute('data-zen')) return;
+    document.dispatchEvent(new Event('sidebar-expand'));
+    const pane = document.getElementById('starlight__sidebar');
+    if (pane instanceof HTMLElement && pane.popover) pane.showPopover();
+    const filter = document.getElementById('sidebar-tree-search');
+    if (
+      !(filter instanceof HTMLInputElement) ||
+      filter.getClientRects().length === 0
+    )
+      return;
+    event.preventDefault();
+    filter.focus();
+    filter.select();
+  };
 
-      document.addEventListener(
-        'touchend',
-        (event) => {
-          if (!tracking) return;
+  document.addEventListener('keydown', (event) => {
+    if (
+      event.repeat ||
+      event.isComposing ||
+      document.body.classList.contains('bindiff-maximized') ||
+      isTypingTarget(event.composedPath()[0] ?? event.target)
+    )
+      return;
+    if (document.querySelector('dialog[open], .select-ui.open')) return;
+
+    if (
+      event.key === '/' &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey
+    ) {
+      focusFilter(event);
+      return;
+    }
+
+    const primaryKey = isApple ? event.metaKey : event.ctrlKey;
+    const otherPrimaryKey = isApple ? event.ctrlKey : event.metaKey;
+    if (!primaryKey || otherPrimaryKey || event.altKey) return;
+
+    const key = event.key.toLowerCase();
+
+    if (event.shiftKey) {
+      if (key === 's') {
+        const toggle = [
+          ...document.querySelectorAll<HTMLButtonElement>(
+            '[data-sidebar-toggle], .sl-menu-button',
+          ),
+        ].find((button) => button.getClientRects().length > 0);
+        if (!toggle) return;
+        event.preventDefault();
+        toggle.click();
+        return;
+      }
+      if (key === 'x') {
+        event.preventDefault();
+        document.querySelector<HTMLElement>('[data-zen-toggle]')?.click();
+        return;
+      }
+      if (key === 'f') focusFilter(event);
+      return;
+    }
+
+    if (isApple) return;
+    if (key === 'arrowleft' && prev) {
+      event.preventDefault();
+      prev.click();
+    } else if (key === 'arrowright' && next) {
+      event.preventDefault();
+      next.click();
+    }
+  });
+
+  if (prev || next) {
+    const minDistance = 75;
+    let startX = 0;
+    let startY = 0;
+    let tracking = false;
+
+    const scrollsHorizontally = (target: EventTarget | null) => {
+      let node = target instanceof Element ? target : null;
+      while (node && node !== document.body) {
+        if (node.scrollWidth > node.clientWidth + 1) {
+          const overflow = getComputedStyle(node).overflowX;
+          if (overflow === 'auto' || overflow === 'scroll') return true;
+        }
+        node = node.parentElement;
+      }
+      return false;
+    };
+
+    document.addEventListener(
+      'touchstart',
+      (event) => {
+        if (
+          event.touches.length !== 1 ||
+          visualViewport!.scale > 1 ||
+          document.querySelector(
+            '#starlight__sidebar:popover-open, #starlight__mobile-toc[open]',
+          ) ||
+          scrollsHorizontally(event.target)
+        ) {
           tracking = false;
-          if (document.querySelector('dialog[open]')) return;
-          const touch = event.changedTouches[0];
-          if (!touch) return;
-          const dx = touch.screenX - startX;
-          const dy = touch.screenY - startY;
-          if (Math.abs(dx) < minDistance || Math.abs(dx) <= Math.abs(dy))
-            return;
-          navigate(dx < 0 ? nextHref : prevHref);
-        },
-        { passive: true, signal },
-      );
-    }
+          return;
+        }
+        tracking = true;
+        startX = event.touches[0]!.screenX;
+        startY = event.touches[0]!.screenY;
+      },
+      { passive: true },
+    );
 
-    disconnectedCallback() {
-      this.#controller.abort();
-    }
-  }
-
-  if (!customElements.get('keyboard-shortcuts')) {
-    customElements.define('keyboard-shortcuts', KeyboardShortcuts);
+    document.addEventListener(
+      'touchend',
+      (event) => {
+        if (!tracking) return;
+        tracking = false;
+        if (document.querySelector('dialog[open]')) return;
+        const touch = event.changedTouches[0];
+        if (!touch) return;
+        const dx = touch.screenX - startX;
+        const dy = touch.screenY - startY;
+        if (Math.abs(dx) < minDistance || Math.abs(dx) <= Math.abs(dy)) return;
+        (dx < 0 ? next : prev)?.click();
+      },
+      { passive: true },
+    );
   }
 </script>
-
-<style>
-  keyboard-shortcuts {
-    display: contents;
-  }
-</style>

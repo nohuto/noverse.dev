@@ -25,11 +25,8 @@
 .search-box input {
   width: 100%;
   min-width: 0;
-  height: calc(var(--control-height-sm) - 2px);
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--text);
-  font-size: var(--font-size-ui);
   line-height: calc(var(--control-height-sm) - 2px);
 }

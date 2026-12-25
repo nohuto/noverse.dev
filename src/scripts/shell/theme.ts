@@ -38,7 +38,6 @@ function applyTheme(setting: string) {
         'aria-label',
         `Switch to ${isLight ? 'dark' : 'light'} theme`,
       );
-      button.setAttribute('aria-pressed', String(isLight));
     });
   document.dispatchEvent(new Event('theme-change'));
   return selected;
@@ -49,21 +48,23 @@ export function setTheme(setting: string) {
 }
 
 applyTheme(storageGet(THEME_KEY) || root.dataset.themeSetting || THEME_SYSTEM);
-document
-  .querySelectorAll('[data-theme-toggle]')
-  .forEach((button) =>
-    button.addEventListener('click', () =>
-      setTheme(
-        root.dataset.theme === 'light'
-          ? DEFAULT_DARK_THEME
-          : DEFAULT_LIGHT_THEME,
-      ),
-    ),
-  );
+document.querySelectorAll('[data-theme-toggle]').forEach((button) =>
+  button.addEventListener('click', () => {
+    const light = root.dataset.theme !== 'light';
+    if (light === system.matches) setTheme(THEME_SYSTEM);
+    else setTheme(light ? DEFAULT_LIGHT_THEME : DEFAULT_DARK_THEME);
+  }),
+);
 system.addEventListener('change', () => {
   if (root.dataset.themeSetting === THEME_SYSTEM) applyTheme(THEME_SYSTEM);
 });
+const restoreTheme = () => {
+  const stored = storageGet(THEME_KEY);
+  if (stored !== undefined) applyTheme(stored ?? THEME_SYSTEM);
+};
 window.addEventListener('storage', (event) => {
-  if (!event.key || event.key === THEME_KEY)
-    applyTheme(storageGet(THEME_KEY) ?? THEME_SYSTEM);
+  if (!event.key || event.key === THEME_KEY) restoreTheme();
+});
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) restoreTheme();
 });

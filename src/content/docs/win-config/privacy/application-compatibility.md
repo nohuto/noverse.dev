@@ -60,10 +60,12 @@ return v2;
 
 ### DisableAPISampling
 
-`APISamplingInternalInitialize` (`apisampling.dll`) reads `DisableAPISampling` first and only falls back to the misspelled `DisableAPISamping` if that read fails (e.g. value missing). Builds older than 26100.8737 (June 2026) only read `DisableAPISamping`.
+`APISamplingInternalInitialize` (`apisampling.dll`) reads `DisableAPISampling` first and only falls back to the typo `DisableAPISamping` if that read fails (e.g. value missing). 
+
+Builds older than 26100.8737 (June 2026) only read `DisableAPISamping`:
 
 ```c
-// APISamplingInternalInitialize (apisampling.dll, 26100.10068)
+// APISamplingInternalInitialize (26100.10068)
 
   if ( (!RegGetValueW(
            HKEY_LOCAL_MACHINE,
@@ -73,13 +75,13 @@ return v2;
            0LL,
            &v4,
            &v5)
-     || !Windows::Compat::Shared::RegistryKeyWrapper<-2147483646>::ReadDword(&v4)) // only called if the read above fails
+     || !Windows::Compat::Shared::RegistryKeyWrapper<-2147483646>::ReadDword(&v4)) // only called if read above fails
     && v4 == 1 )
   {
-    return 2147943660LL; // 0x800704EC, ERROR_ACCESS_DISABLED_BY_POLICY, sampling doesn't start
+    return 2147943660LL; // 0x800704EC, ERROR_ACCESS_DISABLED_BY_POLICY
   }
 
-// Windows::Compat::Shared::RegistryKeyWrapper<-2147483646>::ReadDword (apisampling.dll, 26100.10068)
+// Windows::Compat::Shared::RegistryKeyWrapper<-2147483646>::ReadDword (26100.10068)
 
   result = RegGetValueW(
              HKEY_LOCAL_MACHINE,
@@ -92,18 +94,18 @@ return v2;
 ```
 
 ```c
-// APISamplingInternalInitialize (apisampling.dll, 26100.8521)
+// APISamplingInternalInitialize (26100.8521)
 
   ValueW = RegGetValueW(
              HKEY_LOCAL_MACHINE,
              L"SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat",
-             L"DisableAPISamping", // the only name this build reads
+             L"DisableAPISamping", // only name this build reads
              0x20000010u,
              0LL,
              &v6,
              &v7);
 
-// ...
+// -
 
   else
   {

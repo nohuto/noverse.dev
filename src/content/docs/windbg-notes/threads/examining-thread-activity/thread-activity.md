@@ -97,7 +97,7 @@ lkd> dt nt!_KTHREAD ffffd8886cbd2080 CycleTime
 
 ### System Idle Process
 
-The *System Idle Process* (`PID 0`) accounts for idle CPU cycles, it has one idle thread per logical processor, each processors `_KPRCB` (shown by `!prcb`) points to its idle thread, which runs when that processor has no ordinary ready thread to execute.
+The *System Idle Process* (`PID 0`) accounts for idle CPU cycles, it has one idle thread per logical processor, each processors `_KPRCB` (rather use `!prcb 8` for processor 8 below, since Microsoft shows`!pcr` as unsupported, TODO) points to its idle thread, which runs when that processor has no ordinary ready thread to execute.
 
 <img src="https://raw.githubusercontent.com/nohuto/windbg-notes/main/images/idle-process-cycles.png" alt="" width="1116" height="732" loading="lazy" decoding="async">
 

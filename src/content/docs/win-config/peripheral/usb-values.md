@@ -29,7 +29,7 @@ sidebar:
 
 // HUBREG_QueryGlobalUsbLtmSettings
 "HKLM\\SYSTEM\\CurrentControlSet\\Control\\usb\\UsbLtm"; // g_UsbLtmKeyName
-    "UsbLtmEnable" = 0; // REG_DWORD, nonzero = USBHUB3 enables LTM (latency tolerance messaging) for devices that support it
+    "UsbLtmEnable" = 0; // REG_DWORD, nonzero = USBHUB3 tries to enable LTM (latency tolerance messaging) for non removable devices that support it
 
 "HKLM\\SYSTEM\\CurrentControlSet\\Control\\USB";
     "DualRoleFeaturesTestOverride" = ?; // REG_DWORD

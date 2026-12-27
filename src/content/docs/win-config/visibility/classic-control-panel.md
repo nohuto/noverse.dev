@@ -11,11 +11,11 @@ sidebar:
 
 ### Icon View
 
-<img src="https://raw.githubusercontent.com/nohuto/win-config/main/visibility/images/panel0.png" alt="" width="784" height="632" decoding="async">
+<img src="https://raw.githubusercontent.com/nohuto/win-config/main/visibility/images/panel1.png" alt="" width="784" height="632" decoding="async">
 
 ### Category View
 
-<img src="https://raw.githubusercontent.com/nohuto/win-config/main/visibility/images/panel1.png" alt="" width="784" height="632" loading="lazy" decoding="async">
+<img src="https://raw.githubusercontent.com/nohuto/win-config/main/visibility/images/panel0.png" alt="" width="784" height="632" loading="lazy" decoding="async">
 
 ## [Windows Policies](https://noverse.dev/policies)
 

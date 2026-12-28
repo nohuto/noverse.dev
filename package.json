@@ -43,7 +43,7 @@
     "typescript-eslint": "^8.76.0"
   },
   "dependencies": {
-    "@astrojs/starlight": "0.43.3",
+    "@astrojs/starlight": "0.43.4",
     "starlight-links-validator": "0.27.2"
   }
 }

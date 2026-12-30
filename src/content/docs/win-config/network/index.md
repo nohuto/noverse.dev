@@ -5,7 +5,6 @@ description: 'Auto-generated overview for Network.'
 editUrl: false
 sidebar:
   hidden: true
-  order: 6
 ---
 
 - [Encrypted DNS](/docs/win-config/network/encrypted-dns/)

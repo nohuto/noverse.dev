@@ -5,7 +5,6 @@ description: 'Auto-generated overview for Privacy.'
 editUrl: false
 sidebar:
   hidden: true
-  order: 5
 ---
 
 - [App Configuration](/docs/win-config/privacy/app-configuration/)
@@ -22,7 +21,7 @@ sidebar:
 - [Apps for Websites](/docs/win-config/privacy/apps-for-websites/)
 - [Clipboard](/docs/win-config/privacy/clipboard/)
 - [Auto Maintenance](/docs/win-config/privacy/auto-maintenance/)
-- [Microsoft Copilot](/docs/win-config/privacy/microsoft-copilot/)
+- [Legacy Windows Copilot](/docs/win-config/privacy/microsoft-copilot/)
 - [Recall](/docs/win-config/privacy/recall/)
 - [Xbox Game Bar](/docs/win-config/privacy/xbox-game-bar/)
 - [Location & Sensors](/docs/win-config/privacy/location-sensors/)

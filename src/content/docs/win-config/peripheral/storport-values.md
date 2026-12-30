@@ -79,7 +79,7 @@ This currently includes the values [`storport.sys`](https://github.com/nohuto/ps
 // miscellaneous values from storport driver
 
 "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Storage"; // https://noverse.dev/docs/win-config/power/power-values/#storaged3inmodernstandby
-    "StorageD3InModernStandby" = 4294967295; // REG_DWORD, StorageD3RegistryState, 0 = D3 off, 1 = D3 on
+    "StorageD3InModernStandby" = 4294967295; // REG_DWORD, StorageD3RegistryState, 4294967295 = internal fallback, DllInitialize reads 0 as off and a nonzero as on
 
 "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Storage\\StorageTelemetry"; // storport, ataport
     "DeviceDumpLevel" = 1; // REG_DWORD

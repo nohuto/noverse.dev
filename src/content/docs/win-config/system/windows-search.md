@@ -11,7 +11,7 @@ Windows search provides content indexing, property caching, and search results f
 
 ### Search Indexing
 
-[Search indexing](https://learn.microsoft.com/en-us/windows/win32/search/-search-indexing-process-overview) builds a database of file names, properties, and contents to speed up searches, runs as `SearchIndexer.exe`, updates automatically. Disabling it slows down searches, but as shows below you should use everything anyway. Additionally you can disable content and property indexing per drive, by right clicking on the drive, then unticking the box as shown in the picture:
+[Search indexing](https://learn.microsoft.com/en-us/windows/win32/search/-search-indexing-process-overview) builds a database of file names, properties, and contents to speed up searches, runs as `SearchIndexer.exe`, updates automatically. Disabling it slows down searches, but as shows below you should use everything anyway. Additionally you can disable content indexing per drive (file properties can still be indexed), by right clicking on the drive, then unticking the box as shown in the picture:
 
 <img src="https://raw.githubusercontent.com/nohuto/win-config/main/system/images/searchindex.png" alt="" width="362" height="472" decoding="async">
 
@@ -19,19 +19,16 @@ Windows search provides content indexing, property caching, and search results f
 
 | Suboption | Description |
 | ---- | ---- |
-| Disable SafeSearch | Disables the SafeSearch filter for web search, preventing strict filtering of search results. |
+| SafeSearch | Sets the web search filter to `Strict`, `Moderate` or `Off`. `Default` clears both SafeSearch values. |
 | Prevent Index on Battery | Prevents Windows from indexing content while running on battery power, saving system resources. |
 | Disable Index Usage for System File Search | Disables the use of the index when searching system files, requiring a full scan each time. |
 | Find Partial Matches | Allows partial matches to be found when searching for files, enabling more flexible search results. |
-| Exclude System Directories | Excludes system directories from search results, narrowing down the search to user files and folders. |
-| Exclude Archived Files | Prevents archived files from being included in search results. |
-| Disable Natural Language Search | Disables the use of natural language search, which allows more conversational queries for search results. |
-| Search Only in Indexed Locations | Restricts searches in non-indexed locations to only file names, rather than searching both names and contents. |
 | Exclude System Directories | Excludes system directories (e.g., Windows folders) in search results when searching non-indexed locations. |
 | Exclude Compressed Files | Excludes compressed files (e.g., ZIP, CAB) in search results when searching non-indexed locations. |
-| Search Only in Indexed Locations | Disables: "Ensures that file names and contents are always searched in non-indexed locations, which may take more time." |
+| Disable Natural Language Search | Disables the use of natural language search, which allows more conversational queries for search results. |
+| Search Only in Indexed Locations | Restricts searches in non-indexed locations to only file names, rather than searching both names and contents. |
 | [Disallow Indexing of Encrypted Items](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-search#allowindexingencryptedstoresoritems) | This policy setting allows encrypted items to be indexed. |
-| [Disable Language Detection](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-search#alwaysuseautolangdetection) | This policy setting determines when Windows uses automatic language detection results, and when it relies on indexing history. |
+| [Limit Automatic Language Detection](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-search#alwaysuseautolangdetection) | Windows uses automatic language detection only if it can confidently determine the language of the document. |
 | [Prevent Querying Index Remotely](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-search#preventremotequeries) | If enabled, clients will be unable to query this computer's index remotely. Thus, when they're browsing network shares that are stored on this computer, they won't search them using the index. If disabled, client search requests will use this computer's index. |
 | [Disable Web Results in Search](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-search#donotusewebresults) | This policy setting allows you to control whether or not Search can perform queries on the web, and if the web results are displayed in Search. |
 | Disable Search Highlights | If enabled: "See content suggestions in the search boxi and in search home". |

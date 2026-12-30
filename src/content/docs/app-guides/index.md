@@ -5,7 +5,6 @@ description: 'Auto-generated overview for App Guides.'
 editUrl: false
 sidebar:
   hidden: true
-  order: 1
 ---
 
 - [Mullvad](/docs/app-guides/mullvad-desktop/)

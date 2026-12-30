@@ -21,11 +21,11 @@ sidebar:
 "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Audio";
   // BlockSpatialAudioRegistryGates
   "DisableSpatialAudioGlobal" = 0; // REG_DWORD (bool)
-  "DisableSpatialAudioPerEndpoint" = 1; // REG_DWORD (bool), nonzero = PKEY_Endpoint_SpatialNotAllowed, 23H2 only
+  "DisableSpatialAudioPerEndpoint" = 1; // REG_DWORD (bool), nonzero = PKEY_Endpoint_SpatialNotAllowed, W10 22H2, W11 22H2/23H2
   "DisableSpatialAudioVssFeature" = 0; // REG_DWORD (bool)
   "SpatialAudioHrtfOnByDefault" = 0; // REG_DWORD (bool)
   // IsSpatialComboEndpointDeterminationDisabled
-  "DisableSpatialOnComboEndpoints" = 0; // REG_DWORD (bool), missing = 1, 23H2 only
+  "DisableSpatialOnComboEndpoints" = 0; // REG_DWORD (bool), missing = 1, W10 22H2, W11 22H2/23H2
                                         // "Prevents evaluation of combo audio endpoints and processing filters for Spatial enablement on PC speakers"
 
 "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Audio\\Policy\\Spatial";

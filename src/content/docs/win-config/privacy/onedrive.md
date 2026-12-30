@@ -17,7 +17,7 @@ sidebar:
 %LOCALAPPDATA%\OneDrive
 %PROGRAMDATA%\Microsoft OneDrive
 %SYSTEMDRIVE%\OneDriveTemp
-%APPDATA%\Microsoft\Windows\Start Menu\Programs\OneDrive.lnk
+%USERPROFILE%\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\OneDrive.lnk
 // if empty
 %USERPROFILE%\OneDrive
 

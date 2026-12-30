@@ -5,7 +5,6 @@ description: 'Auto-generated overview for Peripheral.'
 editUrl: false
 sidebar:
   hidden: true
-  order: 3
 ---
 
 - [Mouse Values](/docs/win-config/peripheral/mouse-values/)

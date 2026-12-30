@@ -7,7 +7,7 @@ sidebar:
   order: 12
 ---
 
-I personally recommend using only the main option. This includes disabling telemetry/tracking/diagnostics/location/certain drivers/services, etc. It is not necessary to disable more than this, as most of them are set to manual start. You can use the suboptions if you want to disable services/drivers (e.g. *"Autoplay Service, Bluetooth Services, Camera Services, File/Printer Sharing Services, Printer Services, Store Services"*) for a **specific** reason (note that this may cause broken functionalities). Disabling/enabling features via other options (e.g WER, Windows Search, Clipboard) includes changing service/driver `Start` data/setting policies etc, instead of only changing services/drivers state, so again, rather leave the suboptions alone.
+I personally recommend using only the main option. This includes disabling telemetry/tracking/diagnostics/location/certain drivers/services, etc. It is not necessary to disable more than this, as most of them are set to manual start. You can use the suboptions if you want to disable services/drivers (e.g. *"Autoplay Service, Bluetooth Services, Camera Services, File/Printer Sharing Services, Printer Services, Microsoft Store Services"*) for a **specific** reason (note that this may cause broken functionalities). Disabling/enabling features via other options (e.g WER, Windows Search, Clipboard) includes changing service/driver `Start` data/setting policies etc, instead of only changing services/drivers state, so again, rather leave the suboptions alone.
 
 ## Service/Driver Table
 
@@ -119,6 +119,8 @@ The suboptions probably overlap the documentation. If so, you can open the [page
 > "*Dynamic Host Configuration Protocol (DHCP) is a standardized protocol that enables clients to be dynamically assigned with various configuration parameters, such as an IP address, subnet mask, default gateway, and other critical network configuration information. DHCP servers centrally manage such configuration data, and are configured by network administrators with settings that are appropriate for a given network environment. DHCP servers in turn communicate with DHCP clients through the use of DHCP messages.*"
 >
 > — Microsoft, [About Dynamic Host Configuration Protocol](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/dhcp/about-dynamic-host-configuration-protocol)
+
+Note that even with a static IP, disabling `Dhcp` can prevent Wi-Fi services from starting (as `WlanSvc` depends on `Wcmsvc` -> `WinHttpAutoProxySvc` -> `Dhcp`).
 
 | Name | Description | Type | Dependencies | Command Line |
 | --- | --- | --- | --- | --- |
@@ -358,8 +360,6 @@ Note that disabling this service will cause memory management features like memo
 - Service = `C:\Windows\system32\svchost.exe -k LocalSystemNetworkRestricted -p`
 - DLL = `C:\Windows\System32\sysmain.dll`
 
-The `EnableSuperfetch` value has no effect whenever this service is disabled, `EnablePrefetcher` is read by the kernel itself ([`PfSnParametersRead`](https://github.com/nohuto/pseudocode/blob/main/11-25H2/ntoskrnl.exe/PfSnParametersRead.c)), the same goes for `EnableSuperfetch` ([`PfpParametersRead`](https://github.com/nohuto/pseudocode/blob/main/11-25H2/ntoskrnl.exe/PfpParametersRead.c)).
-
 | Name | Description | Type | Dependencies | Command Line |
 | --- | --- | --- | --- | --- |
 | `SysMain` | SysMain (Superfetch) records app usage patterns, builds prefetch metadata (layout.ini), and warms the cache by preloading files/pages to cut boot and app startup latency, it also handles prefetcher behavior via EnablePrefetcher settings. ([Windows Internals, E7-P1](https://github.com/nohuto/Windows-Books/releases/download/7th-Edition/Windows-Internals-E7-P1.pdf)) | Win32 Share Process (32) | rpcss, fileinfo | C:\Windows\system32\svchost.exe -k LocalSystemNetworkRestricted -p |
@@ -527,8 +527,8 @@ See [Safe Mode Script](https://noverse.dev/docs/win-config/security/windows-defe
 
 | Name | Description | Type | Dependencies | Command Line |
 | --- | --- | --- | --- | --- |
-| `RemoteAccess` | Offers routing services to businesses in local area and wide area network environments. | Win32 Share Process (32) | RpcSS, Bfe, RasMan, Http | C:\Windows\System32\svchost.exe -k netsvcs |
-| `wanarp` | *Disabling stops `RasMan`, so no VPN or dial-up connection works.* - Remote Access IP ARP Driver | Kernel Driver (1) | - | System32\DRIVERS\wanarp.sys |
+| `RemoteAccess` | Offers routing services to businesses in local area and wide area network environments. | Win32 Share Process (32) | RpcSS, Bfe, RasMan, Http, NetBIOSGroup (group) | C:\Windows\System32\svchost.exe -k netsvcs |
+| `wanarp` | *Disabling this prevents `RasMan` from starting, breaking VPN/dial-up connections that use it.* - Remote Access IP ARP Driver | Kernel Driver (1) | - | System32\DRIVERS\wanarp.sys |
 | `wanarpv6` | Remote Access IPv6 ARP Driver | Kernel Driver (1) | - | System32\DRIVERS\wanarp.sys |
 | `RasMan` | Manages dial-up and virtual private network (VPN) connections from this computer to the Internet or other remote networks. If this service is disabled, any services that explicitly depend on it will fail to start. | Win32 Share Process (32) | WANARP, SstpSvc, DnsCache | C:\Windows\System32\svchost.exe -k netsvcs |
 | `RasAuto` | Creates a connection to a remote network whenever a program references a remote DNS or NetBIOS name or address. | Win32 Share Process (32) | RasAcd | C:\Windows\System32\svchost.exe -k netsvcs -p |

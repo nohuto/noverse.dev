@@ -5,7 +5,6 @@ description: 'Auto-generated overview for Visibility.'
 editUrl: false
 sidebar:
   hidden: true
-  order: 2
 ---
 
 - [Explorer Options](/docs/win-config/visibility/explorer-options/)

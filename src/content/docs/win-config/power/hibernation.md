@@ -130,10 +130,9 @@ All three values exist as shown below. [`PopReadHiberbootPolicy`](https://github
     // PopOpenPowerKey
     "HiberbootEnabled" = 1; // REG_DWORD (bool)
 
-    // HybridBootAnimationTime records the boot animation duration during fast boot, HiberIoCpuTime is CPU time spent on hibernation I/O during resume, ResumeCompleteTimestamp is the system timestamp when resume from hibernation completed. So all of them are just counters and changing their data won't affect the boot.
     "HybridBootAnimationTime" = 1601; // REG_DWORD (ms), range 0-0xFFFFFFFF
     "HiberIoCpuTime" = 0; // REG_DWORD (ms), range 0-0xFFFFFFFF
-    "ResumeCompleteTimestamp" = 0; // REG_QWORD, range 0-0xFFFFFFFFFFFFFFFF, system timestamp when resume from hibernation completed
+    "ResumeCompleteTimestamp" = 0; // REG_QWORD, range 0-0xFFFFFFFFFFFFFFFF, tick count in ms at resume completion
 ```
 
 ```c
@@ -216,7 +215,7 @@ Hibernation files are used for hybrid sleep, fast startup, and [standard hiberna
 | `powercfg /a` | **Verify the hibernation file type.** When a full hibernation file is used, the results state that hibernation is an available option. When a reduced hibernation file is used, the results say hibernation is not supported. If the system has no hibernation file at all, the results say hibernation hasn't been enabled. |
 | `powercfg /h /type full` | **Change the hibernation file type to full.** This isn't recommended on systems with less than 32GB of storage. |
 | `powercfg /h /type reduced` | **Change the hibernation file type to reduced.** If the command returns "the parameter is incorrect," see the following example. |
-| `powercfg /h /size 0`<br> `powercfg /h /type reduced` | **Retry changing the hibernation file type to reduced.** If the hibernation file is set to a custom size greater than 40%, you must first set the size of the file to zero. Then retry the reduced configuration. |
+| `powercfg /h /size 0`<br> `powercfg /h /type reduced` | **Retry changing the hibernation file type to reduced.** If the hibernation file is set to a custom size of 40% or more, you must first set the size of the file to zero. Then retry the reduced configuration. |
 
 ```c
 // powercfg /h /size 0
@@ -265,7 +264,7 @@ if ( v20 && PpmIdleDisableStatesAtBoot == 2 )
 }
 ```
 
-25H2 moved this into `PpmIdleIsStateDisabled` and added `3` (per state bitmask), bits 9-15 disable processor idle states 1-7, bits 16-31 coordinated/platform idle states 0-15:
+24H2+ moved this into `PpmIdleIsStateDisabled` and added `3` (per state bitmask), bits 9-15 disable processor idle states 1-7, bits 16-31 coordinated/platform idle states 0-15:
 
 ```c
 // PpmIdleIsStateDisabled (25H2)

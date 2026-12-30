@@ -38,7 +38,7 @@ export default defineConfig({
           },
         },
       ],
-      tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 6 },
+      tableOfContents: { maxHeadingLevel: 6 },
       routeMiddleware: './src/route-data.ts',
       components: {
         PageFrame: './src/components/starlight/PageFrame.astro',

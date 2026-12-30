@@ -38,10 +38,11 @@ export function initClipboard(): void {
   const text = document.querySelector<HTMLElement>('[data-email-text]');
   if (text) text.textContent = emailAddress();
 
-  document.addEventListener('click', async (event) => {
+  document.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) return;
     if (!event.target.closest('[data-email]')) return;
-    const copied = await copyText(emailAddress());
-    showToast(copied ? 'Email copied' : 'Copy failed');
+    void copyText(emailAddress()).then((copied) =>
+      showToast(copied ? 'Email copied' : 'Copy failed'),
+    );
   });
 }

@@ -29,7 +29,7 @@ export const initFloatingTool = (
     }
   };
   const syncDialog = () => {
-    if (isHashActive()) open(true);
+    if (isHashActive()) void open(true);
     else if (layer.open) layer.close();
   };
   layer.addEventListener('close', () => syncHash(false));

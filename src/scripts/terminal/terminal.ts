@@ -404,7 +404,7 @@ function initConsole() {
     .getElementById('bitmask-layer')!
     .addEventListener('close', revealPrompt);
 
-  form.addEventListener('submit', async (e) => {
+  form.addEventListener('submit', (e) => {
     e.preventDefault();
     const value = input.value;
     if (value.trim()) consoleHistory.push(value);
@@ -412,9 +412,10 @@ function initConsole() {
     draft = '';
     input.value = '';
     scheduleCaretUpdate();
-    await runCommand(value);
-    scrollToBottom();
-    revealPrompt();
+    void runCommand(value).then(() => {
+      scrollToBottom();
+      revealPrompt();
+    });
   });
 
   ['input', 'keyup', 'click', 'focus'].forEach((eventName) => {
@@ -498,7 +499,7 @@ function initConsole() {
     'muted',
   );
   addLine(' ');
-  commands.help?.([]);
+  void commands.help?.([]);
   scrollToBottom();
 }
 initConsole();

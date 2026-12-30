@@ -682,20 +682,22 @@ const selectKind = async (kind: Kind, initial = false) => {
 };
 
 kindButtons.forEach((button) => {
-  button.addEventListener('click', () =>
-    selectKind(toKind(button.dataset.kind)),
+  button.addEventListener(
+    'click',
+    () => void selectKind(toKind(button.dataset.kind)),
   );
 });
 
+const refreshSelect = async (select: HTMLSelectElement) => {
+  clearResult();
+  const loaded =
+    select === moduleSelect
+      ? await refreshNames()
+      : await refreshModules(moduleSelect.value);
+  if (loaded) updateUrl();
+};
 [leftSelect, rightSelect, moduleSelect].forEach((select) =>
-  select.addEventListener('change', async () => {
-    clearResult();
-    const loaded =
-      select === moduleSelect
-        ? await refreshNames()
-        : await refreshModules(moduleSelect.value);
-    if (loaded) updateUrl();
-  }),
+  select.addEventListener('change', () => void refreshSelect(select)),
 );
 nameSelect.addEventListener('change', () => {
   cancelSource();
@@ -705,15 +707,15 @@ nameSelect.addEventListener('change', () => {
   rememberSelection();
   updateUrl();
 });
-displayButton.addEventListener('click', () => runSource('display'));
-runButton.addEventListener('click', () => runSource('compare'));
+displayButton.addEventListener('click', () => void runSource('display'));
+runButton.addEventListener('click', () => void runSource('compare'));
 fontDecreaseButton.addEventListener('click', () =>
   setFontStep(currentFontStep - 1),
 );
 fontIncreaseButton.addEventListener('click', () =>
   setFontStep(currentFontStep + 1),
 );
-swapButton.addEventListener('click', async () => {
+const swapReleases = async () => {
   const name = nameSelect.value;
   [leftSelect.value, rightSelect.value] = [rightSelect.value, leftSelect.value];
   for (const select of [leftSelect, rightSelect])
@@ -723,7 +725,8 @@ swapButton.addEventListener('click', async () => {
     if (runButton.disabled || nameSelect.value !== name) clearResult();
     else await runSource('compare');
   }
-});
+};
+swapButton.addEventListener('click', () => void swapReleases());
 viewButtons.forEach((button) => {
   button.addEventListener('click', () => {
     if (button.dataset.mode === currentViewMode) return;

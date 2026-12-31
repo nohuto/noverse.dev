@@ -83,7 +83,7 @@ Note that the policy which is used to apply it locks the background, `Windows De
 
 <img src="https://raw.githubusercontent.com/nohuto/win-config/main/visibility/images/wallpaper/Flowers-Sunset.png" alt="" width="2560" height="1440" loading="lazy" decoding="async">
 
-### Forst Clouds
+### Forest Clouds
 
 <img src="https://raw.githubusercontent.com/nohuto/win-config/main/visibility/images/wallpaper/Forst-Clouds.png" alt="" width="3840" height="2160" loading="lazy" decoding="async">
 

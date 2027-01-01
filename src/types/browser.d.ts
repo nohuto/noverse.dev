@@ -1,6 +1,13 @@
 declare global {
   interface Window {
-    Diff: { createTwoFilesPatch(...args: unknown[]): string };
+    Diff: {
+      createTwoFilesPatch(...args: unknown[]): string;
+      diffLines(
+        left: string,
+        right: string,
+        options: { maxEditLength: number },
+      ): { count: number; added?: boolean; removed?: boolean }[] | undefined;
+    };
     Diff2HtmlUI: new (
       target: HTMLElement,
       patch: string,

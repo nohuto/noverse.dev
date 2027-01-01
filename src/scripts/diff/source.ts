@@ -34,6 +34,7 @@ export function createSource({
   settings,
   displayName = (fileName) => fileName,
   prepare,
+  prepareRight,
   highlightBlockComments = false,
 }: SourceConfig): DiffSource {
   const manifestBase = `/main/data/diff/${dataset}`;
@@ -115,7 +116,9 @@ export function createSource({
     preparePair: (left, right, file) => {
       const values = readSettings();
       const leftText = prepareText(left, file, values);
-      const rightText = prepareText(right, file, values);
+      const preparedRight = prepareText(right, file, values);
+      const rightText =
+        prepareRight?.(leftText, preparedRight, values) ?? preparedRight;
       return {
         leftText,
         rightText,

@@ -300,3 +300,57 @@ export const normalize = (source: string, settings: Settings) => {
   text = trimTrailingWhitespacePass(text, settings);
   return finalizeText(text);
 };
+
+const VARIABLE_RE = /(?<!\w\+)\bvar_\d+\b/g;
+
+export const matchVariableNames = (left: string, right: string) => {
+  const diff = (from: string, to: string, maxEditLength = 1000) =>
+    window.Diff.diffLines(from, to, { maxEditLength });
+
+  const parts = diff(
+    left.replace(VARIABLE_RE, '\0'),
+    right.replace(VARIABLE_RE, '\0'),
+  );
+  if (!parts) return right;
+
+  const leftLines = left.split('\n');
+  const rightLines = right.split('\n');
+  const pairs = new Map<string, number>();
+  let leftIndex = 0;
+  let rightIndex = 0;
+  for (const { count, added, removed } of parts) {
+    if (!added && !removed)
+      for (let i = 0; i < count; i += 1) {
+        const to = leftLines[leftIndex + i]!.match(VARIABLE_RE);
+        rightLines[rightIndex + i]!.match(VARIABLE_RE)?.forEach((from, at) => {
+          const pair = `${from} ${to![at]}`;
+          pairs.set(pair, (pairs.get(pair) ?? 0) + 1);
+        });
+      }
+    if (!added) leftIndex += count;
+    if (!removed) rightIndex += count;
+  }
+
+  const names = new Map<string, string>();
+  const taken = new Set<string>();
+  for (const [pair] of [...pairs].sort((a, b) => b[1] - a[1])) {
+    const [from, to] = pair.split(' ') as [string, string];
+    if (names.has(from) || taken.has(to)) continue;
+    names.set(from, to);
+    taken.add(to);
+  }
+
+  let last = 0;
+  for (const [name] of left.matchAll(VARIABLE_RE))
+    last = Math.max(last, Number(name.slice(4)));
+  const renamed = right.replace(VARIABLE_RE, (name) => {
+    if (!names.has(name)) names.set(name, `var_${(last += 1)}`);
+    return names.get(name)!;
+  });
+
+  const edits = diff(left, renamed)?.reduce(
+    (sum, { count, added, removed }) => (added || removed ? sum + count : sum),
+    0,
+  );
+  return edits === undefined || diff(left, right, edits) ? right : renamed;
+};

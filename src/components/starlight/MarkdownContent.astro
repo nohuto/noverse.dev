@@ -1,0 +1,16 @@
+---
+import MarkdownContent from '@astrojs/starlight/components/MarkdownContent.astro';
+
+const { body = '' } = Astro.locals.starlightRoute.entry;
+const pathNames = new Set(body.match(/(?<=\\)(?=\w*[a-z])\w+[A-Z]\w*/g));
+---
+
+<MarkdownContent>
+  <slot />
+</MarkdownContent>
+<div
+  hidden
+  data-names={[...pathNames].join(' ')}
+  data-pagefind-index-attrs="data-names"
+  data-pagefind-weight="0.1"
+></div>

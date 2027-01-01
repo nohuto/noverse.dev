@@ -14,6 +14,7 @@ export interface SourceConfig {
   settings: { key: string; label: string; value: boolean }[];
   displayName?: (fileName: string) => string;
   prepare: (text: string, file: DiffFile, settings: Settings) => string;
+  prepareRight?: (left: string, right: string, settings: Settings) => string;
   highlightBlockComments?: boolean;
 }
 

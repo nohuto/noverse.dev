@@ -1,4 +1,4 @@
-import { normalize } from './normalization';
+import { matchVariableNames, normalize } from './normalization';
 import { createSource } from './source';
 
 export const source = createSource({
@@ -50,5 +50,9 @@ export const source = createSource({
     },
   ],
   prepare: (text, _file, settings) => normalize(text, settings),
+  prepareRight: (left, right, settings) =>
+    settings.normalizeDecompilerIdentifiers
+      ? matchVariableNames(left, right)
+      : right,
   highlightBlockComments: true,
 });

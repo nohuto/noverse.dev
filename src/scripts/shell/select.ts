@@ -188,6 +188,14 @@ document
     const buildOptions = () => {
       const matcher = buildMatcher(searchValue);
       const filtered = matcher ? items.filter(matcher) : items;
+      if (matcher) {
+        const term = searchValue.trim().toLowerCase();
+        const exact = filtered.findIndex(
+          ({ lower }) =>
+            lower === term || lower.replace(/\.[^.]*$/, '') === term,
+        );
+        if (exact > 0) filtered.unshift(...filtered.splice(exact, 1));
+      }
       const shown =
         isSearchable && !showAll ? filtered.slice(0, limit) : filtered;
       list.replaceChildren(

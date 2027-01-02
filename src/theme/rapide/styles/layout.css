@@ -77,9 +77,8 @@
     }
   }
   @media (min-width: 72rem) {
-    html[data-has-sidebar]:not([data-zen]):is(
-        [data-has-toc],
-        :has(.product-main, .projects-main)
+    html[data-has-sidebar]:not([data-zen]):not(
+        :has(.policies-main, .bindiff-main, .main-terminal)
       ) {
       --doc-main-width: 72rem;
       --doc-cluster-gap: 1.5rem;
@@ -109,9 +108,8 @@
       }
     }
 
-    html[data-has-sidebar]:not([data-zen]):not([data-has-toc]):has(
-        .product-main,
-        .projects-main
+    html[data-has-sidebar]:not([data-zen]):not([data-has-toc]):not(
+        :has(.policies-main, .bindiff-main, .main-terminal)
       )
       .main-pane {
       grid-column: 1 / -1;
@@ -145,9 +143,8 @@
   }
 
   @media (min-width: 110rem) {
-    html[data-has-sidebar]:not([data-zen]):is(
-        [data-has-toc],
-        :has(.product-main, .projects-main)
+    html[data-has-sidebar]:not([data-zen]):not(
+        :has(.policies-main, .bindiff-main, .main-terminal)
       ) {
       --doc-main-width: 76rem;
     }
@@ -172,9 +169,8 @@
       );
     }
 
-    html[data-has-sidebar]:not([data-zen]):is(
-        [data-has-toc],
-        :has(.product-main, .projects-main)
+    html[data-has-sidebar]:not([data-zen]):not(
+        :has(.policies-main, .bindiff-main, .main-terminal)
       )
       .main-frame
       > .lg\:sl-flex {
